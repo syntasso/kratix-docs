@@ -37,7 +37,8 @@ spec:
   url: https://github.com/syntasso/kratix-repo
   # Skip TLS verification: optional, defaults to true
   insecure: true
-  # What happens to the Destinations that use this State Store when it is deleted.
+  # Whether this State Store waits for its Destinations with `cleanup: all` to be
+  # deleted before it is removed: optional
   # Valid options: orphan and waitForDestinations; defaults to orphan.
   # See "Deleting a State Store" on the State Stores page
   deletionPolicy: orphan
