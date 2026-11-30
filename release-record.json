@@ -40,6 +40,10 @@
     {
       "id": "ske-portal-controller@0.15.1",
       "digestEmailId": "525300101327"
+    },
+    {
+      "id": "ske-portal-controller@0.15.2",
+      "digestEmailId": "525300101327"
     }
   ],
   "digests": {
