@@ -30,6 +30,10 @@ spec:
     # The name and namespace of the secret to use to authenticate 
     name: s3-credentials
     namespace: default
+  # What happens to the Destinations that use this State Store when it is deleted.
+  # Valid options: orphan and waitForDestinations; defaults to orphan.
+  # See "Deleting a State Store" on the State Stores page
+  deletionPolicy: orphan
 ```
 
 ### S3-Compatible Providers
