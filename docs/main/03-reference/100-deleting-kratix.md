@@ -21,8 +21,8 @@ To uninstall Kratix you need to run through the following steps:
     kubectl --context $PLATFORM delete gitstatestores --all -A
     ```
     Delete the Destinations first, then the State Stores, and wait for each
-    command to finish. Destinations with `cleanup: all` and State Stores with
-    `deletionPolicy: waitForDestinations` have finalizers that Kratix removes.
+    command to finish. Destinations with `cleanup: all` and all State Stores
+    have finalizers that Kratix removes.
     If you uninstall Kratix before they are gone, they stay `Terminating` and
     their files stay in the State Store.
 

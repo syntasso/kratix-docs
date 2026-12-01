@@ -17,28 +17,13 @@ write to. Checkout the docs for the supported State Stores:
 
 ## Deleting a State Store
 
-`spec.deletionPolicy` decides whether a State Store waits for its Destinations
-before it is removed. It works the same for `GitStateStore` and
-`BucketStateStore`.
+A State Store waits for the Destinations that use it with
+[`cleanup: all`](/main/reference/destinations/intro) to be deleted before it is
+removed, so they can still remove their files. It works the same for
+`GitStateStore` and `BucketStateStore`.
 
-- `orphan` (default): the State Store is removed straight away. Destinations
-  that use it show `Ready=False` with reason `StateStoreNotFound`, and any files
-  they wrote stay where they are.
-- `waitForDestinations`: the State Store is removed only after every Destination
-  that uses it with [`cleanup: all`](/main/reference/destinations/intro) has been deleted.
-
-```yaml
-apiVersion: platform.kratix.io/v1alpha1
-kind: BucketStateStore
-metadata:
-  name: default
-spec:
-  deletionPolicy: waitForDestinations
-  ...
-```
-
-With `waitForDestinations`, Kratix adds the `kratix.io/wait-for-destinations`
-finalizer to the State Store. When you delete it:
+Kratix adds the `kratix.io/wait-for-destinations` finalizer to every State
+Store. When you delete one:
 
 - Destinations with `cleanup: all` block the deletion. The State Store stays
   `Terminating` until they are all deleted, and its `DestinationsDeleted`
@@ -47,6 +32,10 @@ finalizer to the State Store. When you delete it:
   `Ready=False` with reason `StateStoreDeleting`.
 - Destinations with `cleanup: none` do not block the deletion. Kratix stops
   writing to them, and they show `Ready=False` with reason `StateStoreDeleting`.
+
+If no Destination with `cleanup: all` uses the State Store, it is removed
+straight away. Destinations that still use it show `Ready=False` with reason
+`StateStoreNotFound`, and any files they wrote stay where they are.
 
 Deleting a State Store never deletes its Destinations. Delete them yourself.
 

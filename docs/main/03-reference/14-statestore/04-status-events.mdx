@@ -20,9 +20,9 @@ A `Ready` condition is also provided so you can wait for State Stores to become 
 When a State Store is not ready, the condition message includes the underlying failure (for example, errors
 initialising the writer or validating permissions).
 
-When a State Store with `deletionPolicy: waitForDestinations` is being deleted, it also has a `DestinationsDeleted`
-condition with status `False` and reason `WaitingForDestinations`. The message lists the Destinations it is waiting
-for. See [Deleting a State Store](/main/reference/statestore/intro#deleting-a-state-store).
+When a State Store is being deleted and Destinations with `cleanup: all` still use it, it also has a
+`DestinationsDeleted` condition with status `False` and reason `WaitingForDestinations`. The message lists the
+Destinations it is waiting for. See [Deleting a State Store](/main/reference/statestore/intro#deleting-a-state-store).
 
 ```shell-session
 $ kubectl get bucketstatestore default -o yaml
