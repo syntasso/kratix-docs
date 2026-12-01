@@ -291,6 +291,39 @@ rules:
 
 ---
 
+### Option D. Access to every Promise's resources, including future ones
+
+For each Promise with an API, Kratix writes two ClusterRoles, and deletes them with the Promise:
+
+| ClusterRole | Allows, on the Promise's resource kind | Label |
+|---|---|---|
+| `<promise>-promise-view` | `get`, `list`, `watch` | `kratix.io/aggregate-to-view: "true"` |
+| `<promise>-promise-edit` | `get`, `list`, `watch`, `create`, `update`, `patch`, `delete` | `kratix.io/aggregate-to-edit: "true"` |
+
+A ClusterRole with an [`aggregationRule`](https://kubernetes.io/docs/reference/access-authn-authz/rbac/#aggregated-clusterroles) collects every ClusterRole carrying a label, so it gains access to each new Promise when it is installed, and loses it when the Promise is deleted:
+
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: platform-requests-viewer
+aggregationRule:
+  clusterRoleSelectors:
+  - matchLabels:
+      kratix.io/aggregate-to-view: "true"
+```
+
+Bind it with a `RoleBinding` in a team's namespace to give that team access to resources in that namespace only, or with a `ClusterRoleBinding` for every namespace.
+
+**This role allows:**
+- Viewing the resources of every Promise with an API, now and in the future.
+
+**This role does *not* allow:**
+- Updating a resource's `status`.
+- Viewing `Promises` or any other objects. Add those in a separate role.
+
+---
+
 The above is not an exhaustive list of possibilities. You can mix and match
 rules to create Roles that fit your organisational needs. Always follow the
 principle of least privilege when assigning permissions.
