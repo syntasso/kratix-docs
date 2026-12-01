@@ -48,6 +48,10 @@
     {
       "id": "ske-gui@0.17.12",
       "digestEmailId": "525300101327"
+    },
+    {
+      "id": "ske-portal-controller@0.16.0",
+      "digestEmailId": "525300101327"
     }
   ],
   "digests": {
@@ -59,8 +63,8 @@
     "525300101327": {
       "slackChannel": "C04BZJ7DB09",
       "slackMessageTs": "1795710948.783269",
-      "slackScheduledMessageId": "Q0CMK0KTDB9",
-      "holdEndsAt": "2026-11-30T14:46:18Z"
+      "slackScheduledMessageId": "Q0CN3Q3CSNB",
+      "holdEndsAt": "2026-12-02T11:30:00Z"
     }
   }
 }
