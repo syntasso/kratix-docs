@@ -28,16 +28,12 @@ Store. When you delete one:
 - Destinations with `cleanup: all` block the deletion. The State Store stays
   `Terminating` until they are all deleted, and its `DestinationsDeleted`
   condition lists them. See [Status and Events](/main/reference/statestore/status-events).
-  Until you delete them, Kratix stops writing to them, and they show
+  Kratix stops writing to those Destinations, and they show
   `Ready=False` with reason `StateStoreDeleting`.
 - Destinations with `cleanup: none` do not block the deletion. Kratix stops
   writing to them, and they show `Ready=False` with reason `StateStoreDeleting`.
 
-If no Destination with `cleanup: all` uses the State Store, it is removed
-straight away. Destinations that still use it show `Ready=False` with reason
-`StateStoreNotFound`, and any files they wrote stay where they are.
-
-Deleting a State Store never deletes its Destinations. Delete them yourself.
+Deleting a State Store never deletes its Destinations.
 
 <br />
 
