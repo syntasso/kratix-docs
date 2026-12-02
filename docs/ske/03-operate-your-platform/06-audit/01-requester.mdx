@@ -377,7 +377,6 @@ annotation to the audit log either. The Kubernetes audit log still records
 each change, without the `attribution.platform.syntasso.io/last-changed-by`
 annotation.
 
-<!-- TODO: confirm the SKE Operator version at release -->
 `spec.attribution.enabled` needs SKE Operator `v0.38.0` or later and SKE
 `v0.66.0` or later. Older SKE releases ignore the field.
 
@@ -479,7 +478,14 @@ earlier, it does not have the permissions.
 
 If it does not have the permissions, it logs
 `could not delete the attribution webhook configurations: no permission`.
-Delete the webhook configurations yourself:
+Delete the webhook configurations yourself.
+
+:::warning These commands remove auditing from the cluster
+They delete the attribution webhook configurations, and the ClusterRole and
+ClusterRoleBinding that auditing needs. Resource requests are not checked or
+annotated until you turn auditing back on and apply the whole
+`ske-distribution.yaml` again.
+:::
 
 ```bash
 kubectl get validatingwebhookconfigurations,mutatingwebhookconfigurations \
