@@ -160,6 +160,15 @@ Set to `true` to make Kratix write a view and an edit ClusterRole for each
 Promise with an API, so you can [aggregate access to every Promise's
 resources](/main/platform-concepts/auth/rbac#option-d-access-to-every-promises-resources-including-future-ones).
 
+Turning the flag off stops Kratix writing new roles, but does not delete the
+roles it already wrote. Kratix still deletes each one with its Promise; to remove
+them sooner, delete them yourself:
+
+```bash
+kubectl delete clusterroles -l kratix.io/aggregate-to-view
+kubectl delete clusterroles -l kratix.io/aggregate-to-edit
+```
+
 ### Workflows
 
 Default configurations for Kratix Workflows. Any options configured within individual workflows will take precedence over those in the Kratix Config.
