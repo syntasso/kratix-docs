@@ -21,6 +21,27 @@ Check the release notes below for information on each available version.
 
 ## Release Notes
 
+### [v0.66.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.66.0/) (TBD)
+
+Kratix changes: [25bf8c5...4a4c9a9](https://github.com/syntasso/kratix/compare/25bf8c541709f2bc0e6c2fede2ebdbca43204e5b...4a4c9a93c779d68765a3424ea7b092093202afa2)
+
+#### Fixes
+
+* Pull request delivery on Azure DevOps now ignores pull requests opened from forks. Before, Kratix
+  could take a fork's pull request as its own delivery, or close it.
+* A Promise is now rejected when another Promise already provides its API CRD.
+* A resource request for a Promise with a pipeline namespace now reports the status of its Works,
+  including waiting for approval and rejected. Before, it could report success while its Works were
+  still pending or had failed.
+* A Destination is now retried when updating its finalizer fails. Before, it could stay not ready
+  with no further retry.
+* A recreated ResourceBinding now keeps the Promise version its request last used, so a failed
+  upgrade can fall back to it. Before, deleting the request or its Promise could get stuck.
+
+#### Maintenance
+
+* Base image updates and package maintenance.
+
 ### [v0.65.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.65.0/) (2026-11-25)
 
 Kratix changes: [7efee4a...25bf8c5](https://github.com/syntasso/kratix/compare/7efee4a5a80e5783a90d8090547d5bc8204801a2...25bf8c541709f2bc0e6c2fede2ebdbca43204e5b)
