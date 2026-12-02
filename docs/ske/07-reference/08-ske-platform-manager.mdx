@@ -1,0 +1,44 @@
+---
+description: The SKE Platform Manager and the ClusterRoles and ClusterRoleBindings that SKE ships for it.
+title: SKE Platform Manager
+id: ske-platform-manager
+slug: "/ske/reference/ske-platform-manager"
+sidebar_label: "SKE Platform Manager"
+sidebar_position: 6.6
+---
+
+The SKE Platform Manager runs [UpgradePlans](/ske/reference/promise-upgrades/upgrade-plans),
+[UpgradeRuns](/ske/reference/promise-upgrades/upgrade-runs),
+[HealthSources](/ske/reference/healthsource), and
+[auditing](/ske/operations/audit/requester). SKE ships it in
+`ske-distribution.yaml`, as the `ske-platform-manager` Deployment in the
+`kratix-platform-system` namespace.
+
+## Permissions {#permissions}
+
+SKE ships these permissions with the SKE Platform Manager. You do not create
+them.
+
+### Auditing {#auditing}
+
+Auditing uses a ClusterRole and a ClusterRoleBinding, both labelled
+`app.kubernetes.io/component: attribution` and
+`app.kubernetes.io/name: ske-platform-manager`:
+
+| Kind | Name |
+|---|---|
+| ClusterRole | `ske-platform-attribution-role` |
+| ClusterRoleBinding | `ske-platform-attribution-rolebinding` |
+
+The ClusterRole grants these permissions:
+
+| Resources | Verbs |
+|---|---|
+| `validatingwebhookconfigurations`, `mutatingwebhookconfigurations` | `create`, `delete`, `get`, `list`, `update`, `watch` |
+| `promises` | `get`, `list`, `watch` |
+| `promises/finalizers` | `update` |
+
+When you [turn auditing off](/ske/operations/audit/requester#turn-off), the
+SKE Platform Manager runs without these permissions. These permissions need
+SKE `v0.66.0` or later. Earlier releases include them in
+`ske-platform-manager-role`.
