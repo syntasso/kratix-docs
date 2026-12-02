@@ -366,8 +366,7 @@ kubectl -n kratix-platform-system rollout restart deployment/ske-platform-manage
 ## Turning auditing off {#turn-off}
 
 Set `spec.attribution.enabled` to `false` to turn auditing off. It defaults to
-`true`, and needs SKE Operator `v0.38.0` and SKE `v0.66.0` or later. Older SKE
-releases ignore it.
+`true`.
 
 With auditing off, the SKE Platform Manager does not set or check the
 [`kratix.io` annotations](#annotations) on resource requests. It also runs
