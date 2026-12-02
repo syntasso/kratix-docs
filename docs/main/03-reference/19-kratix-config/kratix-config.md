@@ -35,6 +35,7 @@ data:
     resourceBindingVersionStrategy: "floating" # floating (default) or pinned
     featureFlags:
       dryRun: false # preview feature; see below
+      promiseAggregationRoles: false
     workflows:
       reconcileAfterFailure: true
       jobOptions:
@@ -155,6 +156,12 @@ Dry Run is a preview feature and is not production ready. Its API and behaviour
 may change without a migration path. See [Dry Run](/main/reference/dry-run) before
 enabling it.
 :::
+
+#### promiseAggregationRoles (default: false)
+
+Set to `true` to make Kratix write a view and an edit ClusterRole for each
+Promise with an API, so you can [aggregate access to every Promise's
+resources](/main/platform-concepts/auth/rbac#option-d-access-to-every-promises-resources-including-future-ones).
 
 ### Workflows
 

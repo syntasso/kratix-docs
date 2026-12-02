@@ -293,7 +293,7 @@ rules:
 
 ### Option D. Access to every Promise's resources, including future ones
 
-For each Promise with an API, Kratix writes two ClusterRoles, and deletes them with the Promise:
+When the [`promiseAggregationRoles` feature flag](/main/reference/kratix-config/config#promiseaggregationroles-default-false) is on, Kratix writes two ClusterRoles for each Promise with an API, and deletes them with the Promise:
 
 | ClusterRole | Allows, on the Promise's resource kind | Label |
 |---|---|---|
