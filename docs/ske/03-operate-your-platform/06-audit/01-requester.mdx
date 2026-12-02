@@ -372,10 +372,9 @@ To turn auditing off, set `spec.attribution.enabled` to `false` on the
 With `enabled: false`, the SKE Platform Manager does not set the
 [three `kratix.io` annotations](#annotations) on resource requests, and does
 not check `kratix.io/last-changed-by`, even when
-`requireAnnotationsFrom.serviceAccounts` lists ServiceAccounts. It adds no
-annotation to the audit log either. The Kubernetes audit log still records
-each change, without the `attribution.platform.syntasso.io/last-changed-by`
-annotation.
+`requireAnnotationsFrom.serviceAccounts` lists ServiceAccounts. The
+Kubernetes audit log still records each change, without the
+`attribution.platform.syntasso.io/last-changed-by` annotation.
 
 `spec.attribution.enabled` needs SKE Operator `v0.38.0` or later and SKE
 `v0.66.0` or later. Older SKE releases ignore the field.
@@ -420,8 +419,7 @@ the SKE Platform Manager made.
 
 The SKE Platform Manager can log
 `could not delete the attribution webhook configurations: no permission`
-when it starts. The SKE Operator deletes them instead. You do not need to do
-anything else.
+when it starts. The SKE Operator deletes them instead.
 
 To turn auditing back on, set `enabled` to `true`, or remove the field.
 
@@ -471,14 +469,12 @@ The SKE Platform Manager logs
 `attribution.enabled is false: not checking or annotating resource requests`
 when it starts.
 
-When the SKE Platform Manager starts with auditing off, it deletes the
-`ske-attribution-*` webhook configurations it made, if it still has the
-[permissions for auditing](#permissions). If you upgrade from SKE `v0.65.0` or
-earlier, it does not have the permissions.
-
-If it does not have the permissions, it logs
-`could not delete the attribution webhook configurations: no permission`.
-Delete the webhook configurations yourself.
+When the SKE Platform Manager starts with auditing off and still has the
+[permissions for auditing](#permissions), it deletes the `ske-attribution-*`
+webhook configurations it made. Otherwise, as after an upgrade from SKE
+`v0.65.0` or earlier, it logs
+`could not delete the attribution webhook configurations: no permission`, and
+you delete them yourself.
 
 :::warning These commands remove auditing from the cluster
 They delete the attribution webhook configurations, and the ClusterRole and
