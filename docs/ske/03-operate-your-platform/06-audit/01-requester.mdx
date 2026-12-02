@@ -379,24 +379,6 @@ Kubernetes audit log still records each change, without the
 `spec.attribution.enabled` needs SKE Operator `v0.38.0` or later and SKE
 `v0.66.0` or later. Older SKE releases ignore the field.
 
-### Permissions for auditing {#permissions}
-
-Auditing needs a ClusterRole and a ClusterRoleBinding, both labelled
-`app.kubernetes.io/component: attribution`:
-
-| Kind | Name |
-|---|---|
-| ClusterRole | `ske-platform-attribution-role` |
-| ClusterRoleBinding | `ske-platform-attribution-rolebinding` |
-
-The ClusterRole grants these permissions:
-
-| Resources | Verbs |
-|---|---|
-| `validatingwebhookconfigurations`, `mutatingwebhookconfigurations` | `create`, `delete`, `get`, `list`, `update`, `watch` |
-| `promises` | `get`, `list`, `watch` |
-| `promises/finalizers` | `update` |
-
 ### With the SKE Operator {#turn-off-with-the-ske-operator}
 
 Set `enabled: false` on the Kratix resource:
@@ -413,7 +395,8 @@ spec:
   # highlight-end
 ```
 
-The SKE Operator stops applying the ClusterRole and ClusterRoleBinding, and
+The SKE Operator stops applying the
+[ClusterRole and ClusterRoleBinding for auditing](/ske/reference/ske-platform-manager-permissions#auditing), and
 deletes them. It also deletes the `ske-attribution-*` webhook configurations
 the SKE Platform Manager made.
 
@@ -446,10 +429,11 @@ data:
 On a new install, create the `kratix-platform-system` namespace and this
 ConfigMap before you apply `ske-distribution.yaml`. If the SKE Platform Manager
 starts without the ConfigMap, auditing is on and it does not have the
-[permissions for auditing](#permissions). It restarts until the ConfigMap
-exists.
+[permissions for auditing](/ske/reference/ske-platform-manager-permissions#auditing).
+It restarts until the ConfigMap exists.
 
-Leave the ClusterRole and ClusterRoleBinding out when you apply
+Leave the [ClusterRole and ClusterRoleBinding for auditing](/ske/reference/ske-platform-manager-permissions#auditing)
+out when you apply
 `ske-distribution.yaml`. For example, with [yq](https://github.com/mikefarah/yq)
 v4, this command applies everything except the objects labelled
 `app.kubernetes.io/component: attribution`:
@@ -470,8 +454,8 @@ The SKE Platform Manager logs
 when it starts.
 
 When the SKE Platform Manager starts with auditing off and still has the
-[permissions for auditing](#permissions), it deletes the `ske-attribution-*`
-webhook configurations it made. Otherwise, as after an upgrade from SKE
+[permissions for auditing](/ske/reference/ske-platform-manager-permissions#auditing),
+it deletes the `ske-attribution-*` webhook configurations it made. Otherwise, as after an upgrade from SKE
 `v0.65.0` or earlier, it logs
 `could not delete the attribution webhook configurations: no permission`, and
 you delete them yourself.
