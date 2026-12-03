@@ -28,6 +28,25 @@ records the audit information before it commits the request to Git.
 - [Audit logging](#audit-log) enabled on your platform cluster.
 - For requests from Backstage or Cortex, see
   [Recording ownership from a portal](/ske/integrations/portal-controller/request-ownership#requirements).
+- The [permissions for auditing](#permissions).
+
+### Permissions for auditing {#permissions}
+
+The SKE Operator installs the permissions for auditing. With the SKE Operator,
+you do not need to install anything.
+
+Without the SKE Operator, applying `ske-distribution.yaml` installs them, in the
+`ske-platform-attribution-role` ClusterRole and the
+`ske-platform-attribution-rolebinding` ClusterRoleBinding. Both have the label
+`app.kubernetes.io/component: attribution`.
+
+The SKE Platform Manager needs these permissions for auditing:
+
+| Resources | Verbs |
+|---|---|
+| `validatingwebhookconfigurations`, `mutatingwebhookconfigurations` | `create`, `delete`, `get`, `list`, `update`, `watch` |
+| `promises` | `get`, `list`, `watch` |
+| `promises/finalizers` | `update` |
 
 ## Annotations on the request {#annotations}
 
@@ -372,19 +391,6 @@ Operator, set it in the `ske-platform-manager-config` ConfigMap instead.
 With auditing off, the SKE Platform Manager does not set or check the
 [`kratix.io` annotations](#annotations) on resource requests. It also runs
 without the [permissions for auditing](#permissions).
-
-### Permissions for auditing {#permissions}
-
-The `ske-platform-attribution-role` ClusterRole holds the permissions for
-auditing. The `ske-platform-attribution-rolebinding` ClusterRoleBinding grants
-them to the SKE Platform Manager. Both have the label
-`app.kubernetes.io/component: attribution`.
-
-| Resources | Verbs |
-|---|---|
-| `validatingwebhookconfigurations`, `mutatingwebhookconfigurations` | `create`, `delete`, `get`, `list`, `update`, `watch` |
-| `promises` | `get`, `list`, `watch` |
-| `promises/finalizers` | `update` |
 
 ### With the SKE Operator {#turn-off-with-the-ske-operator}
 
