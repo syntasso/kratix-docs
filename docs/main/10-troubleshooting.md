@@ -370,9 +370,9 @@ kubectl get jobs,pods --namespace <PIPELINE_NAMESPACE> \
 ```
 
 `<PIPELINE_NAMESPACE>` is the namespace of the resource request, unless the
-Promise sets
-[`pipelineNamespace`](/main/reference/workflows#workflows-namespace). In that
-case, use the `pipelineNamespace` value, and add
+Promise sets `resource.pipelineNamespace` or `pipelineNamespace` (see
+[Workflows namespace](/main/reference/workflows#workflows-namespace)). In that
+case, use that value, with `resource.pipelineNamespace` taking priority, and add
 `kratix.io/resource-namespace=<resource-request-namespace>` to the selector to
 exclude resource requests with the same name in other namespaces.
 
@@ -384,8 +384,9 @@ kubectl get jobs,pods --namespace <PIPELINE_NAMESPACE> \
 ```
 
 `<PIPELINE_NAMESPACE>` is `kratix-platform-system`, unless the Promise sets
-[`pipelineNamespace`](/main/reference/workflows#workflows-namespace). In that
-case, use the `pipelineNamespace` value.
+`promise.pipelineNamespace` or `pipelineNamespace` (see
+[Workflows namespace](/main/reference/workflows#workflows-namespace)). In that
+case, use that value, with `promise.pipelineNamespace` taking priority.
 
 A Job that never finishes, for example one that cannot pull its image or waits
 on an external system, keeps the resource request or Promise in a `Terminating`
