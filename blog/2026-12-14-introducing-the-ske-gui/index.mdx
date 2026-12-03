@@ -1,0 +1,150 @@
+---
+slug: introducing-the-ske-gui
+title: "We rebuilt the SKE GUI"
+description: "The new SKE GUI opens on what needs your attention, follows failures to their cause, and shows each person only what their Kubernetes RBAC allows."
+authors: [derik]
+tags: [kratix, SKE, gui, product update]
+---
+
+Last year, I wrote about [the SKE Headlamp plugin](/blog/introducing-ske-headlamp): a
+Kratix tab inside [Headlamp](https://headlamp.dev/), so platform teams could see their
+Promises and resource requests without living in `kubectl`.
+
+It worked. But to answer "is anything broken on my platform right now?", you had to click
+through Promise after Promise until something looked red. And to get in at all, someone had
+to mint a cluster-admin token and paste it into a browser.
+
+So we rebuilt it. From scratch. The new SKE GUI is out today as a Preview, and the SKE
+operator installs it for you.
+
+{/* truncate */}
+
+![The SKE GUI Overview page, showing requests by status, the most requested Promises, the busiest namespaces and what needs attention](./overview.png)
+
+**TL;DR:** The new SKE GUI is a web interface built around Kratix, not around Kubernetes.
+It opens on what needs your attention, follows a failure from the Promise down to the
+pipeline that caused it, and shows each person only what their own Kubernetes RBAC allows.
+The Headlamp plugin is now deprecated.
+
+## What we learned from the Headlamp plugin
+
+> _Wait, didn't you just tell us Headlamp was the answer?_
+
+I did, and for a while it was a good one. Headlamp gave us a Kubernetes UI and a plugin
+system for free, so we could ship something useful quickly. But as more of you used it, the
+same problems kept coming up.
+
+**It was a Kubernetes UI with Kratix bolted on.** Promises and requests sat in a tab next
+to Pods, ConfigMaps and every other Kubernetes kind. That is great if you are debugging a
+Deployment, and less great if you want to know whether the platform is delivering what
+people asked for. Kratix is not only Kubernetes, either: your Destinations can be Terraform
+workspaces, or anything else that reads from a state store. The most common request we heard
+was simply "make it more about Kratix".
+
+**"The pipeline ran" is not "it works".** The plugin showed whether a request's pipeline had
+finished. It could not tell you whether the database that pipeline asked for was actually up,
+even though SKE knows that through [health checks](/ske/guides/healthchecks).
+
+**Access was all or nothing.** The quickest way in was a token for a ServiceAccount bound to
+`cluster-admin`. Everyone who used it could see, and change, everything on the cluster. Not
+something you want to hand to the whole platform team.
+
+So we built the thing we actually wanted, around Kratix's own ideas (Promises, requests,
+Destinations, health, upgrades) rather than Kubernetes kinds.
+
+## Start from what needs attention
+
+The Overview page answers one question first: is anything broken? Under **Needs attention**,
+failing requests are grouped by what went wrong, such as a pipeline that failed or a workload
+that matches no Destination, along with how many requests each problem affects.
+
+It also tells _healthy_ apart from _reconciled_. A reconciled request is one whose pipeline
+finished. A healthy request is one whose health checks say the thing it asked for actually
+works. In the screenshot above, 11 requests pass their health checks. Two have no health
+checks yet, so they stay "reconciled": the GUI won't call something healthy that nobody has
+checked.
+
+From there, everything is a click away. The **Promises** page lists every Promise and how many
+of its requests are failing, and you can mark the ones you care about as favourites. The
+**Requests** page puts failing requests first. Open a request and you get its status, its
+manifest, its workflows and their logs, and a timeline of what happened to it. If your
+permissions allow it, you can reconcile, pause or resume it right there, without going back to
+`kubectl`.
+
+![A single request, with Reconcile, Pause, Relationships and YAML buttons](./request-detail.png)
+
+## Follow a failure to its cause
+
+The old Map view was one of my favourite parts of the Headlamp plugin. It was also, let's be
+honest, a bit of a maze.
+
+The new **Relationships** page draws your platform as a tree, read from left to right: each
+Promise, the Promises it requires, its requests, the pipelines that ran for them, and the
+Works they wrote. Failures are red, and the red follows the path. In the screenshot below, the
+`broken` bucket request is failing because its `create-bucket` pipeline failed. Flip **Only
+what is failing** and everything else goes away.
+
+![The Relationships page, with a failing request and its failing pipeline highlighted in red](./relationships.png)
+
+If you author Promises, the **Upgrades** page shows what each upgrade plan covers and how far
+each run has got, without opening a single ConfigMap.
+
+## Everyone sees what they are allowed to see
+
+This is the part I am most pleased with, and the one you can't see in a screenshot.
+
+People sign in with your company's identity provider through OIDC, or with their OpenShift
+accounts. From then on, the GUI talks to Kubernetes _as that person_, using Kubernetes
+impersonation, so their RBAC decides what they see and do. There is no second permission
+system to keep in sync. Remove someone from a group at your identity provider and they lose
+it in the GUI within about five minutes.
+
+Not sure who the GUI thinks you are? Click your name.
+
+![The account pop-up, showing who you are signed in as and the groups the GUI acts with](./account.png)
+
+To get people started, SKE ships two roles: `ske-viewer`, to see the whole platform, and
+`ske-admin`, to act on it. If a team should only see its own requests, use the RoleBindings
+you already have. There is also an admin account for the very first sign-in. It is limited to
+Kratix and SKE objects rather than the whole cluster, and you can turn it off once SSO works.
+
+## Turn it on
+
+The new GUI is installed by the SKE operator, so there is no separate chart to keep up to
+date. Set `guiIntegration.enabled: true` in the `ske-operator` chart (0.143.0 or later),
+upgrade, port-forward and sign in:
+
+```bash
+kubectl -n kratix-platform-system port-forward svc/ske-gui-server 8080:8080
+```
+
+When you want to share it, turn on an Ingress or an OpenShift Route in the same chart. It
+stays fast on a busy platform, too: with 50 Promises, 500 requests and about 1,000 pipeline
+Jobs, every page shows its data in under 200 milliseconds.
+
+The Headlamp plugin is now deprecated. It still gets security fixes, and both GUIs can run
+side by side while you move people across. The [migration guide](/ske/guides/ske-gui-headlamp)
+covers what changes.
+
+## What it doesn't do (yet)
+
+It is a Preview. You can't create things from the GUI: no applying Promises, no submitting
+requests. That is what [the SKE portal integrations](/ske/integrations/portal-integrations/intro)
+are for.
+
+Everyone also sees every action button for now. If your RBAC says no, you get Kubernetes'
+error message and nothing changes. Hiding what you can't do is next on our list.
+
+## Try it
+
+Our goal was simple: a GUI that tells a platform engineer what needs them, and lets everyone
+else see their part of the platform without handing out cluster-admin. I think we got close.
+You'll tell me if we didn't.
+
+- [**Read the SKE GUI docs**](/ske/guides/ske-gui) to install it, set up sign-in and give
+  people access.
+- [**Book a demo**](https://calendly.com/hello-syntasso/book-time-with-syntasso) to see it
+  running on a live platform.
+- [**Join the Kratix community on Slack**](https://kratixworkspace.slack.com/) and tell us
+  what you would want the GUI to show you next. Your feedback decides what we build after the
+  Preview.
