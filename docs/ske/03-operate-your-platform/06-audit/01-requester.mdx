@@ -435,17 +435,17 @@ To turn auditing back on, set `enabled` to `true`, or remove the field.
 
 2. Apply `ske-distribution.yaml` without the `ske-platform-attribution-role`
    ClusterRole and the `ske-platform-attribution-rolebinding`
-   ClusterRoleBinding:
+   ClusterRoleBinding. Both have the label
+   `app.kubernetes.io/component: attribution`, so
+   `-l 'app.kubernetes.io/component!=attribution'` filters them out:
 
    ```bash
    kubectl apply -f ske-distribution.yaml \
      -l 'app.kubernetes.io/component!=attribution'
    ```
 
-   The command leaves out the objects with the label
-   `app.kubernetes.io/component: attribution`, which are those two. Apply
-   `ske-distribution.yaml` this way each time you upgrade SKE. Applying the
-   whole file adds the permissions back.
+   Apply `ske-distribution.yaml` this way each time you upgrade SKE. Applying
+   the whole file adds the permissions back.
 
 If SKE is already running with auditing on, also:
 
