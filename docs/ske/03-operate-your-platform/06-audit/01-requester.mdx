@@ -371,8 +371,7 @@ Set `spec.attribution.enabled` to `false` to turn auditing off. It defaults to
 With auditing off, the SKE Platform Manager does not set or check the
 [`kratix.io` annotations](#annotations) on resource requests. It also runs
 without the
-[permissions for auditing](/ske/reference/ske-platform-manager#auditing). The
-Kubernetes audit log still records each change.
+[permissions for auditing](/ske/reference/ske-platform-manager#auditing).
 
 ### With the SKE Operator {#turn-off-with-the-ske-operator}
 
@@ -442,7 +441,6 @@ To turn auditing back on, set `enabled` to `true`, or remove the field.
    ```
 
    Then delete the ClusterRole and ClusterRoleBinding for auditing.
-   `kubectl apply` does not remove them:
 
    ```bash
    kubectl delete clusterrolebinding ske-platform-attribution-rolebinding \
