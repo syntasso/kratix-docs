@@ -1,0 +1,191 @@
+---
+title: Install the SKE GUI
+description: Turn the SKE GUI on or off in the ske-operator Helm chart, check it is running, and reach it with a port-forward, an Ingress or an OpenShift Route.
+slug: "/ske/installing-ske/ske-gui"
+sidebar_label: "Install"
+sidebar_position: 1
+---
+
+The SKE GUI is part of the `ske-operator` Helm chart and can be enable or
+disable via the operator values file:
+
+```yaml
+guiIntegration:
+  enabled: true
+  version: "v1.0.0"
+```
+
+Set `version` to a version from the [SKE GUI release notes](/ske/releases/ske-gui), or to `latest`.
+
+:::info
+
+Enabling the GUI on also turns on Kratix's
+[`promiseAggregationRoles` feature flag](/main/reference/kratix-config/config#promiseaggregationroles-default-false).
+With it, Kratix creates a view and an edit ClusterRole for each Promise. These give the GUI, and the
+users you bind to `ske-viewer` or `ske-admin`, access to the Promise's requests.
+
+More information about user access [here](/ske/guides/ske-gui-access).
+
+:::
+
+## Accessing the GUI
+
+The GUI starts once SKE is ready, usually within a few minutes of `helm install` or `helm upgrade`.
+
+```bash
+kubectl wait skeintegration/gui-integration \
+  --for=condition=IntegrationDeploymentReady --timeout=5m
+```
+
+If the wait times out, run `kubectl describe skeintegration gui-integration` and read the reason on the
+`IntegrationDeploymentReady` condition. The
+[SKEIntegration reference](/ske/reference/ske-operator#status) lists the reasons.
+
+
+### Port-forward
+
+By default, the GUI can only be reached from inside the cluster. Use a
+port-forward access the GUI:
+
+```bash
+kubectl -n kratix-platform-system port-forward svc/ske-gui-server 8080:8080
+```
+
+Open `http://localhost:8080` and sign in with the
+[admin account](/ske/guides/ske-gui-sign-in#admin-account).
+
+### Ingress
+
+You can configure an Ingress to give the GUI an HTTPS address that people can open from their browser.
+
+You will need:
+
+- an Ingress controller running in the cluster
+- a DNS name for the GUI, pointing at that Ingress controller
+- a TLS certificate for that name
+
+The ske-operator Helm chart can create the Ingress for you. For that, add the
+following to your values file:
+
+
+```yaml
+guiIntegration:
+  config:
+    publicURL: https://ske-gui.example.com
+  ingress:
+    enabled: true
+    host: ske-gui.example.com
+    tlsSecretName: ske-gui-tls
+    className: ""
+    annotations: {}
+```
+
+| Value | What to set |
+| --- | --- |
+| `config.publicURL` | The address people open. |
+| `ingress.host` | The DNS name for the GUI. Required. |
+| `ingress.tlsSecretName` | The Secret holding the certificate for the public URL hostname. Leave it empty only if TLS ends before the Ingress, for example at a load balancer. |
+| `ingress.className` | The IngressClass to use. Leave it empty to use the cluster's default. |
+| `ingress.annotations` | Annotations for the Ingress, for example `cert-manager.io/cluster-issuer: letsencrypt` to have cert-manager issue the certificate. |
+
+Then apply the changes:
+
+```bash
+helm upgrade ske-operator syntasso/ske-operator \
+    --version <CHART_VERSION> --values values.yaml
+```
+
+You can validate that the ingress exists by running:
+
+
+```bash
+kubectl -n kratix-platform-system get ingress ske-gui-server
+```
+
+### OpenShift Route
+
+On OpenShift, you can configure a Route to give the GUI an HTTPS address.
+
+You will need:
+
+- an OpenShift cluster. The chart refuses to create the Route on clusters without OpenShift's Route API
+- a host name under your cluster's apps domain, for example `ske-gui.apps.example.com`, or none to let
+  OpenShift choose one
+
+The Route uses the OpenShift router's default certificate, which only covers names under the apps
+domain, and redirects HTTP to HTTPS.
+
+The ske-operator Helm chart can create the Route for you. For that, add the following to your values
+file:
+
+```yaml
+guiIntegration:
+  config:
+    publicURL: https://ske-gui.apps.example.com
+  route:
+    enabled: true
+    host: ske-gui.apps.example.com
+```
+
+| Value | What to set |
+| --- | --- |
+| `config.publicURL` | The address people open: `https://` followed by the Route's host. |
+| `route.host` | The host name for the GUI. Leave it empty to let OpenShift choose one. |
+
+Then apply the changes:
+
+```bash
+helm upgrade ske-operator syntasso/ske-operator \
+    --version <CHART_VERSION> --values values.yaml
+```
+
+You can validate that the Route exists, and see its host, by running:
+
+```bash
+kubectl -n kratix-platform-system get route ske-gui-server
+```
+
+If you left `route.host` empty, set `config.publicURL` to the host shown, and run `helm upgrade` again.
+
+## Give the GUI more memory
+
+The GUI keeps your platform's Promises, requests and RBAC in memory, so it needs more memory as the
+platform grows. The default limit is `1Gi`, which is enough for most platforms. Allow about `2Gi` for
+30,000 requests.
+
+If the GUI runs out of memory, Kubernetes restarts it, and everyone signed in is signed out. To check
+whether that has happened, look for `OOMKilled` as the reason the GUI last restarted:
+
+```bash
+kubectl -n kratix-platform-system describe pods -l app.kubernetes.io/name=ske-gui-server \
+  | grep -A2 "Last State"
+```
+
+To raise the limit, add the following to your values file:
+
+```yaml
+guiIntegration:
+  deploymentConfig:
+    resources:
+      limits:
+        memory: "2Gi"
+```
+
+Then apply the changes:
+
+```bash
+helm upgrade ske-operator syntasso/ske-operator \
+    --version <CHART_VERSION> --values values.yaml
+```
+
+## Air-gapped installs
+
+Mirror the GUI's image and release files as well as SKE's. See
+[Images required by optional integrations](/ske/installing-ske/air-gapped#images-required-by-optional-integrations)
+and [SKE Release Storage](/ske/installing-ske/air-gapped#ske-release-storage).
+
+## Next steps
+
+- [Configure sign-in](/ske/guides/ske-gui-sign-in)
+- [Give people access](/ske/guides/ske-gui-access)
+- [SKE GUI settings reference](/ske/reference/ske-operator#gui-settings)

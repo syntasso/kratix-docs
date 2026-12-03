@@ -80,6 +80,7 @@ Mirror these images for a standard SKE installation:
 | --- | --- | --- |
 | SKE Operator | `ghcr.io/syntasso/ske-operator:<SKE_OPERATOR_VERSION>` | The SKE Operator version installed by your chosen Helm chart, or the version of the Operator manifest you apply |
 | SKE | `ghcr.io/syntasso/ske-platform:<SKE_VERSION>` | The version set in `skeDeployment.version` or `spec.version` |
+| SKE GUI | `ghcr.io/syntasso/ske-gui:<SKE_GUI_VERSION>` | The version set in `guiIntegration.version`. Can be turned off by setting `guiIntegration.enabled: false` |
 
 ### Images required by optional integrations
 
@@ -90,16 +91,17 @@ only when you enable the corresponding integration:
 | --- | --- | --- |
 | Backstage Controller | `ghcr.io/syntasso/backstage-controller:<BACKSTAGE_CONTROLLER_VERSION>` | Contains both the controller and the Backstage Generator used by its Workflow Jobs |
 | Cortex Controller | `ghcr.io/syntasso/ske-cortex-controller:<CORTEX_CONTROLLER_VERSION>` | Contains the Cortex integration controller |
+| SKE GUI, OpenShift sign-in | The `oauth-proxy` image you set in `guiIntegration.config.signIn.openshift.oauthProxyImage` | Only when you use [OpenShift sign-in](/ske/guides/ske-gui-sign-in#openshift) |
 
 The integration image tag is the version set on that integration, not the SKE
-version. See the [Backstage Controller installation](/ske/integrations/backstage/installation/generating-backstage-components)
-and [Cortex installation](/ske/integrations/cortex/configuring-cortex) guides for
+version. See the [Backstage Controller installation](/ske/integrations/backstage/installation/generating-backstage-components),
+[Cortex installation](/ske/integrations/cortex/configuring-cortex) and
+[SKE GUI installation](/ske/installing-ske/ske-gui) guides for
 their supported versions and configuration.
 
 Other separately installed SKE components have their own image requirements:
 
 - [SKE Health Agent](/ske/installing-ske/ske-health-agent#image-registry-for-air-gapped-environments)
-- [SKE GUI](/ske/installing-ske/ske-gui#image-registry-for-air-gapped-environments)
 
 You can find the available versions of the images in the [Syntasso Enterprise
 Releases page](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/).
