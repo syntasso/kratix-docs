@@ -445,7 +445,7 @@ To turn auditing back on, set `enabled` to `true`, or remove the field.
    ```
 
    :::info
-   If using a new SKE install with no Promises installed, skip steps 3 to 5.
+   If using a new SKE install with no Promises installed, skip steps 3 and 4.
    
    If SKE is already running with audit on, follow the next steps.
    :::
@@ -456,21 +456,14 @@ To turn auditing back on, set `enabled` to `true`, or remove the field.
    kubectl -n kratix-platform-system rollout restart deployment/ske-platform-manager
    ```
 
-4. Delete the `ske-attribution-*` webhook configurations:
+4. Delete the webhook configurations, the ClusterRole, and the
+   ClusterRoleBinding for auditing:
 
    ```bash
-   kubectl get validatingwebhookconfigurations,mutatingwebhookconfigurations \
-     -l app.kubernetes.io/managed-by=ske-platform-manager -o name \
-     | grep '/ske-attribution-' \
-     | xargs -r kubectl delete
-   ```
-
-5. Delete the ClusterRoleBinding and ClusterRole for auditing:
-
-   ```bash
-   kubectl delete clusterrolebinding ske-platform-attribution-rolebinding \
-     --ignore-not-found
-   kubectl delete clusterrole ske-platform-attribution-role --ignore-not-found
+   kubectl delete validatingwebhookconfigurations,mutatingwebhookconfigurations \
+     -l 'app.kubernetes.io/managed-by=ske-platform-manager,kratix.io/promise-name'
+   kubectl delete -f ske-distribution.yaml \
+     -l app.kubernetes.io/component=attribution --ignore-not-found
    ```
 
 To turn auditing back on, set `enabled: true` in the ConfigMap, apply the whole
