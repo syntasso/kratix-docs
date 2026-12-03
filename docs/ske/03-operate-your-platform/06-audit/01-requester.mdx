@@ -444,8 +444,12 @@ To turn auditing back on, set `enabled` to `true`, or remove the field.
      -l 'app.kubernetes.io/component!=attribution'
    ```
 
-   Apply `ske-distribution.yaml` this way each time you upgrade SKE. Applying
-   the whole file adds the permissions back.
+   :::info
+   When you upgrade SKE, apply the new `ske-distribution.yaml` with the same
+   `-l` filter. Applying the whole file adds the permissions back.
+
+   On a new install, skip steps 3 to 5.
+   :::
 
 If SKE is already running with auditing on, also:
 
