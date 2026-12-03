@@ -35,6 +35,7 @@ data:
     resourceBindingVersionStrategy: "floating" # floating (default) or pinned
     featureFlags:
       dryRun: false # preview feature; see below
+      promiseAggregationRoles: false
     workflows:
       reconcileAfterFailure: true
       jobOptions:
@@ -152,6 +153,21 @@ Dry Run is a preview feature and is not production ready. Its API and behaviour
 may change without a migration path. See [Dry Run](/main/reference/dry-run) before
 enabling it.
 :::
+
+#### promiseAggregationRoles (default: false)
+
+Set to `true` to make Kratix write a view and an edit ClusterRole for each
+Promise with an API, so you can [aggregate access to every Promise's
+resources](/main/platform-concepts/auth/rbac#option-d-access-to-every-promises-resources-including-future-ones).
+
+Turning the flag off stops Kratix writing new roles, but does not delete the
+roles it already wrote. Kratix still deletes each one with its Promise; to remove
+them sooner, delete them yourself:
+
+```bash
+kubectl delete clusterroles -l kratix.io/aggregate-to-view
+kubectl delete clusterroles -l kratix.io/aggregate-to-edit
+```
 
 ### Workflows
 
