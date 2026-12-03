@@ -164,7 +164,7 @@ definition in the distribution manifest.
 ## The SKEIntegration CRD {#skeintegration-crd}
 
 Where the `Kratix` CRD manages SKE itself, `SKEIntegration` (`platform.syntasso.io/v1alpha1`) is the same lifecycle-management pattern applied to an optional integration, such as
-Backstage, Cortex, or the [Portal Controller](/ske/integrations/portal-controller/installation). Applying one installs and upgrades that integration's controller from a single,
+Backstage, Cortex, the [Portal Controller](/ske/integrations/portal-controller/installation) or the [SKE GUI](/ske/installing-ske/ske-gui). Applying one installs and upgrades that integration's controller from a single,
 declarative resource.
 
 ```yaml
@@ -173,7 +173,7 @@ kind: SKEIntegration
 metadata:
   name: my-integration
 spec:
-  type: portal-controller # backstage | cortex | portal-controller
+  type: portal-controller # backstage | cortex | portal-controller | gui
   version: v1.2.0 # or "latest", to resolve the newest available release
   deploymentConfig:
     resources:
@@ -190,8 +190,34 @@ spec:
 - **`spec.version`** is the desired version of that integration's controller image.
 - **`spec.deploymentConfig`** tunes the installed controller's resource requests/limits
 - The rest of `spec` is type-specific, see [Backstage](/ske/integrations/backstage/installation/generating-backstage-components#installing-the-backstage-controller),
-  [Cortex](/ske/integrations/cortex/configuring-cortex#install-the-cortex-integration), or [Portal Controller](/ske/integrations/portal-controller/installation) for the fields each
-  type adds.
+  [Cortex](/ske/integrations/cortex/configuring-cortex#install-the-cortex-integration), [Portal Controller](/ske/integrations/portal-controller/installation), or
+  [SKE GUI](#gui-settings) for the fields each type adds.
+
+### SKE GUI settings {#gui-settings}
+
+The `gui` type takes its settings in `spec.gui`. The `ske-operator` Helm chart creates this
+SKEIntegration for you, named `gui-integration`, and copies `guiIntegration.config` into `spec.gui`.
+Every field is optional.
+
+| Field | Default | Description |
+| --- | --- | --- |
+| `publicURL` | none | The address people open the GUI on, as a scheme and host with no path, for example `https://ske-gui.example.com`. Required with `signIn.oidc`. |
+| `refresh` | `2s` | How often the GUI's pages fetch new data. |
+| `rbacSpotChecks` | `5` | How many of its access decisions the GUI checks with Kubernetes each minute. It logs a warning for any that differ. `0` turns the checks off. |
+| `signIn.admin` | `true` | Whether people can sign in with the admin account. Can only be `false` when `signIn.oidc` is set. |
+| `signIn.oidc.issuerURL` | none | Your identity provider's issuer URL. Required with `signIn.oidc`. |
+| `signIn.oidc.clientID` | none | The GUI's client ID at your identity provider. Required with `signIn.oidc`. |
+| `signIn.oidc.usernameClaim` | `sub` | The ID token claim that holds the person's username. |
+| `signIn.oidc.usernamePrefix` | the issuer URL followed by `#`, or none when `usernameClaim` is `email` | Added to the front of every username. `"-"` means none. |
+| `signIn.oidc.groupsClaim` | `groups` | The ID token claim that holds the person's groups. |
+| `signIn.oidc.groupsPrefix` | none | Added to the front of every group. Required with `signIn.oidc`. `"-"` means none. |
+| `signIn.oidc.scopes` | `[openid, profile, email, groups]` | The scopes the GUI asks for. Add `offline_access` so group changes apply within `refreshInterval`. |
+| `signIn.oidc.sessionLifetime` | `8h` | How long an OIDC session lasts from sign-in. |
+| `signIn.oidc.refreshInterval` | `5m` | How often the GUI checks the person's groups with the identity provider. Needs `offline_access` in `scopes`. `0` never checks. |
+| `signIn.openshift.oauthProxyImage` | none | Not yet released. The `oauth-proxy` image that puts OpenShift's login in front of the GUI, with the tag for your OpenShift version, for example `registry.redhat.io/openshift4/ose-oauth-proxy-rhel9:v4.18`. Cannot be used with `signIn.oidc`. |
+
+The OIDC client secret is read from the Secret `ske-gui-server-oidc`, key `client-secret`, in
+`kratix-platform-system`. See [Configure sign-in](/ske/guides/ske-gui-sign-in#oidc).
 
 ### Status
 
@@ -202,6 +228,9 @@ Every `SKEIntegration` reports install health on `.status.conditions`, condition
 | `False` | `NotAllReplicasAvailable` | Set on the first reconcile, and again whenever a previously-ready Deployment stops being available. |
 | `False` | `RegistrySecretNotFound` | The image registry pull Secret or the release storage Secret has no matching Secret in `kratix-platform-system`. |
 | `False` | `CredentialSecretNotFound` | Portal Controller only. A Secret named in `spec.portals[].secretRef` has no matching Secret in `kratix-platform-system`. The operator checks this before it fetches the release, so nothing is installed until the Secret exists. |
+| `False` | `ReleaseNotFound` | The release storage has no release for the requested version, or no release at all when the version is `latest`. The message names the missing path, for example `ske-gui/v1.0.0/ske-gui.yaml`. |
+| `False` | `OIDCGrantNotFound` | SKE GUI only. OIDC sign-in is configured, but the release has no `ske-gui-oidc.yaml`. |
+| `False` | `OIDCGrantConflict` | SKE GUI only. OIDC sign-in is configured, but a ClusterRole or ClusterRoleBinding named `ske-gui-impersonate` already exists and was not created by this SKEIntegration. Delete it so the operator can create its own. |
 | `True` | `AllReplicasAvailable` | The Deployment is available at the current generation and the installed version matches the resolved version. |
 
 `.status.ready` mirrors the condition. `.status.lastAppliedVersion` records the resolved version once ready, so later reconciles can detect a version bump.

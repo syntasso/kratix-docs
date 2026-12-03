@@ -1,0 +1,459 @@
+---
+title: Configure sign-in
+description: Sign in to the SKE GUI with the admin account, with your identity provider through OIDC, or with OpenShift's login.
+slug: "/ske/guides/ske-gui-sign-in"
+sidebar_label: "Sign-in"
+sidebar_position: 2
+---
+
+```mdx-code-block
+import SignIn from "./gui-sign-in.png"
+import Account from "./gui-account.png"
+```
+
+There are three ways to sign in to the SKE GUI:
+
+| Sign-in | Use it for | The GUI acts on Kubernetes as |
+| --- | --- | --- |
+| [Admin account](#admin-account) | Sharing one account with multiple users | The admin account, with the `ske-admin` role |
+| [OIDC](#oidc) | Signing in with your company's identity provider | The person who signed in |
+| [OpenShift](#openshift) | OpenShift clusters that use OpenShift's own login | The person who signed in |
+
+The admin account is on by default. You cannot use both OIDC and OpenShift sign-in together.
+
+## The admin account {#admin-account}
+
+The admin account is one shared account, with the username `admin`. It can see and do everything the
+[`ske-admin` role](/ske/guides/ske-gui-access#roles) allows.
+
+<figure className="diagram">
+  <img className="small" src={SignIn} alt="The SKE GUI sign-in form with Username and Password fields" />
+</figure>
+
+The operator generates a random password when it installs the GUI. To read it:
+
+```bash
+kubectl -n kratix-platform-system get secret ske-gui-server-admin \
+  -o jsonpath='{.data.password}' | base64 -d
+```
+
+To change the password, edit the `password` key of that Secret. The new password works within a
+minute, with no restart. If you delete the Secret, the operator creates a new one with a new random
+password.
+
+A session lasts 12 hours, or until the person signs out. Restarting the GUI signs everyone out.
+
+Everything done with the admin account shows in the Kubernetes audit log as the GUI
+ServiceAccount: `ske-gui-server-admin`. 
+
+To turn admin sign in off, add the following to your values file:
+
+```yaml
+guiIntegration:
+  config:
+    signIn:
+      admin: false
+```
+
+Then upgrade with helm:
+
+```bash
+helm upgrade ske-operator syntasso/ske-operator \
+    --version <CHART_VERSION> --values values.yaml
+```
+
+:::info
+
+At least one method of sign-in must be enabled. If you turn off the admin
+account, enable OIDC or OpenShift sign-in.
+
+:::
+
+## OIDC {#oidc}
+
+With OIDC, the sign-in page shows **Sign in with SSO**, which sends people to
+your identity provider, for example Entra ID. Once logged in,
+they can only see and do what Kubernetes allow them to, and the actions they
+performed are preserved in the Kubernetes audit log with their identity.
+
+To configure OIDC authentication, follow the steps below:
+
+### 1. Register the GUI with your identity provider
+
+Create an OIDC client for the GUI, with:
+
+- the redirect address `https://<GUI_HOST>/api/oidc/callback`
+- the sign-out redirect address `https://<GUI_HOST>/`
+
+`<GUI_HOST>` is the host people open the GUI on, as set up in
+[Open the GUI](/ske/installing-ske/ske-gui#open-the-gui).
+
+### 2. Store the client secret
+
+When you registered the GUI, your identity provider gave you a client secret. The GUI reads it from a
+Secret called `ske-gui-server-oidc` in the `kratix-platform-system` namespace. Create it before you
+configure the GUI in step 4:
+
+```bash
+kubectl -n kratix-platform-system create secret generic ske-gui-server-oidc \
+  --from-literal=client-secret=<CLIENT_SECRET>
+```
+
+Alternatively, set `guiIntegration.oidcClientSecret` and the chart creates this Secret for you. That puts
+the secret in your Helm values.
+
+To rotate the secret, edit the Secret. The GUI uses the new value at the next sign-in.
+
+### 3. Choose how the GUI names people {#match-cluster-names}
+
+The GUI calls Kubernetes as the person who signed in, so it needs a Kubernetes username and groups
+for them. It takes them from claims in the person's ID token and adds a prefix
+to each. There are four settings to choose from:
+
+**If your cluster already accepts tokens from the same identity provider** (for example, people sign in
+to `kubectl` with it), use the same settings as the cluster. People then have the same names in
+`kubectl` and in the GUI, and your existing RoleBindings work in both. Find the cluster's settings in
+its kube-apiserver flags or its `AuthenticationConfiguration` ([Kubernetes
+docs](https://kubernetes.io/docs/reference/access-authn-authz/authentication/#openid-connect-tokens)).
+The table below shows how to match them to the GUI's settings:
+
+| GUI setting | kube-apiserver flag | `AuthenticationConfiguration` |
+| --- | --- | --- |
+| `usernameClaim` | `--oidc-username-claim` | `claimMappings.username.claim` |
+| `usernamePrefix` | `--oidc-username-prefix` | `claimMappings.username.prefix` |
+| `groupsClaim` | `--oidc-groups-claim` | `claimMappings.groups.claim` |
+| `groupsPrefix` | `--oidc-groups-prefix` | `claimMappings.groups.prefix` |
+
+If the cluster sets no prefix, set the GUI's prefix to `"-"`.
+
+**Otherwise**, use:
+
+| GUI setting | Value |
+| --- | --- |
+| `usernameClaim` | `email` |
+| `usernamePrefix` | `oidc:` |
+| `groupsClaim` | `groups` |
+| `groupsPrefix` | `oidc:` |
+
+For example, if Alice's ID token contains `"email": "alice@example.com"` and `"groups": ["platform"]`,
+she signs in as the user `oidc:alice@example.com`, in the group `oidc:platform`. Use these names in
+your [RoleBindings](/ske/guides/ske-gui-access). If no RoleBinding names them, Alice can sign in but
+sees nothing.
+
+:::warning
+
+Always set a groups prefix unless your cluster uses none. Without one, an identity provider group named
+like a Kubernetes group, such as `kubeadm:cluster-admins`, gives its members that group's access.
+
+:::
+
+### 4. Configure the GUI
+
+Add the OIDC settings to your values file, using the values from step 3:
+
+```yaml
+guiIntegration:
+  config:
+    publicURL: https://ske-gui.example.com
+    signIn:
+      oidc:
+        issuerURL: https://idp.example.com
+        clientID: ske-gui
+        usernameClaim: email
+        usernamePrefix: "oidc:"
+        groupsClaim: groups
+        groupsPrefix: "oidc:"
+        scopes: [openid, profile, email, groups, offline_access]
+```
+
+| Value | What to set |
+| --- | --- |
+| `publicURL` | The address people open the GUI on, as set up in [Open the GUI](/ske/installing-ske/ske-gui#open-the-gui). It must match the redirect address you registered in step 1. |
+| `signIn.oidc.issuerURL` | Your identity provider's issuer URL. |
+| `signIn.oidc.clientID` | The client ID your identity provider gave the GUI in step 1. |
+| `signIn.oidc.usernameClaim`, `signIn.oidc.groupsClaim` | The claims that hold each person's username and groups, from step 3. |
+| `signIn.oidc.usernamePrefix`, `signIn.oidc.groupsPrefix` | The prefixes from step 3. `groupsPrefix` is required. |
+| `signIn.oidc.scopes` | The scopes the GUI asks your identity provider for. Keep `offline_access` if you want group changes to apply within minutes. See [When someone leaves a group](#when-someone-leaves-a-group). |
+
+For every setting and its default, see the [SKE GUI settings
+reference](/ske/reference/ske-operator#gui-settings).
+
+Then apply the changes:
+
+```bash
+helm upgrade ske-operator syntasso/ske-operator \
+    --version <CHART_VERSION> --values values.yaml
+```
+
+The GUI restarts, and its sign-in page shows **Sign in with SSO**.
+
+### 5. Check the names
+
+Sign in with SSO and click your name in the top bar. It shows the username and groups the GUI acts as.
+They must match the subjects in your RoleBindings.
+
+<figure className="diagram">
+  <img className="small" src={Account} alt="The account pop-up, showing who the person is signed in as and the groups the GUI acts with" />
+</figure>
+
+### When someone leaves a group
+
+With `offline_access` in `scopes`, the GUI checks people's groups with your identity provider every 5
+minutes. Someone removed from a group loses it in the GUI within about 5 minutes, and someone whose
+account is disabled is usually signed out. Without `offline_access`, changes apply when the person next
+signs in, up to 8 hours later.
+
+If your identity provider cannot be reached, people stay signed in with the groups they had.
+
+Changes to RoleBindings apply in the GUI within seconds, with no new sign-in.
+
+### Signing out
+
+If your identity provider supports OIDC sign-out, **Sign out** signs the person out of the identity
+provider too. If it does not, the next **Sign in with SSO** can sign them straight back in without
+asking for a password.
+
+## OpenShift {#openshift}
+
+OpenShift sign-in puts OpenShift's login page in front of the GUI, so only people with an OpenShift
+account can reach it. It runs Red Hat's `oauth-proxy` next to the GUI. Once signed in, people can only
+see and do what their OpenShift user and groups allow, and the Kubernetes audit log shows their
+identity.
+
+You will need:
+
+- the GUI exposed with an [OpenShift Route](/ske/installing-ske/ske-gui#openshift-route). OpenShift
+  sign-in does not work with an Ingress
+- the `oauth-proxy` image for your OpenShift version, which the cluster can pull from
+  `registry.redhat.io` or from your mirror. To find your OpenShift version, run:
+
+  ```bash
+  kubectl get clusterversion version -o jsonpath='{.status.desired.version}'
+  ```
+
+Add the appropriate value to your values file:
+
+```yaml
+guiIntegration:
+  route:
+    enabled: true
+  config:
+    signIn:
+      openshift:
+        oauthProxyImage: registry.redhat.io/openshift4/ose-oauth-proxy-rhel9:v4.18
+```
+
+Then apply the changes:
+
+```bash
+helm upgrade ske-operator syntasso/ske-operator \
+    --version <CHART_VERSION> --values values.yaml
+```
+
+To check it, open the GUI's address. OpenShift's login page should appear before the GUI.
+
+### Without the SKE operator {#openshift-without-operator}
+
+If you install the GUI from its release files instead of with the SKE operator, you make the changes
+the operator would make yourself:
+
+| Object | Change |
+| --- | --- |
+| ServiceAccount `ske-gui-server` | An annotation that makes it OpenShift's login client, sending people back to the Route |
+| Secret `ske-gui-server-oauth-client` | A ServiceAccount token, which `oauth-proxy` uses as its client secret |
+| Secret `ske-gui-server-oauth-proxy` | A random value that `oauth-proxy` encrypts its cookies with |
+| Deployment `ske-gui-server` | An `oauth-proxy` container on port 8443. The GUI listens on `127.0.0.1:8080` only, so it can only be reached through the proxy |
+| Service `ske-gui-server` | Port 8443 to `oauth-proxy`, and an annotation that has OpenShift create the proxy's certificate |
+| Route `ske-gui-server` | Reencrypt TLS to the Service's `https` port |
+
+To make them:
+
+1. Download `ske-gui.yaml` and `ske-gui-oidc.yaml` from the `ske-gui/<SKE_GUI_VERSION>/` folder of
+   [SKE Release Storage](/ske/installing-ske/air-gapped#ske-release-storage). 
+1. Turn on Kratix's [`promiseAggregationRoles` feature
+   flag](/main/reference/kratix-config/config#promiseaggregationroles-default-false).
+   Without it, people see no requests in the GUI.
+1. Create the cookie Secret:
+
+   ```bash
+   kubectl -n kratix-platform-system create secret generic ske-gui-server-oauth-proxy \
+     --from-literal=cookie-secret=$(openssl rand -hex 16)
+   ```
+
+1. Save the three files below next to the two release files, set the `oauth-proxy` image for your
+   OpenShift version in `openshift-patches.yaml`, and apply them:
+
+   ```bash
+   kubectl apply -k .
+   ```
+
+<details>
+<summary>kustomization.yaml</summary>
+
+```yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ske-gui.yaml
+  - ske-gui-oidc.yaml
+  - openshift.yaml
+patches:
+  - target:
+      kind: Service
+      name: ske-gui-server
+    patch: |-
+      - op: replace
+        path: /spec/ports
+        value:
+          - name: https
+            port: 8443
+            targetPort: https
+  - target:
+      kind: Deployment
+      name: ske-gui-server
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: -auth=openshift
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: -addr=127.0.0.1:8080
+      - op: remove
+        path: /spec/template/spec/containers/0/ports
+      - op: replace
+        path: /spec/template/spec/containers/0/startupProbe/httpGet
+        value: {path: /healthz, port: 8443, scheme: HTTPS}
+      - op: replace
+        path: /spec/template/spec/containers/0/livenessProbe/httpGet
+        value: {path: /healthz, port: 8443, scheme: HTTPS}
+      - op: replace
+        path: /spec/template/spec/containers/0/readinessProbe/httpGet
+        value: {path: /healthz, port: 8443, scheme: HTTPS}
+  - path: openshift-patches.yaml
+```
+
+</details>
+
+<details>
+<summary>openshift.yaml</summary>
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ske-gui-server-oauth-client
+  namespace: kratix-platform-system
+  annotations:
+    kubernetes.io/service-account.name: ske-gui-server
+type: kubernetes.io/service-account-token
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ske-gui-server
+  namespace: kratix-platform-system
+spec:
+  to:
+    kind: Service
+    name: ske-gui-server
+  port:
+    targetPort: https
+  tls:
+    termination: reencrypt
+    insecureEdgeTerminationPolicy: Redirect
+```
+
+</details>
+
+<details>
+<summary>openshift-patches.yaml</summary>
+
+```yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ske-gui-server
+  namespace: kratix-platform-system
+  annotations:
+    serviceaccounts.openshift.io/oauth-redirectreference.primary: '{"kind":"OAuthRedirectReference","apiVersion":"v1","reference":{"kind":"Route","name":"ske-gui-server"}}'
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ske-gui-server
+  namespace: kratix-platform-system
+  annotations:
+    service.beta.openshift.io/serving-cert-secret-name: ske-gui-server-tls
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ske-gui-server
+  namespace: kratix-platform-system
+spec:
+  template:
+    spec:
+      volumes:
+        - name: oauth-proxy-tls
+          secret:
+            secretName: ske-gui-server-tls
+        - name: oauth-proxy-cookie
+          secret:
+            secretName: ske-gui-server-oauth-proxy
+        - name: oauth-proxy-client
+          secret:
+            secretName: ske-gui-server-oauth-client
+      containers:
+        - name: oauth-proxy
+          image: registry.redhat.io/openshift4/ose-oauth-proxy-rhel9:<OPENSHIFT_MINOR>
+          args:
+            - --provider=openshift
+            - --openshift-service-account=ske-gui-server
+            - --upstream=http://127.0.0.1:8080
+            - --https-address=:8443
+            - --http-address=
+            - --tls-cert=/etc/tls/private/tls.crt
+            - --tls-key=/etc/tls/private/tls.key
+            - --cookie-secret-file=/etc/oauth-proxy/cookie/cookie-secret
+            - --client-secret-file=/etc/oauth-proxy/client/token
+            - --skip-auth-regex=^/healthz$
+            - --pass-access-token
+            - --cookie-expire=23h
+            - --cookie-name=_ske_gui_openshift
+          ports:
+            - name: https
+              containerPort: 8443
+          livenessProbe:
+            httpGet:
+              path: /oauth/healthz
+              port: https
+              scheme: HTTPS
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: oauth-proxy-tls
+              mountPath: /etc/tls/private
+              readOnly: true
+            - name: oauth-proxy-cookie
+              mountPath: /etc/oauth-proxy/cookie
+              readOnly: true
+            - name: oauth-proxy-client
+              mountPath: /etc/oauth-proxy/client
+              readOnly: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+```
+
+</details>
+
+## Next steps
+
+- [Give people access](/ske/guides/ske-gui-access)
+- [SKE GUI security](/ske/guides/ske-gui-security)

@@ -1,0 +1,37 @@
+---
+title: SKE GUI
+description: What the SKE GUI is, how it decides what each person can see and do, and where to start.
+slug: "/ske/guides/ske-gui"
+sidebar_label: "Overview"
+sidebar_position: 0
+---
+
+:::info Preview
+
+The SKE GUI is a Preview from version 1.0.0. It replaces the Headlamp-based SKE GUI (versions 0.x),
+which is deprecated. If you use the Headlamp GUI, see
+[Move from the Headlamp GUI](/ske/guides/ske-gui-headlamp).
+
+:::
+
+```mdx-code-block
+import Overview from "./gui-overview.png"
+```
+
+The SKE GUI is the web interface for SKE. It shows Promises, resource requests,
+Destinations, and other information about your platform. Platform operators can 
+see what is failing, current usage, and take actions like plan upgrades or
+suspend reconciliation of resources.
+
+<figure className="diagram">
+  <img className="large" src={Overview} alt="The SKE GUI Overview: counts of Promises, requests, namespaces and Destinations, requests by status, and a list of what needs attention" />
+</figure>
+
+
+## Get started
+
+1. [Install the SKE GUI](/ske/installing-ske/ske-gui) and open it in a browser.
+2. [Configure sign-in](/ske/guides/ske-gui-sign-in) for your identity provider.
+3. [Give people access](/ske/guides/ske-gui-access) with RBAC.
+4. Review the [SKE GUI security](/ske/guides/ske-gui-security) page for details
+   on the permissions the GUI itself needs.

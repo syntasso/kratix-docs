@@ -8,8 +8,19 @@ sidebar_position: 3
 
 ## Overview
 
-The SKE GUI is an easy-to-use UI for viewing and managing Kratix Promises and Resources.
-It introduces a clear, unified view of your entire platform, giving platform engineers visibility into resources and their states at a glance.
+The SKE GUI is a web interface for your platform. It shows the Promises, resource requests,
+Destinations and SKE components on the platform cluster, and which of them need attention. Each person
+sees and does only what their Kubernetes RBAC allows.
+
+From version 1.0.0, the SKE operator installs the SKE GUI. See [SKE GUI](/ske/guides/ske-gui).
+Versions 0.x are the Headlamp-based GUI, installed with the standalone `ske-gui` Helm chart.
+
+:::warning Headlamp GUI deprecated
+
+The Headlamp-based SKE GUI (versions 0.x and the `ske-gui` Helm chart) is deprecated. It still receives
+security fixes for now. See [Move from the Headlamp GUI](/ske/guides/ske-gui-headlamp).
+
+:::
 
 The release manifest is available at:
 
@@ -25,6 +36,28 @@ the image and the ske-gui pod will fail to start.
 :::
 
 ## Release Notes
+
+### [v1.0.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-gui/v1.0.0/) (TODO)
+
+Released in SKE Operator Helm Chart version TODO. Preview.
+
+#### Features
+
+* A new SKE GUI, installed by the SKE operator and on by default in the `ske-operator` chart. See
+  [Install the SKE GUI](/ske/installing-ske/ske-gui).
+* Expose the GUI through an Ingress or an OpenShift Route, set in the `ske-operator` chart.
+* Sign in with the admin account, or with your identity provider through OIDC. With OIDC, the GUI acts
+  as each person, so their own Kubernetes RBAC decides what they see and do. See
+  [Configure sign-in](/ske/guides/ske-gui-sign-in).
+* Someone removed from a group at the identity provider loses it in the GUI within about 5 minutes.
+* `ske-viewer` and `ske-admin` ClusterRoles to give people access. See
+  [Give people access](/ske/guides/ske-gui-access).
+
+#### Deprecations
+
+* The Headlamp-based SKE GUI (versions 0.x and the `ske-gui` Helm chart) is deprecated. Upgrading the
+  `ske-operator` chart installs the new GUI next to it and does not remove it. Remove it when you are
+  ready. See [Move from the Headlamp GUI](/ske/guides/ske-gui-headlamp).
 
 ### [v0.17.14](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-gui/v0.17.14/) (2026-12-08)
 
@@ -326,4 +359,3 @@ Released in Helm Chart version [v0.3.0](http://syntasso-enterprise-releases.s3-w
 #### Features
 
 * Initial release
-* Refer to the [SKE GUI Guide](/ske/guides/ske-gui) for an overview of the features.
