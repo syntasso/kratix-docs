@@ -76,6 +76,10 @@
     {
       "id": "portal-patch@0.8.9",
       "digestEmailId": "525300101327"
+    },
+    {
+      "id": "tfstate-finder@0.13.7",
+      "digestEmailId": "525300101327"
     }
   ],
   "digests": {
@@ -87,8 +91,8 @@
     "525300101327": {
       "slackChannel": "C04BZJ7DB09",
       "slackMessageTs": "1795710948.783269",
-      "slackScheduledMessageId": "Q0CP66ZTWAD",
-      "holdEndsAt": "2026-12-03T12:46:44Z"
+      "slackScheduledMessageId": "Q0CP9169PS8",
+      "holdEndsAt": "2026-12-03T14:43:15Z"
     }
   }
 }
