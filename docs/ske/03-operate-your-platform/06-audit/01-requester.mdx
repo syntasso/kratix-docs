@@ -437,9 +437,7 @@ To turn auditing back on, set `enabled` to `true`, or remove the field.
    checked or annotated until you turn auditing back on.
    :::
 
-   If the SKE Platform Manager logs
-   `could not delete the attribution webhook configurations: no permission`,
-   delete the webhook configurations:
+   Delete the `ske-attribution-*` webhook configurations:
 
    ```bash
    kubectl get validatingwebhookconfigurations,mutatingwebhookconfigurations \
