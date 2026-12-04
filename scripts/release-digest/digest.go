@@ -70,11 +70,12 @@ func SelectPending(record Record, releases []Release) []Release {
 	return pending
 }
 
-// RenderEmail renders the digest email for the given releases.
+// RenderEmail renders the digest email for the given releases, after an
+// introductory sentence.
 func RenderEmail(releases []Release) Email {
 	components := []string{}
 	seen := map[string]bool{}
-	sections := []string{}
+	sections := []string{"<p>The latest SKE releases</p>"}
 
 	for _, r := range releases {
 		if !seen[r.Component] {
