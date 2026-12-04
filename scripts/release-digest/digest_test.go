@@ -77,10 +77,10 @@ var _ = Describe("RenderEmail", func() {
 		Expect(email.HTML).To(ContainSubstring("<li>Base image updates.</li>"))
 	})
 
-	It("opens with an introductory sentence, before the first release", func() {
+	It("opens with an introductory sentence and a line break, before the first release", func() {
 		email := digest.RenderEmail([]digest.Release{release(nil)})
 
-		Expect(email.HTML).To(HavePrefix("<p>The latest SKE releases</p>\n<h2>Portal Patch v0.8.6</h2>"))
+		Expect(email.HTML).To(HavePrefix("<p>The latest SKE releases</p>\n<br>\n<h2>Portal Patch v0.8.6</h2>"))
 	})
 
 	It("makes links to other docs pages absolute", func() {

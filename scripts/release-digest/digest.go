@@ -75,7 +75,7 @@ func SelectPending(record Record, releases []Release) []Release {
 func RenderEmail(releases []Release) Email {
 	components := []string{}
 	seen := map[string]bool{}
-	sections := []string{"<p>The latest SKE releases</p>"}
+	sections := []string{"<p>The latest SKE releases</p>\n<br>"}
 
 	for _, r := range releases {
 		if !seen[r.Component] {
