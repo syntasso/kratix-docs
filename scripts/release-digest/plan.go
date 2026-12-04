@@ -14,7 +14,8 @@ type EmailState struct {
 
 // Plan is what the next run should do.
 type Plan struct {
-	// Releases go in the digest, newest first.
+	// Releases go in the digest: SKE releases first, then the rest, each
+	// newest first.
 	Releases []Release
 	// DraftEmailID is the pending draft to regenerate. Empty means create one.
 	DraftEmailID string

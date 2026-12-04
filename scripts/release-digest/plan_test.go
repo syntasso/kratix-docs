@@ -49,6 +49,21 @@ var _ = Describe("PlanDigest", func() {
 		Expect(plan.SendNotBeforeReason).To(Equal("no digest has been scheduled or sent today"))
 	})
 
+	It("puts SKE releases first, newest first, then the rest newest first", func() {
+		releases = append(releases,
+			dated("ske@0.65.0", "SKE", "2026-11-09"),
+			dated("ske-operator@0.37.2", "SKE Operator", "2026-11-10"),
+			dated("ske@0.66.0", "SKE", "2026-11-10"),
+		)
+
+		plan := digest.PlanDigest(record(), releases, nil, tuesday)
+
+		Expect(ids(plan.Releases)).To(Equal([]string{
+			"ske@0.66.0", "ske@0.65.0",
+			"a@1.0.0", "ske-operator@0.37.2", "b@1.0.0", "c@1.0.0",
+		}))
+	})
+
 	It("leaves out releases whose email is scheduled or sent", func() {
 		plan := digest.PlanDigest(record(
 			digest.RecordedRelease{ID: "b@1.0.0", DigestEmailID: email("1")},
