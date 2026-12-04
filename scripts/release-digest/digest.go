@@ -50,7 +50,8 @@ type Email struct {
 }
 
 // SelectPending returns the releases on or after the go-live date that the
-// record does not tie to a digest email yet, newest first, then by component.
+// record does not tie to a digest email yet: SKE releases first, then the
+// rest, each newest first, then by component.
 func SelectPending(record Record, releases []Release) []Release {
 	sent := map[string]bool{}
 	for _, r := range record.Releases {
@@ -176,12 +177,22 @@ func renderMarkdown(source string) string {
 	return strings.TrimSpace(out.String())
 }
 
-// sortNewestFirst orders releases newest first, then by component.
+// sortNewestFirst orders SKE's own releases first, then the rest. Within
+// each group, releases are newest first, then by component.
 func sortNewestFirst(releases []Release) {
 	sort.SliceStable(releases, func(i, j int) bool {
+		if isSKE(releases[i]) != isSKE(releases[j]) {
+			return isSKE(releases[i])
+		}
 		if releases[i].Date != releases[j].Date {
 			return releases[i].Date > releases[j].Date
 		}
 		return releases[i].Component < releases[j].Component
 	})
+}
+
+// isSKE reports whether a release is of SKE itself, rather than of one of its
+// components or integrations (such as ske-operator).
+func isSKE(r Release) bool {
+	return strings.HasPrefix(r.ID, "ske@")
 }
