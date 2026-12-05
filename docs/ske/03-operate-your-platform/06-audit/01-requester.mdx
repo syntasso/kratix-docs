@@ -1,7 +1,7 @@
 ---
 title: Recording who changed a request
 description: Find who created, updated or deleted each resource request, on the request itself and in the Kubernetes audit log
-keywords: [audit, audit log, attribution, last-changed-by, userInfoField, skipUsernamePrefixes, requireAnnotationsFrom, gitops, oidc, kubectl, grafana]
+keywords: [audit, audit log, attribution, last-changed-by, userInfoField, skipUsernamePrefixes, requireAnnotationsFrom, enabled, turn off auditing, permissions, rbac, gitops, oidc, kubectl, grafana]
 slug: "/ske/operations/audit/requester"
 sidebar_label: "Who changed a request"
 sidebar_position: 2
@@ -28,6 +28,25 @@ records the audit information before it commits the request to Git.
 - [Audit logging](#audit-log) enabled on your platform cluster.
 - For requests from Backstage or Cortex, see
   [Recording ownership from a portal](/ske/integrations/portal-controller/request-ownership#requirements).
+- The [permissions for auditing](#permissions).
+
+### Permissions for auditing {#permissions}
+
+The SKE Operator installs the permissions for auditing. With the SKE Operator,
+you do not need to install anything.
+
+Without the SKE Operator, applying `ske-distribution.yaml` installs them, in the
+`ske-platform-attribution-role` ClusterRole and the
+`ske-platform-attribution-rolebinding` ClusterRoleBinding. Both have the label
+`app.kubernetes.io/component: attribution`.
+
+The SKE Platform Manager needs these permissions for auditing:
+
+| Resources | Verbs |
+|---|---|
+| `validatingwebhookconfigurations`, `mutatingwebhookconfigurations` | `create`, `delete`, `get`, `list`, `update`, `watch` |
+| `promises` | `get`, `list`, `watch` |
+| `promises/finalizers` | `update` |
 
 ## Annotations on the request {#annotations}
 
@@ -362,6 +381,93 @@ ConfigMap before you restart it.
 ```bash
 kubectl -n kratix-platform-system rollout restart deployment/ske-platform-manager
 ```
+
+## Turning auditing off {#turn-off}
+
+Auditing is on by default. To turn it off, set `enabled: false` under
+`attribution` in the Kratix resource. If you install SKE without the SKE
+Operator, set it in the `ske-platform-manager-config` ConfigMap instead.
+
+With auditing off, the SKE Platform Manager does not set or check the
+[`kratix.io` annotations](#annotations) on resource requests. It also runs
+without the [permissions for auditing](#permissions).
+
+### With the SKE Operator {#turn-off-with-the-ske-operator}
+
+Set `enabled: false` on the Kratix resource:
+
+```yaml
+apiVersion: platform.syntasso.io/v1alpha1
+kind: Kratix
+metadata:
+  name: my-kratix
+spec:
+  # highlight-start
+  attribution:
+    enabled: false
+  # highlight-end
+```
+
+The SKE Operator removes the permissions for auditing and the
+`ske-attribution-*` webhook configurations.
+
+To turn auditing back on, set `enabled` to `true`, or remove the field.
+
+### Without the SKE Operator {#turn-off-without-the-ske-operator}
+
+1. Set `enabled: false` in the
+   [`ske-platform-manager-config` ConfigMap](#without-the-ske-operator). On a
+   new install, create the `kratix-platform-system` namespace and this
+   ConfigMap before you apply `ske-distribution.yaml`.
+
+   ```yaml
+   apiVersion: v1
+   kind: ConfigMap
+   metadata:
+     name: ske-platform-manager-config
+     namespace: kratix-platform-system
+   data:
+     config: |
+       attribution:
+         # highlight-next-line
+         enabled: false
+   ```
+
+2. Apply `ske-distribution.yaml` without the `ske-platform-attribution-role`
+   ClusterRole and the `ske-platform-attribution-rolebinding`
+   ClusterRoleBinding. Both have the label
+   `app.kubernetes.io/component: attribution`, so
+   `-l 'app.kubernetes.io/component!=attribution'` filters them out:
+
+   ```bash
+   kubectl apply -f ske-distribution.yaml \
+     -l 'app.kubernetes.io/component!=attribution'
+   ```
+
+   :::info
+   If using a new SKE install with no Promises installed, skip steps 3 and 4.
+   
+   If SKE is already running with audit on, follow the next steps.
+   :::
+
+3. Restart the SKE Platform Manager:
+
+   ```bash
+   kubectl -n kratix-platform-system rollout restart deployment/ske-platform-manager
+   ```
+
+4. Delete the webhook configurations, the ClusterRole, and the
+   ClusterRoleBinding for auditing:
+
+   ```bash
+   kubectl delete validatingwebhookconfigurations,mutatingwebhookconfigurations \
+     -l 'app.kubernetes.io/managed-by=ske-platform-manager,kratix.io/promise-name'
+   kubectl delete -f ske-distribution.yaml \
+     -l app.kubernetes.io/component=attribution --ignore-not-found
+   ```
+
+To turn auditing back on, set `enabled: true` in the ConfigMap, apply the whole
+`ske-distribution.yaml`, and restart the SKE Platform Manager.
 
 ## Related
 
