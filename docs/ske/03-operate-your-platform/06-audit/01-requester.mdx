@@ -415,6 +415,9 @@ To turn auditing back on, set `enabled` to `true`, or remove the field.
 
 ### Without the SKE Operator {#turn-off-without-the-ske-operator}
 
+Without the SKE Operator, there is no Kratix resource. Set `enabled: false` in
+the ConfigMap instead.
+
 1. Set `enabled: false` in the
    [`ske-platform-manager-config` ConfigMap](#without-the-ske-operator). On a
    new install, create the `kratix-platform-system` namespace and this
