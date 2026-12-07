@@ -466,6 +466,12 @@ To turn auditing back on, set `enabled` to `true`, or remove the field.
      -l app.kubernetes.io/component=attribution --ignore-not-found
    ```
 
+:::info
+After you turn auditing off without the SKE Operator, each time you upgrade SKE,
+apply the new `ske-distribution.yaml` with the same `-l` filter as step 2.
+Applying the whole file adds the permissions for auditing back.
+:::
+
 To turn auditing back on, set `enabled: true` in the ConfigMap, apply the whole
 `ske-distribution.yaml`, and restart the SKE Platform Manager.
 
