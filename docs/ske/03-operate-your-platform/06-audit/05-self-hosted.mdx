@@ -16,9 +16,10 @@ logs in another log system, the audit events are the same, and only the
 queries change.
 
 Each create, update and delete of a resource request carries the
-[audit annotation](/ske/operations/audit/requester#audit-log)
+[audit annotations](/ske/operations/audit/requester#audit-annotations)
 `attribution.platform.syntasso.io/last-changed-by`, set to the user who made
-the change.
+the change, and `attribution.platform.syntasso.io/last-changed-via`, set to
+the tool they made it with.
 
 ## Turning on the audit log
 
@@ -62,7 +63,8 @@ for an example.
 
 The API server writes each audit event as one line of JSON to the
 `--audit-log-path` file on each control plane node. The user is in
-`annotations["attribution.platform.syntasso.io/last-changed-by"]`.
+`annotations["attribution.platform.syntasso.io/last-changed-by"]`, and the
+tool in `annotations["attribution.platform.syntasso.io/last-changed-via"]`.
 
 You can count users from the file itself, or send the file to your log system
 with the log shipper you already run, for example to Loki if you use Grafana.
@@ -152,17 +154,18 @@ user@control-plane:~$ sudo cat /var/log/kubernetes/audit/audit*.log \
         and .requestReceivedTimestamp >= "<START_DATE>")
       | .annotations[$key]' \
   | sort | uniq -c | sort -rn
-      3 alice@example.com
-      2 bob@example.com
+      4 alice@example.com
+      3 bob@example.com
+      2 carol@example.com
       1 kubernetes-admin
-      1 carol@example.com
 ```
 
-Who created, updated and deleted a request:
+Who created, updated and deleted a request, and with which tool:
 
-```shell-session {12-13}
+```shell-session {13-15}
 user@control-plane:~$ sudo cat /var/log/kubernetes/audit/audit*.log \
-  | jq -r --arg key attribution.platform.syntasso.io/last-changed-by '
+  | jq -r --arg key attribution.platform.syntasso.io/last-changed-by \
+      --arg via attribution.platform.syntasso.io/last-changed-via '
       select(.annotations[$key] != null
         and .stage == "ResponseComplete"
         and .responseStatus.code < 400
@@ -170,10 +173,11 @@ user@control-plane:~$ sudo cat /var/log/kubernetes/audit/audit*.log \
         and .objectRef.namespace == "<NAMESPACE>"
         and .objectRef.name == "<REQUEST_NAME>")
       | [.requestReceivedTimestamp, .annotations[$key],
-         .verb, .objectRef.resource] | @tsv' \
+         .annotations[$via] // "", .verb, .objectRef.resource] | @tsv' \
   | sort -r
-2026-11-17T09:04:37.366545Z     alice@example.com       patch   redis
-2026-11-17T09:04:31.770364Z     alice@example.com       create  redis
+2026-12-07T16:05:42.528146Z     carol@example.com                       delete  redis
+2026-12-07T16:05:35.465930Z     bob@example.com         kubectl-patch   patch   redis
+2026-12-07T16:05:28.400523Z     alice@example.com       backstage       create  redis
 ```
 
 ### Using Grafana Explore
@@ -245,14 +249,15 @@ import ChangesPerUserDark from "./self-hosted-grafana-explore-changes-per-user-d
   <figcaption>Changes per user in Grafana Explore</figcaption>
 </figure>
 
-Who created, updated and deleted a request, as a **Range** query. In the
-**Logs** results, select **Table**, then select the `user`, `verb` and `type`
-fields to show them as columns:
+Who created, updated and deleted a request, and with which tool, as a
+**Range** query. In the **Logs** results, select **Table**, then select the
+`user`, `source`, `verb` and `type` fields to show them as columns:
 
 ```
 {job="kube-apiserver-audit"}
   | json
       user="annotations[\"attribution.platform.syntasso.io/last-changed-by\"]",
+      source="annotations[\"attribution.platform.syntasso.io/last-changed-via\"]",
       stage="stage",
       code="responseStatus.code",
       uri="requestURI",
@@ -269,8 +274,8 @@ import RequestHistory from "./self-hosted-grafana-explore-request-history.png"
 import RequestHistoryDark from "./self-hosted-grafana-explore-request-history-dark.png"
 
 <figure className="diagram">
-  <img className="large light-only" src={RequestHistory} alt="The request history query in Grafana Explore, listing the create and patch of my-cache by alice@example.com" />
-  <img className="large dark-only" src={RequestHistoryDark} alt="The request history query in Grafana Explore, listing the create and patch of my-cache by alice@example.com" />
+  <img className="large light-only" src={RequestHistory} alt="The request history query in Grafana Explore, listing the create of my-cache by alice@example.com from backstage, the patch by bob@example.com with kubectl-patch, and the delete by carol@example.com" />
+  <img className="large dark-only" src={RequestHistoryDark} alt="The request history query in Grafana Explore, listing the create of my-cache by alice@example.com from backstage, the patch by bob@example.com with kubectl-patch, and the delete by carol@example.com" />
 
   <figcaption>Who created and changed a request in Grafana Explore</figcaption>
 </figure>
@@ -295,8 +300,8 @@ import Dashboard from "./self-hosted-grafana-dashboard.png"
 import DashboardDark from "./self-hosted-grafana-dashboard-dark.png"
 
 <figure className="diagram">
-  <img className="large light-only" src={Dashboard} alt="The SKE platform audit dashboard in Grafana, with 4 unique users, 7 changes, the changes per user, and the recent changes" />
-  <img className="large dark-only" src={DashboardDark} alt="The SKE platform audit dashboard in Grafana, with 4 unique users, 7 changes, the changes per user, and the recent changes" />
+  <img className="large light-only" src={Dashboard} alt="The SKE platform audit dashboard in Grafana, with 4 unique users, 10 changes, the changes per user, and the recent changes" />
+  <img className="large dark-only" src={DashboardDark} alt="The SKE platform audit dashboard in Grafana, with 4 unique users, 10 changes, the changes per user, and the recent changes" />
 
   <figcaption>The SKE platform audit dashboard on Loki</figcaption>
 </figure>
@@ -449,7 +454,7 @@ import DashboardDark from "./self-hosted-grafana-dashboard-dark.png"
       "gridPos": {
         "x": 0,
         "y": 5,
-        "w": 12,
+        "w": 8,
         "h": 10
       },
       "targets": [
@@ -502,9 +507,9 @@ import DashboardDark from "./self-hosted-grafana-dashboard-dark.png"
         "uid": "${DS_LOKI}"
       },
       "gridPos": {
-        "x": 12,
+        "x": 8,
         "y": 5,
-        "w": 12,
+        "w": 16,
         "h": 10
       },
       "targets": [
@@ -514,11 +519,56 @@ import DashboardDark from "./self-hosted-grafana-dashboard-dark.png"
             "type": "loki",
             "uid": "${DS_LOKI}"
           },
-          "expr": "{job=\"kube-apiserver-audit\"}\n  | json user=\"annotations[\\\"attribution.platform.syntasso.io/last-changed-by\\\"]\", stage=\"stage\", code=\"responseStatus.code\", uri=\"requestURI\", verb=\"verb\", type=\"objectRef.resource\", namespace=\"objectRef.namespace\", name=\"objectRef.name\"\n  | user != \"\" and stage = \"ResponseComplete\" and code < 400 and uri !~ \".*dryRun.*\"",
+          "expr": "{job=\"kube-apiserver-audit\"}\n  | json user=\"annotations[\\\"attribution.platform.syntasso.io/last-changed-by\\\"]\", source=\"annotations[\\\"attribution.platform.syntasso.io/last-changed-via\\\"]\", stage=\"stage\", code=\"responseStatus.code\", uri=\"requestURI\", verb=\"verb\", type=\"objectRef.resource\", namespace=\"objectRef.namespace\", name=\"objectRef.name\"\n  | user != \"\" and stage = \"ResponseComplete\" and code < 400 and uri !~ \".*dryRun.*\"",
           "queryType": "range",
           "maxLines": 100
         }
       ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "minWidth": 80
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Time"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "user"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "source"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          }
+        ]
+      },
       "options": {
         "sortBy": [
           {
@@ -541,6 +591,7 @@ import DashboardDark from "./self-hosted-grafana-dashboard-dark.png"
               "names": [
                 "Time",
                 "user",
+                "source",
                 "verb",
                 "type",
                 "namespace",
@@ -555,10 +606,11 @@ import DashboardDark from "./self-hosted-grafana-dashboard-dark.png"
             "indexByName": {
               "Time": 0,
               "user": 1,
-              "verb": 2,
-              "type": 3,
-              "namespace": 4,
-              "name": 5
+              "source": 2,
+              "verb": 3,
+              "type": 4,
+              "namespace": 5,
+              "name": 6
             }
           }
         }

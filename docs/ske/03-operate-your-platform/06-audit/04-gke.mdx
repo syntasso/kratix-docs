@@ -13,9 +13,10 @@ This page shows where to find the audit log, and how to count the users of
 your platform, in Observability analytics or in a Grafana dashboard.
 
 Each create, update and delete of a resource request carries the
-[audit annotation](/ske/operations/audit/requester#audit-log)
+[audit annotations](/ske/operations/audit/requester#audit-annotations)
 `attribution.platform.syntasso.io/last-changed-by`, set to the user who made
-the change.
+the change, and `attribution.platform.syntasso.io/last-changed-via`, set to
+the tool they made it with.
 
 ## Turning on the audit log
 
@@ -31,7 +32,8 @@ GKE writes the Admin Activity audit log to the
 of your project, with the log ID `cloudaudit.googleapis.com/activity`. Each
 entry is one audit event. GKE turns each audit annotation into a label on the
 entry, so the user is in the label
-`attribution.platform.syntasso.io/last-changed-by`.
+`attribution.platform.syntasso.io/last-changed-by`, and the tool in the label
+`attribution.platform.syntasso.io/last-changed-via`.
 
 ```mdx-code-block
 import AuditEvent from "./gke-logs-explorer-audit-event.png"
@@ -39,10 +41,10 @@ import AuditEventDark from "./gke-logs-explorer-audit-event-dark.png"
 ```
 
 <figure className="diagram">
-  <img className="large light-only" src={AuditEvent} alt="One audit log entry in Logs Explorer, with the user in its labels" />
-  <img className="large dark-only" src={AuditEventDark} alt="One audit log entry in Logs Explorer, with the user in its labels" />
+  <img className="large light-only" src={AuditEvent} alt="One audit log entry in Logs Explorer, with the user and the tool in its labels" />
+  <img className="large dark-only" src={AuditEventDark} alt="One audit log entry in Logs Explorer, with the user and the tool in its labels" />
 
-  <figcaption>The user in the labels of one audit log entry</figcaption>
+  <figcaption>The user and the tool in the labels of one audit log entry</figcaption>
 </figure>
 
 ## Log retention {#retention}
@@ -171,14 +173,15 @@ import ChangesPerUserDark from "./gke-log-analytics-changes-per-user-dark.png"
   <figcaption>Changes per user in Observability analytics</figcaption>
 </figure>
 
-Who created, updated and deleted a request:
+Who created, updated and deleted a request, and with which tool:
 
 ```sql
-SELECT timestamp, user, verb, type
+SELECT timestamp, user, source, verb, type
 FROM (
   SELECT
     timestamp,
     JSON_VALUE(labels['attribution.platform.syntasso.io/last-changed-by']) AS user,
+    JSON_VALUE(labels['attribution.platform.syntasso.io/last-changed-via']) AS source,
     REGEXP_EXTRACT(proto_payload.audit_log.method_name, r'[^.]+$') AS verb,
     REGEXP_EXTRACT(proto_payload.audit_log.resource_name, r'([^/]+)/[^/]+$') AS type,
     proto_payload.audit_log.resource_name AS resource_name
@@ -205,8 +208,8 @@ import RequestHistoryDark from "./gke-log-analytics-request-history-dark.png"
 ```
 
 <figure className="diagram">
-  <img className="large light-only" src={RequestHistory} alt="The history query in Observability analytics, showing who created, changed and deleted my-cache" />
-  <img className="large dark-only" src={RequestHistoryDark} alt="The history query in Observability analytics, showing who created, changed and deleted my-cache" />
+  <img className="large light-only" src={RequestHistory} alt="The history query in Observability analytics, showing who created, changed and deleted my-cache, and with which tool" />
+  <img className="large dark-only" src={RequestHistoryDark} alt="The history query in Observability analytics, showing who created, changed and deleted my-cache, and with which tool" />
 
   <figcaption>Who created, changed and deleted a request in Observability analytics</figcaption>
 </figure>
@@ -413,7 +416,7 @@ import GrafanaDashboardDark from "./gke-grafana-dashboard-dark.png"
       "gridPos": {
         "x": 0,
         "y": 5,
-        "w": 12,
+        "w": 8,
         "h": 10
       },
       "targets": [
@@ -439,9 +442,9 @@ import GrafanaDashboardDark from "./gke-grafana-dashboard-dark.png"
         "uid": "${DS_BIGQUERY}"
       },
       "gridPos": {
-        "x": 12,
+        "x": 8,
         "y": 5,
-        "w": 12,
+        "w": 16,
         "h": 10
       },
       "targets": [
@@ -454,9 +457,58 @@ import GrafanaDashboardDark from "./gke-grafana-dashboard-dark.png"
           "editorMode": "code",
           "format": 1,
           "rawQuery": true,
-          "rawSql": "SELECT\n  timestamp,\n  user,\n  verb,\n  REGEXP_EXTRACT(resource_name, r'([^/]+)/[^/]+$') AS type,\n  REGEXP_EXTRACT(resource_name, r'/namespaces/([^/]+)/') AS namespace,\n  REGEXP_EXTRACT(resource_name, r'[^/]+$') AS name\nFROM (\n  SELECT\n    timestamp,\n    JSON_VALUE(labels['attribution.platform.syntasso.io/last-changed-by']) AS user,\n    REGEXP_EXTRACT(proto_payload.audit_log.method_name, r'[^.]+$') AS verb,\n    proto_payload.audit_log.resource_name AS resource_name\n  FROM `<PROJECT_ID>.<DATASET>._AllLogs`\n  WHERE $__timeFilter(timestamp)\n    AND log_id = 'cloudaudit.googleapis.com/activity'\n    AND JSON_VALUE(resource.labels.cluster_name) = '<CLUSTER_NAME>'\n    AND IFNULL(proto_payload.audit_log.status.code, 0) = 0\n    AND JSON_VALUE(labels['command.gke.io/dryRun']) IS NULL\n)\nWHERE user IS NOT NULL\nORDER BY timestamp DESC\nLIMIT 100"
+          "rawSql": "SELECT\n  timestamp,\n  user,\n  source,\n  verb,\n  REGEXP_EXTRACT(resource_name, r'([^/]+)/[^/]+$') AS type,\n  REGEXP_EXTRACT(resource_name, r'/namespaces/([^/]+)/') AS namespace,\n  REGEXP_EXTRACT(resource_name, r'[^/]+$') AS name\nFROM (\n  SELECT\n    timestamp,\n    JSON_VALUE(labels['attribution.platform.syntasso.io/last-changed-by']) AS user,\n    JSON_VALUE(labels['attribution.platform.syntasso.io/last-changed-via']) AS source,\n    REGEXP_EXTRACT(proto_payload.audit_log.method_name, r'[^.]+$') AS verb,\n    proto_payload.audit_log.resource_name AS resource_name\n  FROM `<PROJECT_ID>.<DATASET>._AllLogs`\n  WHERE $__timeFilter(timestamp)\n    AND log_id = 'cloudaudit.googleapis.com/activity'\n    AND JSON_VALUE(resource.labels.cluster_name) = '<CLUSTER_NAME>'\n    AND IFNULL(proto_payload.audit_log.status.code, 0) = 0\n    AND JSON_VALUE(labels['command.gke.io/dryRun']) IS NULL\n)\nWHERE user IS NOT NULL\nORDER BY timestamp DESC\nLIMIT 100"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "minWidth": 80
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "timestamp"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              },
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "user"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "source"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 200
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
