@@ -104,6 +104,10 @@
     {
       "id": "portal-patch@0.8.11",
       "digestEmailId": "532723693761"
+    },
+    {
+      "id": "ske-portal-controller@0.16.7",
+      "digestEmailId": "532723693761"
     }
   ],
   "digests": {
