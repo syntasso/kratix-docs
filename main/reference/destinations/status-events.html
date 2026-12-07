@@ -18,7 +18,7 @@
 
 
 <script src="https://app.termly.io/resource-blocker/6f1bb777-b1e3-40d9-a340-e80f132710f0?autoBlock=on"></script><link rel="stylesheet" href="/assets/css/styles.3828f343.css">
-<script src="/assets/js/runtime~main.df6dc2d1.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.854bd7c3.js" defer="defer"></script>
 <script src="/assets/js/main.c09c5d9f.js" defer="defer"></script>
 </head>
 <body>
@@ -36,6 +36,9 @@ Destinations are considered ready when Kratix can write test documents to the ba
 <li class=""><code>TestDocumentsWritten</code> – test documents were written to the State Store successfully.</li>
 <li class=""><code>ReconciledSuccessfully</code> – init workloads are disabled, so no test documents are written.</li>
 <li class=""><code>StateStoreWriteFailed</code> – Kratix could not write the test documents.</li>
+<li class=""><code>StateStoreDeleting</code> – the State Store is being deleted, so Kratix writes nothing more for this Destination.
+See <a class="" href="/main/reference/statestore/intro#deleting-a-state-store">Deleting a State Store</a>.</li>
+<li class=""><code>StateStoreNotFound</code> – the State Store does not exist, so Kratix writes nothing for this Destination.</li>
 </ul>
 <p>The test documents include <code>dependencies/kratix-canary-namespace.yaml</code> and <code>resources/kratix-canary-configmap.yaml</code>.
 When the <code>Ready</code> condition is <code>True</code> and a worker cluster is reconciling the Destination, you will see a

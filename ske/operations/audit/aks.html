@@ -18,7 +18,7 @@
 
 
 <script src="https://app.termly.io/resource-blocker/6f1bb777-b1e3-40d9-a340-e80f132710f0?autoBlock=on"></script><link rel="stylesheet" href="/assets/css/styles.3828f343.css">
-<script src="/assets/js/runtime~main.df6dc2d1.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.854bd7c3.js" defer="defer"></script>
 <script src="/assets/js/main.c09c5d9f.js" defer="defer"></script>
 </head>
 <body>
@@ -134,8 +134,11 @@ Microsoft Entra ID, each user logs in as themselves, and you can
 Run <code>kubectl auth whoami -o yaml</code> to see which fields your cluster gives you,
 and set <a class="" href="/ske/operations/audit/requester#user-info-field"><code>userInfoField</code></a>
 to a field that is different for each user.</li>
-<li class=""><strong>Some changes have no user.</strong> For example, deletes through GitOps. See
+<li class=""><strong>Some changes have no user.</strong> For example, changes made while the SKE
+Platform Manager is unreachable. See
 <a class="" href="/ske/operations/audit/requester#what-is-not-recorded">What is not recorded</a>.</li>
+<li class=""><strong>Deletes through GitOps name the GitOps tool&#x27;s service account</strong>, not a
+person, so a count of users includes it.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="related-material">Related material<a href="#related-material" class="hash-link" aria-label="Direct link to Related material" title="Direct link to Related material" translate="no">​</a></h2>
 <ul>

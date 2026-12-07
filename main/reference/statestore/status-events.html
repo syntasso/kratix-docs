@@ -18,7 +18,7 @@
 
 
 <script src="https://app.termly.io/resource-blocker/6f1bb777-b1e3-40d9-a340-e80f132710f0?autoBlock=on"></script><link rel="stylesheet" href="/assets/css/styles.3828f343.css">
-<script src="/assets/js/runtime~main.df6dc2d1.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.854bd7c3.js" defer="defer"></script>
 <script src="/assets/js/main.c09c5d9f.js" defer="defer"></script>
 </head>
 <body>
@@ -36,6 +36,10 @@ backing storage.</p>
 <p>A <code>Ready</code> condition is also provided so you can wait for State Stores to become usable.</p>
 <p>When a State Store is not ready, the condition message includes the underlying failure (for example, errors
 initialising the writer or validating permissions).</p>
+<p>When a State Store is being deleted and there are Destinations with cleanup policy <code>all</code> using it, Kratix will update the State Store with a
+<code>DestinationsDeleted</code> condition with status <code>False</code> and reason <code>WaitingForDestinations</code>. The message lists the
+Destinations it is blocked on. See <a class="" href="/main/reference/statestore/intro#deleting-a-state-store">Deleting a State Store</a>.</p>
+<div class="language-shell-session codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-shell-session codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token command shell-symbol important">$</span><span class="token command"> </span><span class="token command bash language-bash">kubectl get bucketstatestore default -o yaml</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token output">...</span><br></div><div class="token-line" style="color:#393A34"><span class="token output">status:</span><br></div><div class="token-line" style="color:#393A34"><span class="token output">  conditions:</span><br></div><div class="token-line" style="color:#393A34"><span class="token output">  - message: &#x27;Waiting for Destinations to be deleted: worker-1, worker-2&#x27;</span><br></div><div class="token-line" style="color:#393A34"><span class="token output">    reason: WaitingForDestinations</span><br></div><div class="token-line" style="color:#393A34"><span class="token output">    status: &quot;False&quot;</span><br></div><div class="token-line" style="color:#393A34"><span class="token output">    type: DestinationsDeleted</span><br></div></code></pre></div></div>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="events">Events<a href="#events" class="hash-link" aria-label="Direct link to Events" title="Direct link to Events" translate="no">​</a></h2>
 <p>State Stores emit these events:</p>
 <ul>
