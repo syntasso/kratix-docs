@@ -20,6 +20,21 @@ A `Ready` condition is also provided so you can wait for State Stores to become 
 When a State Store is not ready, the condition message includes the underlying failure (for example, errors
 initialising the writer or validating permissions).
 
+When a State Store is being deleted and there are Destinations with cleanup policy `all` using it, Kratix will update the State Store with a
+`DestinationsDeleted` condition with status `False` and reason `WaitingForDestinations`. The message lists the
+Destinations it is blocked on. See [Deleting a State Store](/main/reference/statestore/intro#deleting-a-state-store).
+
+```shell-session
+$ kubectl get bucketstatestore default -o yaml
+...
+status:
+  conditions:
+  - message: 'Waiting for Destinations to be deleted: worker-1, worker-2'
+    reason: WaitingForDestinations
+    status: "False"
+    type: DestinationsDeleted
+```
+
 ## Events
 
 State Stores emit these events:
