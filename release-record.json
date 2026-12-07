@@ -108,6 +108,10 @@
     {
       "id": "ske-portal-controller@0.16.7",
       "digestEmailId": "532723693761"
+    },
+    {
+      "id": "tfstate-finder@0.13.9",
+      "digestEmailId": "532723693761"
     }
   ],
   "digests": {
