@@ -100,6 +100,10 @@
     {
       "id": "ske-portal-controller@0.16.6",
       "digestEmailId": "525300101327"
+    },
+    {
+      "id": "portal-patch@0.8.11",
+      "digestEmailId": "532723693761"
     }
   ],
   "digests": {
@@ -111,8 +115,13 @@
     "525300101327": {
       "slackChannel": "C04BZJ7DB09",
       "slackMessageTs": "1795710948.783269",
-      "slackScheduledMessageId": "Q0CP39NGP0X",
       "holdEndsAt": "2026-12-04T15:57:42Z"
+    },
+    "532723693761": {
+      "slackChannel": "C04BZJ7DB09",
+      "slackMessageTs": "1796606787.805499",
+      "slackScheduledMessageId": "Q0CPVKYUR6H",
+      "holdEndsAt": "2026-12-07T11:30:00Z"
     }
   }
 }
