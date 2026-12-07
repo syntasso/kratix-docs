@@ -26,6 +26,31 @@ Want to get updated each time there is a SKE release? Sign up to our [release em
 
 ## Release Notes
 
+### [v0.67.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.67.0/) (TBD)
+
+Kratix changes: [4a4c9a9...1e17c06](https://github.com/syntasso/kratix/compare/4a4c9a93c779d68765a3424ea7b092093202afa2...1e17c062d3818d74e093dfdc10cdd78bb80788f9)
+
+#### Features
+
+* A deleted `GitStateStore` or `BucketStateStore` now waits until no Destination with
+  `cleanup: all` uses it, so those Destinations can remove their files first. For more
+  information, see the [State Stores](/main/reference/statestore/intro) documentation.
+* When a Promise changes, Kratix now reruns only the resource requests on the changed Promise
+  revision. Requests pinned to another Promise version are left alone.
+
+#### Fixes
+
+* Kratix now stops using a state store as soon as it is deleted. Before, its Destinations could stay
+  ready and keep writing to it until Kratix restarted.
+* The audit log now names a person only when a resource request actually changes, and records
+  deletes made by GitOps tools. Before, reapplies and dry runs from GitOps tools were recorded
+  against the request's last user, and GitOps deletes were not recorded. For more information, see
+  the [Recording who changed a request](/ske/operations/audit/requester) documentation.
+
+#### Maintenance
+
+* Base image updates and package maintenance.
+
 ### [v0.66.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.66.0/) (2026-12-02)
 
 Kratix changes: [25bf8c5...4a4c9a9](https://github.com/syntasso/kratix/compare/25bf8c541709f2bc0e6c2fede2ebdbca43204e5b...4a4c9a93c779d68765a3424ea7b092093202afa2)
