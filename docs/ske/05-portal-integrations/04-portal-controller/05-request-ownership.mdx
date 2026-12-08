@@ -47,9 +47,12 @@ spec:
 user. It starts with `user.`, which stands for that entity, so
 `user.spec.profile.email` reads the entity's `spec.profile.email`.
 
-Every Backstage sign-in provider stores the user's details in a different place
-on the User entity. SKE cannot know where yours keeps them, so
-`userIdentifierQuery` tells it where to look.
+The fields on a User entity come from whatever adds users to your catalog,
+such as a catalog module that imports them from GitHub or Microsoft Entra ID.
+The sign-in provider does not add them. It only links a sign-in to a User
+entity that is already in the catalog. SKE cannot know which fields your users
+have, so `userIdentifierQuery` tells it where to look. See
+[Choosing a value for `userIdentifierQuery`](#choosing-a-value).
 
 The SKE backend plugin reads the value from the signed-in user's entity
 when the request is submitted. A Template cannot set it.
@@ -77,6 +80,30 @@ However, only set `userIdentifierQuery` after you upgrade the backend plugin.
 An older plugin refuses every request from a Template that passes it.
 
 :::
+
+### Choosing a value for `userIdentifierQuery` {#choosing-a-value}
+
+Use `user.spec.profile.email` when every user of your portal has an email on
+their User entity. Otherwise, use `user.metadata.name`. Every User entity has
+a name, so this query always finds a value.
+
+Whether a user has an email depends on what adds users to your catalog:
+
+| Users come from | `user.metadata.name` | `user.spec.profile.email` |
+| --- | --- | --- |
+| GitHub, with the `github-org` catalog module | The GitHub login | Set only for members with a public email on their GitHub profile, or a verified domain email when `useVerifiedEmails` is set. With a GitHub App, set only when `fetchEmailForGithubApps` is `true` |
+| GitLab, with the `gitlab-org` catalog module | The GitLab username | Set only when the GitLab API returns the user's email. GitLab.com returns it only for enterprise users, to a group owner. GitLab Self-Managed returns it only to an administrator token, and not when `restrictUsersToGroup` is set |
+| Microsoft Entra ID, with the `msgraph` catalog module | The user's `mail`, or their user principal name when there is no `mail`, in lower case with `@` and other symbols replaced by `_` | Set when the user has `mail`. Entra ID sets `mail` for users with an Exchange Online mailbox and for guests, and an administrator can set it |
+| Catalog files or your own catalog module, for example with Google sign-in | The name you set | The email you set |
+
+Backstage has no catalog module that imports users from Google, so teams
+that sign in with Google usually write their User entities in catalog files.
+The `emailMatchingUserEntityProfileEmail` sign-in resolver only signs in users
+whose entity has `spec.profile.email`, so with it every signed-in user has an
+email.
+
+To check which fields a user has, open their page in the Backstage catalog,
+then select **Inspect entity** from the menu and open the **Raw YAML** tab.
 
 ## Cortex {#cortex}
 
