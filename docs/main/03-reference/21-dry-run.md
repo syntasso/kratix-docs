@@ -70,7 +70,9 @@ kubectl rollout restart deployment -n kratix-platform-system kratix-platform-con
 
 While the flag is off, Kratix rejects every new `DryRun` with `dry run feature is
 not supported`. Delete your `DryRun`s before turning the flag off: Kratix only
-cleans up after a `DryRun` while the flag is on.
+cleans up after a `DryRun` while the flag is on. A `DryRun` you delete while the
+flag is off stays stuck, because nothing removes its `kratix.io/dry-run-cleanup`
+finalizer. To free it, turn the flag back on, or remove that finalizer by hand.
 
 ### Create a dry-run Destination
 
