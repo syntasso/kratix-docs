@@ -238,7 +238,7 @@ by service account argocd/argocd-application-controller.
 
 Deletes are not checked, because a GitOps delete removes the file from Git, so
 it cannot carry the annotation. SKE records the service account that made the
-delete instead: see [the audit annotation](#the-audit-annotation).
+delete instead: see [the audit annotations](#audit-annotations).
 
 SKE checks only that the annotation is set, so a value left from an earlier
 change passes. SKE lets a request through without checking it:
