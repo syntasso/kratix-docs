@@ -47,12 +47,6 @@ spec:
 user. It starts with `user.`, which stands for that entity, so
 `user.spec.profile.email` reads the entity's `spec.profile.email`.
 
-The fields on a User entity come from whatever adds users to your catalog,
-such as a catalog module that imports them from GitHub or Microsoft Entra ID.
-SKE cannot know which fields your users have, so `userIdentifierQuery` tells it
-where to look. See
-[Choosing a value for `userIdentifierQuery`](#choosing-a-value).
-
 The SKE backend plugin reads the value from the signed-in user's entity
 when the request is submitted. A Template cannot set it.
 
@@ -82,9 +76,14 @@ An older plugin refuses every request from a Template that passes it.
 
 ### Choosing a value for `userIdentifierQuery` {#choosing-a-value}
 
+The fields on a User entity come from whatever adds users to your catalog,
+such as a catalog module that imports them from GitHub or Microsoft Entra ID.
+SKE cannot know which fields your users have, so `userIdentifierQuery` tells it
+where to look.
+
 Use `user.spec.profile.email` when every user of your portal has an email on
-their User entity. Otherwise, use `user.metadata.name`. Every User entity has
-a name, so this query always finds a value.
+their User entity. Otherwise, use `user.metadata.name`: as every User entity has
+a name, this query always finds a value.
 
 Whether a user has an email depends on what adds users to your catalog:
 
