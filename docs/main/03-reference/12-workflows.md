@@ -166,8 +166,9 @@ Kratix runs each Pipeline as a [Kubernetes Job](https://kubernetes.io/docs/conce
 You can configure these Jobs with the [`kratix` ConfigMap](/main/reference/kratix-config/config)
 or in each Pipeline:
 
-* `numberOfJobsToKeep` in the ConfigMap sets the maximum number of successful
-  Pipeline Jobs to retain.
+* `numberOfJobsToKeep` in the ConfigMap sets how many finished Jobs to keep for
+  each Pipeline of each Promise or resource request. Succeeded and failed Jobs
+  both count. It does not remove Jobs because of their age.
 * `defaultBackoffLimit` in the ConfigMap sets the default retry limit. A Pipeline
   can override it with `spec.jobOptions.backoffLimit`.
 * `defaultTTLSecondsAfterFinished` in the ConfigMap sets how long Kubernetes
