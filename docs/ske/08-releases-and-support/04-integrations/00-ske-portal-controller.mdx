@@ -20,6 +20,18 @@ http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-port
 
 ## Release Notes
 
+### v0.17
+
+Latest version: [v0.17.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-portal-controller/v0.17.0/) (2026-12-08), released via the SKE Operator Helm Chart [version 0.140.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator-helm-chart/0.140.0/)
+
+#### Bug Fixes
+
+* Finished Portal Controller sync Jobs can now be deleted, by a TTL or by hand, without changing the synced status. `ttlSecondsAfterFinished` in `jobTemplate` now applies to sync Jobs only. A sync Job that is retrying a failed pod now reports `SyncInProgress` instead of `GenerateOrWriteFailed`.
+
+#### Features
+
+* Set `numberOfJobsToKeep` in `ske-portal-workloads-config` to choose how many finished Portal Controller sync Jobs are kept (default 3).
+
 ### v0.16
 
 Latest version: [v0.16.8](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-portal-controller/v0.16.8/) (2026-12-08), released via the SKE Operator Helm Chart [version 0.139.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator-helm-chart/0.139.0/)
