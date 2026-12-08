@@ -376,10 +376,6 @@ case, use the `pipelineNamespace` value, and add
 `kratix.io/resource-namespace=<resource-request-namespace>` to the selector to
 exclude resource requests with the same name in other namespaces.
 
-For a [Dry Run](/main/reference/dry-run)'s resource request, `<PIPELINE_NAMESPACE>`
-is the Promise's `dryRun.pipelineNamespace`, or the `DryRun`'s namespace if that
-is not set.
-
 For a Promise:
 
 ```bash

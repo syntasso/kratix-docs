@@ -143,7 +143,6 @@ metadata:
 spec:
   workflows:
     config:
-      pipelineNamespace: redis-pipelines # live pipelines run here
       dryRun:
         supported: true
         pipelineNamespace: redis-dry-runs # dry-run pipelines run here
@@ -153,9 +152,6 @@ spec:
 | --- | --- |
 | Set | That namespace |
 | Not set | The `DryRun`'s namespace |
-
-`pipelineNamespace` and `resource.pipelineNamespace` only apply to live
-pipelines. Dry runs never use them.
 
 The namespace must already exist, or Kratix rejects the Promise.
 
