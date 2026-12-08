@@ -47,6 +47,9 @@ spec:
 user. It starts with `user.`, which stands for that entity, so
 `user.spec.profile.email` reads the entity's `spec.profile.email`.
 
+If some of your users have no email on their User entity, see
+[Choosing a value for `userIdentifierQuery`](#choosing-a-value).
+
 The SKE backend plugin reads the value from the signed-in user's entity
 when the request is submitted. A Template cannot set it.
 
