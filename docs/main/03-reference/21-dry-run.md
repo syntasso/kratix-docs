@@ -69,7 +69,8 @@ kubectl rollout restart deployment -n kratix-platform-system kratix-platform-con
 ```
 
 While the flag is off, Kratix rejects every new `DryRun` with `dry run feature is
-not supported`.
+not supported`. Delete your `DryRun`s before turning the flag off: Kratix only
+cleans up after a `DryRun` while the flag is on.
 
 ### Create a dry-run Destination
 
@@ -127,6 +128,47 @@ runs. Support is part of the Promise spec, so it is recorded per
 an older version can support dry runs while the latest does not, or the other way
 round.
 
+### Choose where dry-run pipelines run (optional)
+
+Dry-run pipelines run in the `DryRun`'s namespace by default. To run them
+somewhere else, set `spec.workflows.config.dryRun.pipelineNamespace`:
+
+```yaml
+apiVersion: platform.kratix.io/v1alpha1
+kind: Promise
+metadata:
+  name: redis
+spec:
+  workflows:
+    config:
+      pipelineNamespace: redis-pipelines # live pipelines run here
+      dryRun:
+        supported: true
+        pipelineNamespace: redis-dry-runs # dry-run pipelines run here
+```
+
+| `dryRun.pipelineNamespace` | Dry-run pipelines run in |
+| --- | --- |
+| Set | That namespace |
+| Not set | The `DryRun`'s namespace |
+
+`pipelineNamespace` and `resource.pipelineNamespace` only apply to live
+pipelines. Dry runs never use them.
+
+The namespace must already exist, or Kratix rejects the Promise.
+
+Dry-run pipelines get the same
+[`rbac.permissions`](/main/reference/workflows#rbac-permissions) as the live
+pipeline. A permission without `resourceNamespace` applies in the namespace the
+pipeline runs in, so a separate dry-run namespace keeps dry runs away from the
+Secrets and other objects in the live pipeline namespace. A permission with
+`resourceNamespace` set, including `*` for all namespaces, applies to dry runs
+too.
+
+Dry-run configure and delete pipelines can also `get` the one live Resource
+Request they preview, in that request's namespace. Kratix grants this so the
+pipelines see the live request's metadata.
+
 ## API
 
 ```yaml
@@ -162,11 +204,13 @@ When you create a `DryRun`, Kratix:
 1. Picks the Promise version to run and records it in `status.promiseVersion`.
 2. Creates a Resource Binding that pins the dry run's Resource Request to that
 version, then creates an ephemeral Resource Request named
-`kratix-dry-run-<dry-run-name>-<hash>`, owned by the `DryRun`, carrying
-`spec.resource` as its spec and labelled `kratix.io/dry-run: "true"`. It appears
-in `kubectl get` output alongside real requests for that Promise.
-3. Runs the Promise's Resource Workflows for that request, with
-`KRATIX_DRY_RUN=true` set in every pipeline container. Pipelines see the live
+`kratix-dry-run-<dry-run-name>-<hash>`, carrying `spec.resource` as its spec and
+labelled `kratix.io/dry-run: "true"` and `kratix.io/dry-run-owner: <dry-run-name>`.
+Both are created in the
+[dry-run pipeline namespace](#choose-where-dry-run-pipelines-run-optional). The
+request appears in `kubectl get` output alongside real requests for that Promise.
+3. Runs the Promise's Resource Workflows for that request in the dry-run pipeline
+namespace, with `KRATIX_DRY_RUN=true` set in every pipeline container. Pipelines see the live
 Resource Request's name, namespace and labels, combined with the proposed spec,
 so output that derives from request metadata matches what a real run would
 produce.
@@ -180,8 +224,49 @@ pipeline by pipeline, and writes the summary to the dry-run Destination as
 The ephemeral Resource Request is not reconciled onto any real Destination, and
 Kratix will not update the statuses of the real Resource Request.
 
-Deleting the `DryRun` deletes the ephemeral Resource Request and its Resource
-Binding with it.
+### Deleting a DryRun
+
+Deleting a `DryRun` removes:
+
+- the ephemeral Resource Request, and with it its Jobs and Works
+- its Resource Binding
+- its summary
+- the Role and RoleBinding that let its pipelines read the live Resource Request
+
+The `DryRun` is removed once all of them are gone.
+
+ServiceAccounts, Roles, ClusterRoles and other objects that a Promise version's
+pipelines share stay until that Promise version is cleaned up, as they do for
+live pipelines.
+
+Deleting the ephemeral Resource Request runs the Promise's Resource delete
+workflow, if it has one. It runs in dry-run mode, with `KRATIX_DRY_RUN=true` set,
+so a Promise that supports dry runs must make its delete pipelines skip
+anything with side effects too.
+
+If the delete workflow fails, the `DryRun` waits for it and is not removed. To
+get out of this, either:
+
+- fix the problem, then re-run the delete workflow by labelling the ephemeral
+Resource Request for a
+[manual reconciliation](/main/reference/resources/reconciliation-labels#manual-reconciliation):
+
+```bash
+kubectl label <resource-kind> <ephemeral-request-name> \
+  --namespace <dry-run-pipeline-namespace> \
+  kratix.io/manual-reconciliation=true
+```
+
+- or remove the finalizers from the ephemeral Resource Request by hand:
+
+```bash
+kubectl patch <resource-kind> <ephemeral-request-name> \
+  --namespace <dry-run-pipeline-namespace> \
+  --type merge --patch '{"metadata":{"finalizers":null}}'
+```
+
+Removing the finalizers by hand skips Kratix's cleanup of that request, so check
+for Jobs and Works it leaves behind.
 
 ### Choosing a Promise version
 
