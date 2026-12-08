@@ -47,9 +47,8 @@ spec:
 user. It starts with `user.`, which stands for that entity, so
 `user.spec.profile.email` reads the entity's `spec.profile.email`.
 
-Every Backstage sign-in provider stores the user's details in a different place
-on the User entity. SKE cannot know where yours keeps them, so
-`userIdentifierQuery` tells it where to look.
+If some of your users have no email on their User entity, see
+[Choosing a value for `userIdentifierQuery`](#choosing-a-value).
 
 The SKE backend plugin reads the value from the signed-in user's entity
 when the request is submitted. A Template cannot set it.
@@ -77,6 +76,50 @@ However, only set `userIdentifierQuery` after you upgrade the backend plugin.
 An older plugin refuses every request from a Template that passes it.
 
 :::
+
+### Choosing a value for `userIdentifierQuery` {#choosing-a-value}
+
+The fields on a User entity come from whatever adds users to your catalog,
+such as a catalog module that imports them from GitHub or Microsoft Entra ID.
+SKE cannot know which fields your users have, so `userIdentifierQuery` tells it
+where to look.
+
+Use `user.spec.profile.email` when every user of your portal has an email on
+their User entity. Otherwise, use `user.metadata.name`: as every User entity has
+a name, this query always finds a value.
+
+Whether a user has an email depends on what adds users to your catalog:
+
+| Users come from | `user.metadata.name` | `user.spec.profile.email` |
+| --- | --- | --- |
+| GitHub, with the [`github-org` catalog module](https://backstage.io/docs/integrations/github/org) | The GitHub login | Set only for members with a public email on their GitHub profile, or a verified domain email when [`useVerifiedEmails`](https://backstage.io/docs/integrations/github/org#resolving-github-users-via-organization-email) is set. With a GitHub App, the public email is read only when [`fetchEmailForGithubApps`](https://backstage.io/docs/integrations/github/org#configuration-details) is `true` |
+| GitLab, with the [`gitlab-org` catalog module](https://backstage.io/docs/integrations/gitlab/org) | The GitLab username | Set only when the GitLab API returns the user's email. GitLab.com returns it only for [enterprise users](https://docs.gitlab.com/user/enterprise_user/#view-the-email-addresses-for-an-enterprise-user), to a group owner. GitLab Self-Managed returns it only to an administrator token, and not when [`restrictUsersToGroup`](https://backstage.io/docs/integrations/gitlab/org#users) is set |
+| Microsoft Entra ID, with the [`msgraph` catalog module](https://backstage.io/docs/integrations/azure/org) | The user's `mail`, or their user principal name when there is no `mail`, in lower case with `@` and other symbols replaced by `_` | Set when the user has [`mail`](https://learn.microsoft.com/en-us/graph/api/resources/user?view=graph-rest-1.0#properties). Entra ID sets `mail` for users with an Exchange Online mailbox and for guests, and an administrator can set it |
+| [Catalog files](https://backstage.io/docs/features/software-catalog/descriptor-format#kind-user) or your own catalog module | The name you set | The email you set |
+
+From `@syntasso/plugin-ske-backend` `v0.28.0`, `userIdentifierQuery` can also
+read an annotation on the User entity. Everything after
+`user.metadata.annotations.` is the annotation key, so
+`user.metadata.annotations.github.com/user-id` reads the `github.com/user-id`
+annotation. The catalog modules set these annotations on the users they import:
+
+| Catalog module | Annotations |
+| --- | --- |
+| `github-org` | [`github.com/user-login`](https://backstage.io/docs/features/software-catalog/well-known-annotations#githubcomuser-login), which holds the GitHub login, and [`github.com/user-id`](https://backstage.io/docs/features/software-catalog/well-known-annotations#githubcomuser-id) |
+| `gitlab-org` | `<HOST>/user-id`, for example [`gitlab.com/user-id`](https://backstage.io/docs/features/software-catalog/well-known-annotations#gitlabcomuser-id), and `<HOST>/user-login`, which holds the URL of the user's GitLab profile. With GitLab.com SAML SSO, also `<HOST>/saml-external-uid` |
+| `msgraph` | [`graph.microsoft.com/user-id`](https://backstage.io/docs/features/software-catalog/well-known-annotations#graphmicrosoftcomtenant-id-graphmicrosoftcomgroup-id-graphmicrosoftcomuser-id), and `microsoft.com/email` when the user has `mail` |
+
+A user's ID stays the same when they change their login or email. To find out
+who an ID belongs to, look it up in Backstage or in the provider.
+
+The query can also read annotations you add to your User entities yourself,
+in catalog files or with a custom user transformer in your catalog module. For
+example, to record an employee number from an `example.com/employee-id`
+annotation, set `userIdentifierQuery` to
+`user.metadata.annotations.example.com/employee-id`.
+
+To check which fields a user has, open their page in the Backstage catalog,
+then select **Inspect entity** from the menu and open the **Raw YAML** tab.
 
 ## Cortex {#cortex}
 
