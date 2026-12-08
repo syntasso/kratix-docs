@@ -112,6 +112,12 @@ annotation. The catalog modules set these annotations on the users they import:
 A user's ID stays the same when they change their login or email. To find out
 who an ID belongs to, look it up in Backstage or in the provider.
 
+The query can also read annotations you add to your User entities yourself,
+in catalog files or with a custom user transformer in your catalog module. For
+example, to record an employee number from an `example.com/employee-id`
+annotation, set `userIdentifierQuery` to
+`user.metadata.annotations.example.com/employee-id`.
+
 To check which fields a user has, open their page in the Backstage catalog,
 then select **Inspect entity** from the menu and open the **Raw YAML** tab.
 
