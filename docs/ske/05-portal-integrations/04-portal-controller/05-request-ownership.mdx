@@ -105,9 +105,9 @@ annotation. The catalog modules set these annotations on the users they import:
 
 | Catalog module | Annotations |
 | --- | --- |
-| `github-org` | `github.com/user-login`, which holds the GitHub login, and `github.com/user-id` |
-| `gitlab-org` | `<HOST>/user-id`, for example `gitlab.com/user-id`, and `<HOST>/user-login`, which holds the URL of the user's GitLab profile. With GitLab.com SAML SSO, also `<HOST>/saml-external-uid` |
-| `msgraph` | `graph.microsoft.com/user-id`, and `microsoft.com/email` when the user has `mail` |
+| `github-org` | [`github.com/user-login`](https://backstage.io/docs/features/software-catalog/well-known-annotations#githubcomuser-login), which holds the GitHub login, and [`github.com/user-id`](https://backstage.io/docs/features/software-catalog/well-known-annotations#githubcomuser-id) |
+| `gitlab-org` | `<HOST>/user-id`, for example [`gitlab.com/user-id`](https://backstage.io/docs/features/software-catalog/well-known-annotations#gitlabcomuser-id), and `<HOST>/user-login`, which holds the URL of the user's GitLab profile. With GitLab.com SAML SSO, also `<HOST>/saml-external-uid` |
+| `msgraph` | [`graph.microsoft.com/user-id`](https://backstage.io/docs/features/software-catalog/well-known-annotations#graphmicrosoftcomtenant-id-graphmicrosoftcomgroup-id-graphmicrosoftcomuser-id), and `microsoft.com/email` when the user has `mail` |
 
 A user's ID stays the same when they change their login or email. To find out
 who an ID belongs to, look it up in Backstage or in the provider.
