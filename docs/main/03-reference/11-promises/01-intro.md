@@ -63,6 +63,17 @@ spec:
     -  #...
   # Ordered set of tasks to run during a Promise and Resource lifecycle
   workflows:
+    # Optional settings that apply to the workflows of this Promise
+    config:
+      # Namespace for all workflows; needs to be an existing namespace.
+      # Resource workflows run here, as no resource.pipelineNamespace is set
+      pipelineNamespace: team-a
+      promise:
+        # Namespace for Promise workflows; overrides pipelineNamespace
+        pipelineNamespace: platform-workflows
+      # resource:
+      #   # Namespace for resource workflows; overrides pipelineNamespace
+      #   pipelineNamespace: team-a-workflows
     # Tasks to be run only during the Promise lifecycle
     promise:
       # Tasks to be run only on creation, maintenance, or update of the Promise
