@@ -26,6 +26,24 @@ To see which version of the helm chart corresponds to which version of the SKE-O
 
 ## Release Notes
 
+### [v0.38.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator/v0.38.0/) (2026-12-08)
+
+Released in Helm Chart version [0.138.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator-helm-chart/0.138.0/)
+
+#### Features
+
+* An SKEIntegration and the Kratix resource now show a `ReleaseNotFound` condition when the release store doesn't have the release they ask for, instead of only logging an error. This helps air-gapped installs spot a release that is missing from their mirror. For more information, see the [SKE Operator reference](/ske/reference/ske-operator#status).
+* The Kratix resource has a new `spec.attribution.enabled` field. Set it to `false` to turn auditing off, and the operator removes the auditing RBAC and webhook configurations. This needs SKE v0.68.0 or later.
+
+#### Bug Fixes
+
+* Fetching releases from git storage no longer fails now and then when two fetches run at the same time.
+
+#### Maintenance
+
+* Base image updates.
+* Bump dependencies.
+
 ### [v0.37.2](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator/v0.37.2/) (2026-11-26)
 
 Released in Helm Chart version [0.124.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator-helm-chart/0.124.0/)
