@@ -116,6 +116,18 @@
     {
       "id": "ske@0.67.0",
       "digestEmailId": "532723693761"
+    },
+    {
+      "id": "promise-testing-framework@0.1.8",
+      "digestEmailId": "532723693761"
+    },
+    {
+      "id": "ske-lift@kratix-skelift-check-0.1.3",
+      "digestEmailId": "532723693761"
+    },
+    {
+      "id": "ske-lift@kratix-skelift-review-0.1.3",
+      "digestEmailId": "532723693761"
     }
   ],
   "digests": {
