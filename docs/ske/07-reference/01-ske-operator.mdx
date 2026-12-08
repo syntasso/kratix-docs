@@ -158,7 +158,7 @@ definition in the distribution manifest.
 
 | Field | Description |
 |---|---|
-| `attribution.enabled` | Set to `false` to turn auditing off. Defaults to `true`. Needs SKE Operator `v0.38.0` or later and SKE `v0.67.0` or later. See [Turning auditing off](/ske/operations/audit/requester#turn-off). |
+| `attribution.enabled` | Set to `false` to turn auditing off. Defaults to `true`. Needs SKE Operator `v0.38.0` or later and SKE `v0.68.0` or later. See [Turning auditing off](/ske/operations/audit/requester#turn-off). |
 | `attribution.userInfoField` | What `kratix.io/last-changed-by` records for a request made directly: `username` (the default), `uid`, or `extra.<KEY>`. See [Who is recorded](/ske/operations/audit/requester#user-info-field). |
 | `attribution.skipUsernamePrefixes` | Username prefixes whose changes are not annotated. `system:` is always skipped. See [Who is skipped](/ske/operations/audit/requester#skip-username-prefixes). |
 | `attribution.requireAnnotationsFrom.serviceAccounts` | ServiceAccounts, by `namespace` and `name`, whose creates and updates of resource requests must set `kratix.io/last-changed-by`. Off when empty. See [Requiring the annotation from a GitOps tool](/ske/operations/audit/requester#require-last-changed-by). |
