@@ -52,7 +52,7 @@ The SKE GUI ServiceAccount, `ske-gui-server`, also has two ClusterRoles:
 
 | Role | Purpose |
 | ---- | ------- |
-| `ske-gui-viewer` | Read access to `platform.kratix.io` and `platform.syntasso.io` resources, and to Jobs |
+| `ske-gui-viewer` | The permissions listed in [Reading the platform](#reading-the-platform), apart from creating tokens |
 | `ske-gui-server-requests` | ClusterRole aggregated to `kratix.io/aggregate-to-view` label (see below) |
 
 The SKE GUI manifests also include two extra ClusterRoles: the `ske-viewer` and
@@ -89,7 +89,7 @@ The GUI also refuses to sign someone in when:
 
 - their ID token has no value for the username claim
 - the username claim is `email`, and the token says the email address is not verified
-- their name starts with `system`
+- their name starts with `system:`
 
 ### Names starting with `system:`
 
@@ -101,7 +101,7 @@ members of the group `system:masters` are cluster-admin, whatever RBAC says. If
 your identity provider sent such a group, the GUI could make someone
 cluster-admin.
 
-Defining a group prefix in the GUI configuration can avoid this problem.
+Setting a [groups prefix](/ske/guides/ske-gui-sign-in#match-cluster-names) avoids this problem.
 
 :::
 
