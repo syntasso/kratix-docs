@@ -79,7 +79,10 @@ data:
 
 ### numberOfJobsToKeep (default: 5)
 
-The total number of completed Kratix workflow jobs to keep in the cluster. The oldest jobs will be deleted as new jobs are created.
+The number of finished workflow Jobs to keep for each Pipeline of each Promise or resource request.
+Succeeded and failed Jobs both count. When a workflow runs again, Kratix deletes the oldest finished
+Jobs above this number. Kratix never deletes a Job because of its age: use
+[defaultTTLSecondsAfterFinished](#defaultttlsecondsafterfinished) for that.
 
 ### selectiveCache (default: false)
 

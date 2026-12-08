@@ -46,7 +46,6 @@ data:
           acs.customer.com/owner: platform-team
       spec:
         backoffLimit: 5
-        ttlSecondsAfterFinished: 3600
         template:
           spec:
             nodeSelector:
@@ -85,6 +84,40 @@ labels:
 Unquoted non-string values are rejected. See [configuration errors](#when-the-file-is-wrong).
 :::
 
+## Clean up finished Jobs
+
+The controller keeps the 3 newest finished sync Jobs for each Promise and each Resource. It never
+deletes a Job because of its age. It does not use the `numberOfJobsToKeep` or
+`defaultTTLSecondsAfterFinished` settings in the [`kratix` ConfigMap](/main/reference/kratix-config/config).
+
+From SKE Portal Controller v0.17.0, set them in `workloads.yaml` instead:
+
+```yaml
+data:
+  workloads.yaml: |
+    numberOfJobsToKeep: 1                 # finished sync Jobs to keep; default 3, minimum 1
+    jobTemplate:
+      spec:
+        ttlSecondsAfterFinished: 432000   # delete a sync Job 5 days after it finishes
+```
+
+* `numberOfJobsToKeep` counts per Promise and per Resource. Older finished Jobs are deleted when a
+  new sync runs. Changing it does not recreate any Jobs.
+* `ttlSecondsAfterFinished` applies to sync Jobs only. Setup Jobs ignore it: the controller
+  recreates a missing setup Job, so setup would run again every time the TTL ran out.
+* Deleting a finished sync Job, by either setting or by hand, does not change the portal synced
+  status or start a new sync.
+* A Job's Pod logs are deleted with it. Collect any logs you need first.
+
+`podTTLSecondsAfterFinished` in the `kratix` ConfigMap also deletes the Pods of finished sync Jobs,
+on any controller version.
+
+:::warning Upgrade the controller first
+Controllers older than v0.17.0 reject a `workloads.yaml` that sets `numberOfJobsToKeep`, and create
+no new Jobs until it is removed. On those versions, do not set `ttlSecondsAfterFinished` either:
+it also reaches setup Jobs and makes setup run again.
+:::
+
 ## What you cannot set
 
 The controller restores these fields after merging:
@@ -94,6 +127,7 @@ The controller restores these fields after merging:
 | `metadata.name`, `metadata.namespace` | It finds and cleans up its Jobs by name |
 | `metadata.ownerReferences` | This is how a Promise notices its Job has finished |
 | `metadata.finalizers` | A finalizer would stop the controller deleting its own Job |
+| `spec.ttlSecondsAfterFinished` on setup Jobs | The controller recreates a missing setup Job, so setup would run again every time the TTL ran out. Sync Jobs keep it |
 | Which containers exist | You can change a container it builds, but not add one. A sync Job runs `reader`, `generate` and `work-writer` (`writer` on Cortex portals) as init containers, followed by `status-writer`. A setup Job runs a single `setup` container |
 | Labels and annotations starting `kratix.io/`, and `app.kubernetes.io/managed-by` | These are how the controller finds its Jobs and protects them from being cleaned up early |
 
