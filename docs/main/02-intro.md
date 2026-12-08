@@ -8,6 +8,12 @@ slug: /
 
 # Introduction to Kratix
 
+:::info Promise v1: we want your feedback
+We are designing a new version of the Promise API, `platform.kratix.io/v1`.
+Read the [design proposal](https://github.com/syntasso/kratix/pull/1049) and
+tell us what you think on [issue #1055](https://github.com/syntasso/kratix/issues/1055).
+:::
+
 Kratix is an open-source platform framework built by
 [Syntasso](https://syntasso.io) to help you create an internal developer
 platform exactly the way your organisation needs it. We believe great platforms
