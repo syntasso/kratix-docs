@@ -6,6 +6,12 @@ description: Documentation for the Kratix Promise Custom Resource
 
 # Promises
 
+:::info Promise v1: we want your feedback
+We are designing a new version of the Promise API, `platform.kratix.io/v1`.
+Read the [design proposal](https://github.com/syntasso/kratix/pull/1049) and
+tell us what you think on [issue #1055](https://github.com/syntasso/kratix/issues/1055).
+:::
+
 At the core of Kratix are Promises. Promises are a set of instructions written in YAML that will produce a [resource](../resources/intro) whenever the Promise is invoked. This means that you can run software-as-a-service from your platform. A Promise consists of the dependencies it must setup before the Promise can be requested, an API description of how a user can request that Promise, the workflows that define how the provisioning takes place, and destination rules that allow the Promise Author to determine where resources should go.
 
 This introduction is intended for platform engineers and people creating promises for use by the rest of their organisation.
