@@ -104,6 +104,21 @@ The `emailMatchingUserEntityProfileEmail`
 in users whose entity has `spec.profile.email`, so with it every signed-in user
 has an email.
 
+From `@syntasso/plugin-ske-backend` `v0.28.0`, `userIdentifierQuery` can also
+read an annotation on the User entity. Everything after
+`user.metadata.annotations.` is the annotation key, so
+`user.metadata.annotations.github.com/user-id` reads the `github.com/user-id`
+annotation. The catalog modules set these annotations on the users they import:
+
+| Catalog module | Annotations |
+| --- | --- |
+| `github-org` | `github.com/user-login`, which holds the GitHub login, and `github.com/user-id` |
+| `gitlab-org` | `<HOST>/user-id`, for example `gitlab.com/user-id`, and `<HOST>/user-login`, which holds the URL of the user's GitLab profile. With GitLab.com SAML SSO, also `<HOST>/saml-external-uid` |
+| `msgraph` | `graph.microsoft.com/user-id`, and `microsoft.com/email` when the user has `mail` |
+
+A user's ID stays the same when they change their login or email. To find out
+who an ID belongs to, look it up in Backstage or in the provider.
+
 To check which fields a user has, open their page in the Backstage catalog,
 then select **Inspect entity** from the menu and open the **Raw YAML** tab.
 
