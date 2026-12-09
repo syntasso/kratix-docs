@@ -14,9 +14,10 @@ count the users of your platform, in CloudWatch Logs Insights or in a Grafana
 dashboard.
 
 Each create, update and delete of a resource request carries the
-[audit annotation](/ske/operations/audit/requester#audit-log)
+[audit annotations](/ske/operations/audit/requester#audit-annotations)
 `attribution.platform.syntasso.io/last-changed-by`, set to the user who made
-the change.
+the change, and `attribution.platform.syntasso.io/last-changed-via`, set to
+the tool they made it with.
 
 ## Turning on the audit log
 
@@ -53,8 +54,9 @@ import ManageLoggingDark from "./eks-manage-logging-dark.png"
 
 EKS writes the audit log to the log group `/aws/eks/<CLUSTER_NAME>/cluster`, in
 log streams that start with `kube-apiserver-audit-`. Each line is one audit
-event in JSON, and the user is in
-`annotations.attribution.platform.syntasso.io/last-changed-by`.
+event in JSON. The user is in
+`annotations.attribution.platform.syntasso.io/last-changed-by`, and the tool in
+`annotations.attribution.platform.syntasso.io/last-changed-via`.
 
 ```mdx-code-block
 import AuditEvent from "./eks-logs-insights-audit-event.png"
@@ -62,10 +64,10 @@ import AuditEventDark from "./eks-logs-insights-audit-event-dark.png"
 ```
 
 <figure className="diagram">
-  <img className="large light-only" src={AuditEvent} alt="One audit event in CloudWatch Logs Insights, with the user in the last-changed-by annotation" />
-  <img className="large dark-only" src={AuditEventDark} alt="One audit event in CloudWatch Logs Insights, with the user in the last-changed-by annotation" />
+  <img className="large light-only" src={AuditEvent} alt="One audit event in CloudWatch Logs Insights, with the user and the tool in the last-changed-by and last-changed-via annotations" />
+  <img className="large dark-only" src={AuditEventDark} alt="One audit event in CloudWatch Logs Insights, with the user and the tool in the last-changed-by and last-changed-via annotations" />
 
-  <figcaption>The user in the annotations of one audit event</figcaption>
+  <figcaption>The user and the tool in the annotations of one audit event</figcaption>
 </figure>
 
 ## Setting log retention {#retention}
@@ -147,7 +149,7 @@ import ChangesPerUserDark from "./eks-logs-insights-changes-per-user-dark.png"
   <figcaption>Changes per user in CloudWatch Logs Insights</figcaption>
 </figure>
 
-Who created, updated and deleted a request:
+Who created, updated and deleted a request, and with which tool:
 
 ```
 filter ispresent(`annotations.attribution.platform.syntasso.io/last-changed-by`)
@@ -156,7 +158,10 @@ filter ispresent(`annotations.attribution.platform.syntasso.io/last-changed-by`)
   and requestURI not like /dryRun/
   and objectRef.namespace = "<NAMESPACE>"
   and objectRef.name = "<REQUEST_NAME>"
-| fields @timestamp, `annotations.attribution.platform.syntasso.io/last-changed-by` as user, verb, objectRef.resource as type
+| fields @timestamp,
+    `annotations.attribution.platform.syntasso.io/last-changed-by` as user,
+    `annotations.attribution.platform.syntasso.io/last-changed-via` as source,
+    verb, objectRef.resource as type
 | sort @timestamp desc
 ```
 
@@ -171,8 +176,8 @@ import RequestHistoryDark from "./eks-logs-insights-request-history-dark.png"
 ```
 
 <figure className="diagram">
-  <img className="large light-only" src={RequestHistory} alt="The history query in CloudWatch Logs Insights, showing who created, changed and deleted my-cache" />
-  <img className="large dark-only" src={RequestHistoryDark} alt="The history query in CloudWatch Logs Insights, showing who created, changed and deleted my-cache" />
+  <img className="large light-only" src={RequestHistory} alt="The history query in CloudWatch Logs Insights, showing who created, changed and deleted my-cache, and with which tool" />
+  <img className="large dark-only" src={RequestHistoryDark} alt="The history query in CloudWatch Logs Insights, showing who created, changed and deleted my-cache, and with which tool" />
 
   <figcaption>Who created, changed and deleted a request in CloudWatch Logs Insights</figcaption>
 </figure>
@@ -378,7 +383,7 @@ import GrafanaDashboardDark from "./eks-grafana-dashboard-dark.png"
       "gridPos": {
         "x": 0,
         "y": 5,
-        "w": 12,
+        "w": 8,
         "h": 10
       },
       "targets": [
@@ -400,6 +405,16 @@ import GrafanaDashboardDark from "./eks-grafana-dashboard-dark.png"
           "statsGroups": [],
           "id": ""
         }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Value": true
+            }
+          }
+        }
       ]
     },
     {
@@ -411,9 +426,9 @@ import GrafanaDashboardDark from "./eks-grafana-dashboard-dark.png"
         "uid": "${DS_CLOUDWATCH}"
       },
       "gridPos": {
-        "x": 12,
+        "x": 8,
         "y": 5,
-        "w": 12,
+        "w": 16,
         "h": 10
       },
       "targets": [
@@ -431,9 +446,73 @@ import GrafanaDashboardDark from "./eks-grafana-dashboard-dark.png"
               "name": "/aws/eks/<CLUSTER_NAME>/cluster"
             }
           ],
-          "expression": "filter ispresent(`annotations.attribution.platform.syntasso.io/last-changed-by`) and stage = \"ResponseComplete\" and responseStatus.code < 400 and requestURI not like /dryRun/\n| fields @timestamp, `annotations.attribution.platform.syntasso.io/last-changed-by` as user, verb, objectRef.resource as type, objectRef.namespace as namespace, objectRef.name as name\n| sort @timestamp desc\n| limit 100",
+          "expression": "filter ispresent(`annotations.attribution.platform.syntasso.io/last-changed-by`) and stage = \"ResponseComplete\" and responseStatus.code < 400 and requestURI not like /dryRun/\n| fields @timestamp, `annotations.attribution.platform.syntasso.io/last-changed-by` as user, `annotations.attribution.platform.syntasso.io/last-changed-via` as source, verb, objectRef.resource as type, objectRef.namespace as namespace, objectRef.name as name\n| sort @timestamp desc\n| limit 100",
           "statsGroups": [],
           "id": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "minWidth": 80
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Time"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "user"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "source"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Value": true
+            },
+            "indexByName": {
+              "Time": 0,
+              "user": 1,
+              "source": 2,
+              "verb": 3,
+              "type": 4,
+              "namespace": 5,
+              "name": 6
+            }
+          }
         }
       ],
       "options": {
