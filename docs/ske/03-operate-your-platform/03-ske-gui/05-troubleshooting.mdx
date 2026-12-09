@@ -1,0 +1,50 @@
+---
+title: Troubleshoot the SKE GUI
+description: Find out why the SKE GUI does not start, or why it restarts with OOMKilled, and fix it.
+slug: "/ske/guides/ske-gui-troubleshooting"
+sidebar_label: "Troubleshooting"
+sidebar_position: 5
+---
+
+## The GUI does not start {#gui-does-not-start}
+
+Run `kubectl describe skeintegration gui-integration` and read the reason on the
+`IntegrationDeploymentReady` condition. The
+[SKEIntegration reference](/ske/reference/ske-operator#status) lists the reasons.
+
+## The GUI restarts with OOMKilled {#oomkilled}
+
+When the GUI uses more memory than its limit, Kubernetes stops it and starts it again. Everyone signed in
+is signed out, and the GUI pod's restart count goes up.
+
+To confirm memory is the cause, check the reason for the last restart:
+
+```bash
+kubectl -n kratix-platform-system describe pods -l app.kubernetes.io/name=ske-gui-server \
+  | grep -A2 "Last State"
+```
+
+If the reason is `OOMKilled`, the GUI needs a higher memory limit. It holds your platform's Promises,
+requests and RBAC in memory, so the memory it needs grows with the platform. The default limit of `1Gi`
+is enough for most platforms. Allow about `2Gi` for 30,000 requests.
+
+To raise the limit, add the following to your values file:
+
+```yaml
+guiIntegration:
+  deploymentConfig:
+    resources:
+      limits:
+        memory: "2Gi"
+```
+
+Then apply the changes:
+
+```bash
+helm upgrade ske-operator syntasso/ske-operator \
+    --version <CHART_VERSION> --values values.yaml
+```
+
+## Related docs
+
+- [Troubleshoot SKE](/ske/operations/troubleshooting)
