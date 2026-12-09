@@ -26,87 +26,87 @@ Check the release notes below for information on each available version.
 
 ## Release Notes
 
-## [0.2.9](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-mcp-server/v0.2.9/) (2026-11-20)
+### [0.2.9](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-mcp-server/v0.2.9/) (2026-11-20)
 
-### Features
+#### Features
 
 * The server can send the caller's email to Kubernetes when it impersonates them. Set `IMPERSONATION_EMAIL_EXTRA_KEY`. Without impersonation, it sets the `kratix.io/last-changed-*` annotations on each request itself.
 * When a request fails validation or names a Promise that does not exist, the server tells the agent what to run next.
 
-### Bug Fixes
+#### Bug Fixes
 
 * The example spec from `guide_request_workflow` now matches the Promise's schema, so agents no longer have to correct it before submitting a request.
 * Failed tool calls return `isError: true`, and server-side resource failures return error code -32603, as the MCP specification requires.
 
-### Upgrade Notes
+#### Upgrade Notes
 
 * The server no longer sets the `mcp.syntasso.io/requested-by-*` annotations.
 
-### Maintenance
+#### Maintenance
 
 * Base image updates.
 
-## [0.2.8](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-mcp-server/v0.2.8/) (2026-11-05)
+### [0.2.8](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-mcp-server/v0.2.8/) (2026-11-05)
 
-### Features
+#### Features
 
 * Requests can now be given a name. `submit_promise_request` and `validate_promise_request` accept an optional `name`. When omitted, a name is generated as before.
 
-### Maintenance
+#### Maintenance
 
 * Base image updates.
 
-## [0.2.7](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-mcp-server/v0.2.7/) (2026-10-28)
+### [0.2.7](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-mcp-server/v0.2.7/) (2026-10-28)
 
-### Security Fixes
+#### Security Fixes
 
 * Updated `go-jose` to v4.1.6 to fix CVE-2026-116587.
 
-## [0.2.6](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-mcp-server/v0.2.6/) (2026-10-27)
+### [0.2.6](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-mcp-server/v0.2.6/) (2026-10-27)
 
-### Security Fixes
+#### Security Fixes
 
 * Rebuilt with Go 1.27.3 to fix CVE-2026-111943 in the Go standard library (`crypto/x509`).
 
-### Maintenance
+#### Maintenance
 
 * Base image updates.
 
-## [0.2.5](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-mcp-server/v0.2.5/) (2026-10-08)
+### [0.2.5](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-mcp-server/v0.2.5/) (2026-10-08)
 
-### Maintenance
+#### Maintenance
 
 * Updated the Go toolchain to 1.27.
 
-## [0.2.4](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-mcp-server/v0.2.4/) (2026-09-15)
+### [0.2.4](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-mcp-server/v0.2.4/) (2026-09-15)
 
-### Features
+#### Features
 
 * Added opt-in per-caller Kubernetes authorization for OIDC deployments. Promise request operations can now run as the verified human or machine caller, allowing Kubernetes Roles and RoleBindings to control who may read or create requests.
 * Added configurable identity prefixes, group claims and group allowlists, with separate mappings for human and machine callers.
 * Added access-review-backed namespace filtering and clear permission errors when Kubernetes denies an operation.
 * Added full caller attribution to submitted requests and Kubernetes Events.
 
-### Upgrade Notes
+#### Upgrade Notes
 
 * The feature is disabled by default, so existing shared-token and OIDC installations retain their current authorization behaviour until impersonation is enabled.
 * Helm users should upgrade to `ske-mcp-server` chart `1.1.0`. See [Enable per-caller RBAC](/ske/integrations/mcp#enable-per-caller-rbac) for the required settings and Kubernetes permissions.
 
-## [0.2.3](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-mcp-server/v0.2.3/) (2026-08-18)
+### [0.2.3](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-mcp-server/v0.2.3/) (2026-08-18)
 
-### Features
+#### Features
 
 * Added foundational OAuth 2.1 support for authenticating MCP clients.
 
-## [0.2.2](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-mcp-server/v0.2.2/) (2026-06-04)
+### [0.2.2](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-mcp-server/v0.2.2/) (2026-06-04)
 
-### Features
+#### Features
 
 * enable fast registration with claude desktop ([641c849](https://github.com/syntasso/ske-mcp-server/commit/641c849ce1bde94a4f40c929c218edff79f55a0e))
 
-## 0.2.1 (2026-06-02)
+### 0.2.1 (2026-06-02)
 
-### Features
+#### Features
 
 * add dev MCP Inspector deployment and port-forward
 * add env-configured server runtime and Kubernetes manifests
@@ -120,7 +120,7 @@ Check the release notes below for information on each available version.
 * slim inventory request payloads
 * add mcp auth and narrow rbac
 
-### Chores
+#### Chores
 
 * upgrade go to fix vulns
 
