@@ -38,6 +38,7 @@ spec:
       reconciliationInterval: 30m # Optional. How often workflows re-run.
       dryRun:
         supported: true # Optional. Whether the Resource workflows are safe to dry run.
+        pipelineNamespace: dry-runs # Optional. Where dry-run Resource workflows run.
     resource:
       configure:
         - # Pipeline definitions (multiple)
@@ -80,6 +81,11 @@ The interval is read from the [Promise Revision](/main/reference/promises/promis
 workflows check `KRATIX_DRY_RUN` and make no external changes during a
 [Dry Run](/main/reference/dry-run). It defaults to `false`, and Kratix rejects a
 Dry Run against a Promise version that does not set it.
+
+`spec.workflows.config.dryRun.pipelineNamespace` sets the namespace dry-run
+Resource workflows run in. When it is not set, they run in the `DryRun`'s
+namespace. The namespace must exist, or Kratix rejects the Promise. See
+[Choose where dry-run pipelines run](/main/reference/dry-run#choose-where-dry-run-pipelines-run-optional).
 
 ## Pipelines
 
@@ -760,6 +766,10 @@ spec:
     config:
       pipelineNamespace: team-a # optional; needs to be an existing namespace, or else the Promise will fail to install
 ```
+
+`pipelineNamespace` does not apply to [Dry Runs](/main/reference/dry-run). Dry-run
+workflows run in `dryRun.pipelineNamespace` if it is set, and in the `DryRun`'s
+namespace if not. See [Dry run support](#dry-run-support).
 
 :::warning
 
