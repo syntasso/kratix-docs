@@ -1,0 +1,183 @@
+---
+title: Securing SKE
+description: How to secure an SKE platform, from who can make requests to what reaches your Destinations, and where SKE adds to the Kratix security model
+id: securing-ske
+slug: "/ske/operations/security"
+sidebar_label: "Overview"
+sidebar_position: 1
+---
+
+This page describes how to secure an SKE platform. It follows a change from the request,
+through the pipeline, to the State Store and the Destination, and says what SKE adds at each
+step.
+
+SKE runs Kratix, so start with the Kratix security model:
+
+- [Role Based Access Control](/main/platform-concepts/auth/rbac): who can use Kratix.
+- [Control Plane Permissions](/main/platform-concepts/auth/control-plane-permissions): what the Kratix controller holds.
+- [Multi-tenancy](/main/platform-concepts/multi-tenancy): namespaces as the boundary between teams.
+
+The permissions each SKE component holds are listed in
+[SKE Component Permissions](/ske/operations/security/component-permissions).
+
+## Who you are trusting
+
+SKE has three kinds of user. Each needs a different level of trust.
+
+| Persona | What they do | Recommended access |
+| --- | --- | --- |
+| Platform admins | Install, configure and upgrade SKE and its components through the SKE Operator. | Cluster admin of the platform cluster. |
+| Promise writers | Build the Promises your platform offers. They often come from several teams, each contributing Promises for the services it owns, and are not necessarily platform admins. | The namespaces they develop and test in. Promises are cluster-scoped, so have a platform admin review each Promise's permissions before it is installed. |
+| Platform users | Create, update and delete requests for the Promises your platform offers. | Only the request kinds and namespaces they need. The rest of this page covers how. |
+
+## Controlling who can make requests
+
+Kratix uses Kubernetes RBAC to control who can install Promises and make requests; see
+[Role Based Access Control](/main/platform-concepts/auth/rbac).
+
+SKE adds more ways into the platform, such as the SKE MCP Server and portal integrations.
+Each one ends up making changes through the Kubernetes API, so Kubernetes RBAC still decides
+what is allowed. What differs is the identity Kubernetes checks: the person, or a shared
+identity such as a ServiceAccount or a GitOps agent.
+
+| Way in | Identity Kubernetes checks | Recommendation |
+| --- | --- | --- |
+| `kubectl` | The person | Bind RBAC to your identity provider's groups. |
+| A portal with access to the Kubernetes API | The portal's ServiceAccount, or each person if the portal supports OIDC | Use OIDC for per-person RBAC where the portal supports it. A ServiceAccount is shared by every user of the portal. |
+| A portal that uses a GitOps agent to apply requests | Your GitOps agent, when it applies the request from Git | Control who can write to the requests repository, and scope the agent's RBAC to the request kinds and namespaces it applies. |
+| SKE MCP Server with OIDC and per-caller RBAC | Each caller, with the user and group prefixes you configure | Turn per-caller RBAC on. With the Helm chart it is opt-in. |
+
+### Portal integrations
+
+In Backstage, give the configured identity only what it needs: read Promises, and get, list,
+create, patch and delete requests in the namespaces you allow. Backstage's namespace and Group
+checks help developers pick the right namespace, but they do not replace Kubernetes RBAC, Git
+permissions or review. See
+[Configure backend access](/ske/integrations/portal-controller/backstage/send-resource-requests#configure-backend-access)
+and [OIDC authentication](/ske/integrations/portal-controller/backstage/send-resource-requests#oidc-authentication).
+For Cortex, see [Send resource requests](/ske/integrations/portal-controller/cortex/send-resource-requests).
+
+### SKE MCP Server
+
+With OIDC and per-caller RBAC on, the MCP Server sends each request to Kubernetes as the caller.
+Write RoleBindings against the prefixed user and group names, and keep its group allowlist to
+the groups you expect. Promise and Destination catalogue reads use the server's own
+ServiceAccount, so every signed-in caller sees the same catalogue. Do not use the shared-token
+development mode outside local testing. See
+[Per-caller Kubernetes permissions](/ske/integrations/mcp#per-caller-kubernetes-permissions).
+
+## Controlling what pipelines can do
+
+Kratix runs each pipeline under its own service account with a small set of
+[default permissions](/main/reference/workflows#default-permissions), and runs
+Resource workflows in the resource request's namespace unless the Promise sets
+[`pipelineNamespace`](/main/reference/workflows#workflows-namespace).
+
+Follow these practices for every Promise you install:
+
+- **Run Resource workflows outside platform users' namespaces.** Set
+  `pipelineNamespace` to a namespace that only platform admins can use. Platform
+  users can then create resource requests without having any access to where
+  their pipelines run.
+- **Give platform users narrow roles.** Grant access to the resource request kinds they
+  need, as in the
+  [RBAC examples for users of the platform](/main/platform-concepts/auth/rbac#example-rbac-for-users-of-the-platform).
+  Avoid broad built-in roles such as `edit` or `admin` in any namespace where
+  pipelines run.
+- **Review a Promise before you install it.** A pipeline's extra permissions come
+  from the Promise, in each pipeline's
+  [`rbac`](/main/reference/workflows#rbac-permissions) field. Check what each
+  pipeline is granted, and what the Promise's
+  [dependencies](/main/reference/promises/intro#dependencies) install on your
+  Destinations.
+
+### Health checks
+
+SKE adds health checks, which run on your Destinations rather than on the
+platform cluster. A Resource workflow outputs a
+[`HealthDefinition`](/ske/reference/healthdefinition), and the
+[SKE Health Agent](/ske/installing-ske/ske-health-agent) on the Destination runs
+it as a `CronJob`.
+
+A health check gets its permissions the same way a pipeline does: from the
+`rbac` field of the workflow in the `HealthDefinition`. See
+[Add health checks to a Promise](/ske/guides/healthchecks) for an example. When
+you review a Promise, review its health check permissions too.
+
+The SKE Health Agent creates each health check's service account and RBAC in the
+[`HealthDefinition`'s namespace](/ske/reference/healthdefinition#namespace), and
+the check runs there. Apply the same namespace practice on the Destination as on
+the platform. The permissions the SKE Health Agent itself holds are listed in
+[Component permissions](/ske/operations/security/component-permissions#ske-health-agent).
+
+## Reviewing what reaches your clusters
+
+Kratix writes the output of every pipeline to a
+[State Store](/main/reference/statestore/intro), and each
+[Destination](/main/reference/destinations/intro) applies what it finds there.
+Anyone who can write to a State Store can change what runs on a Destination.
+
+### Limit who can write to State Stores
+
+Only Kratix should write to the repositories and buckets that back your State
+Stores:
+
+- Give Kratix a credential scoped to the repositories or buckets it writes to,
+  and nothing more.
+- Do not give people or other tools write access to those repositories or
+  buckets. Make changes through Promises and resource requests instead.
+
+If you [read health records from a bucket](/ske/guides/health-records-from-a-bucket),
+SKE keeps writing and reading apart. The SKE Health Agent on the Destination
+writes to the bucket. The SKE Platform Manager on the platform only reads it,
+through a `HealthSource` with its own credential. Make that credential read-only
+and separate from the State Store's, as described in
+[the permission split](/ske/guides/health-records-from-a-bucket#permissions).
+
+### Review changes before they reach a Destination
+
+If you want someone to approve changes before they reach a Destination, use SKE
+[pull request delivery](/ske/operations/pull-request-delivery). SKE then opens a
+pull request for each change instead of pushing to the branch, and never merges
+it itself. It adds a review step to every change, so decide which Destinations
+need it. If you use it, protect the Destination's branch so changes can only
+arrive through a merged pull request.
+
+## Credentials SKE holds
+
+Kratix reads the credentials in each State Store's `secretRef` to write to Git or a bucket. See [State Stores](/main/reference/statestore/intro). SKE adds the credentials below. Most of them live in `kratix-platform-system`.
+
+| Credential | Where it lives | What reads it | Where it's documented |
+| --- | --- | --- | --- |
+| SKE licence (Syntasso registry token) | An image pull Secret in `kratix-platform-system`. The docs' examples call it `syntasso-registry`. | Kubernetes, to pull SKE images | [Syntasso registry token](/ske/installing-ske/intro#syntasso-registry-token), [The SKE license](/ske/installing-ske/install-with-operator#the-ske-license) |
+| Mirrored registry and release storage credentials (air-gapped installs) | Secrets you name in `imageRegistry` and `releaseStorage`, in `kratix-platform-system` | Kubernetes, to pull images; the SKE Operator, to read release storage | [Air-gapped mirrors](/ske/installing-ske/install-with-operator#air-gapped-mirrors) |
+| State Store credentials | The Secret in each State Store's `secretRef` | Kratix | [State Stores](/main/reference/statestore/intro) |
+| Git provider token for pull request delivery | The `GitStateStore`'s `secretRef` Secret, as `basicAuth` or `githubApp` | SKE, to push branches and open pull requests | [What you need](/ske/operations/pull-request-delivery#what-you-need), [provider](/ske/reference/pull-request-delivery#provider) |
+| Backstage catalogue repository credentials | A `GitStateStore` Secret, for example `backstage-catalog-repo` in `kratix-platform-system` | Kratix, to write catalogue files | [Define Destination and state store](/ske/integrations/portal-controller/backstage/generate-entities#owning-a-destination) |
+| Cortex API token | A Secret in `kratix-platform-system`, under the `token` key | SKE Portal Controller workloads that call the Cortex API | [Credential Secret handling](/ske/integrations/portal-controller/reference/portal-configuration#credential-secret-handling) |
+| Backstage backend credentials (platform ServiceAccount token, or a Git token for the requests repository) | Backstage's `app-config.yaml`, outside SKE | The SKE Backstage backend plugin | [Configure backend access](/ske/integrations/portal-controller/backstage/send-resource-requests#configure-backend-access) |
+| Health record bucket, write side | A Secret named in `health-state-store-config`, in `k8s-health-agent-system` on each Destination | SKE Health Agent | [Point the Destination's agent at a bucket](/ske/guides/health-records-from-a-bucket#point-the-agent) |
+| Health record bucket, read side | The Secret in a `HealthSource`'s `secretRef` | SKE Platform Manager | [The permission split](/ske/guides/health-records-from-a-bucket#permissions) |
+
+Good practice for these credentials:
+
+- Keep them in your secret-management system. Do not commit tokens, populated Secret manifests or Helm values that contain them to source control.
+- Limit who can read Secrets in `kratix-platform-system`. Many of the credentials above live there. For what each SKE component can read, see [Component permissions](/ske/operations/security/component-permissions).
+- Give each token access to only the repositories it writes to. For example, on GitLab, use a project access token or a service account token rather than a personal access token.
+- Give the `HealthSource` its own read-only credential, one per Destination. Do not reuse a State Store's credential, which must be able to write.
+- Replace tokens before they expire. GitLab access tokens expire after 365 days by default. The SKE Operator checks that the Cortex Secret exists, not that its token works.
+
+## Audit your platform
+
+SKE records who created, updated or deleted each resource request, on the request
+and in the Kubernetes audit log. Use it to spot changes you did not expect and
+trace them to a person. See [Audit your platform](/ske/operations/audit).
+
+## Checklist
+
+- Keep platform admin access to people you trust as cluster admins, and have a platform admin review each Promise before it is installed. See [Who you are trusting](#who-you-are-trusting).
+- Give platform users only the request kinds and namespaces they need, through every way into SKE. See [Controlling who can make requests](#controlling-who-can-make-requests).
+- Run Resource workflows outside platform users' namespaces, and review each Promise's pipeline and health check permissions before you install it. See [Controlling what pipelines can do](#controlling-what-pipelines-can-do).
+- Let only Kratix write to State Stores, and decide which Destinations need changes reviewed before they arrive. See [Reviewing what reaches your clusters](#reviewing-what-reaches-your-clusters).
+- Scope and rotate the credentials SKE holds, and limit who can read Secrets in `kratix-platform-system`. See [Credentials SKE holds](#credentials-ske-holds).
+- Turn on auditing and the Kubernetes audit log. See [Audit your platform](#audit-your-platform).

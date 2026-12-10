@@ -2,9 +2,9 @@
 description: What permissions each SKE component requires, and why
 title: SKE Component Permissions
 id: component-permissions
-slug: "/ske/operations/component-permissions"
+slug: "/ske/operations/security/component-permissions"
 sidebar_label: "Component permissions"
-sidebar_position: 2.8
+sidebar_position: 2
 ---
 
 This page describes the permissions each SKE component needs in order to run.
@@ -126,24 +126,6 @@ kubectl get clusterrole ske-portal-controller-manager-role -o yaml
 The SKE Portal Controller also installs a `ske-portal-controller-destination-reader`
 ClusterRole. It binds this to pipeline ServiceAccounts so they can read Destinations,
 GitStateStores and BucketStateStores (get, list).
-
-## The SKE GUI ClusterRole {#ske-gui}
-
-The SKE GUI server runs in `<NAMESPACE>`, bound to a cluster-scoped `ClusterRole` with
-read-only access. What each person sees is checked against their own Kubernetes permissions.
-You can read the live definition at any time:
-
-```bash
-kubectl get clusterrole ske-gui-viewer -o yaml
-```
-
-| Grant | Verbs | Needed for |
-|---|---|---|
-| `platform.kratix.io`, `platform.syntasso.io`: `*` | get, list, watch | Showing Kratix and SKE objects. |
-| `batch`: `jobs` | get, list, watch | Showing pipeline runs. |
-| `""`: `pods` | get, list, watch | Showing pipeline pods. |
-| `rbac.authorization.k8s.io`: `roles`, `clusterroles`, `rolebindings`, `clusterrolebindings` | get, list, watch | TODO |
-| `authorization.k8s.io`: `subjectaccessreviews` | create | Checking what each person is allowed to see. |
 
 ## Why SKE components need `escalate` and `bind`
 
