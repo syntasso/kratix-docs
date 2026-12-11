@@ -36,7 +36,7 @@ kubectl get clusterrole ske-operator-manager-role -o yaml
 | `apiextensions.k8s.io`: `customresourcedefinitions` | create, delete, get, list, patch, update, watch | Installing the Kratix and SKE CRDs. |
 | `apps`: `deployments` | create, delete, get, list, patch, update, watch | Running the Kratix controller and the SKE components. |
 | `""`: `configmaps`, `namespaces`, `serviceaccounts`, `services`, `events` | create, delete, get, list, patch, update, watch | Creating what each component needs to run. |
-| `""`: `secrets` | get, list, watch | Reading credentials. `create` and `delete` are granted separately, by a `Role` in `kratix-platform-system` only. |
+| `""`: `secrets` | get, list, watch | Reading credentials. A `Role` in `kratix-platform-system` also grants `create`, and `delete` on the three Secrets the SKE GUI integration creates: `ske-gui-server-admin`, `ske-gui-server-oauth-proxy` and `ske-gui-server-oauth-client`. |
 | `admissionregistration.k8s.io`: `mutatingwebhookconfigurations`, `validatingwebhookconfigurations` | create, delete, get, list, patch, update, watch | Installing the Kratix webhooks. |
 | `cert-manager.io`: `certificates`, `issuers` | create, delete, get, list, patch, update, watch | Issuing the webhook certificates. |
 | `events.k8s.io`: `events` | create, patch | Recording events. |
