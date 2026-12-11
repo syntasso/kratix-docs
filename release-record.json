@@ -164,6 +164,22 @@
     {
       "id": "portal-patch@0.8.13",
       "digestEmailId": "532723693761"
+    },
+    {
+      "id": "backstage@ske-frontend-0.25.2",
+      "digestEmailId": "532723693761"
+    },
+    {
+      "id": "promise-testing-framework@0.1.9",
+      "digestEmailId": "532723693761"
+    },
+    {
+      "id": "ske-lift@kratix-skelift-check-0.1.4",
+      "digestEmailId": "532723693761"
+    },
+    {
+      "id": "ske-lift@kratix-skelift-review-0.1.4",
+      "digestEmailId": "532723693761"
     }
   ],
   "digests": {
@@ -180,8 +196,8 @@
     "532723693761": {
       "slackChannel": "C04BZJ7DB09",
       "slackMessageTs": "1796606787.805499",
-      "slackScheduledMessageId": "Q0CR7GZHXPZ",
-      "holdEndsAt": "2026-12-11T12:29:28Z"
+      "slackScheduledMessageId": "Q0CRHNRSU83",
+      "holdEndsAt": "2026-12-11T14:40:03Z"
     }
   }
 }
