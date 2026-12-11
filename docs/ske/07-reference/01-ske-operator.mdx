@@ -206,14 +206,16 @@ Every field is optional.
 | `rbacSpotChecks` | `5` | How many of its access decisions the GUI checks with Kubernetes each minute. It logs a warning for any that differ. `0` turns the checks off. |
 | `signIn.admin` | `true` | Whether people can sign in with the admin account. Can only be `false` when `signIn.oidc` is set. |
 | `signIn.oidc.issuerURL` | none | Your identity provider's issuer URL. Required with `signIn.oidc`. |
-| `signIn.oidc.clientID` | none | The GUI's client ID at your identity provider. Required with `signIn.oidc`. |
-| `signIn.oidc.usernameClaim` | `sub` | The ID token claim that holds the person's username. |
-| `signIn.oidc.usernamePrefix` | the issuer URL followed by `#`, or none when `usernameClaim` is `email` | Added to the front of every username. `"-"` means none. |
-| `signIn.oidc.groupsClaim` | `groups` | The ID token claim that holds the person's groups. |
-| `signIn.oidc.groupsPrefix` | none | Added to the front of every group. Required with `signIn.oidc`. `"-"` means none. |
-| `signIn.oidc.scopes` | `[openid, profile, email, groups]` | The scopes the GUI asks for. Add `offline_access` so group changes apply within `refreshInterval`. |
+| `signIn.oidc.clientID` | none | The GUI's client ID at your identity provider. Required with `signIn.oidc`. With `mode: passthrough`, the API server must accept tokens issued to this client. |
+| `signIn.oidc.mode` | `impersonate` | How the GUI acts as the person. `impersonate`: the GUI impersonates the person, using the names the settings below build. `passthrough`: the GUI sends the person's own ID token to Kubernetes, which names them. See [Pass the person's own token](/ske/guides/ske-gui-sign-in#passthrough). |
+| `signIn.oidc.issuerCAConfigMap` | none | A ConfigMap in `kratix-platform-system` whose `ca.crt` key holds the CA that signed your identity provider's certificate, when it is not publicly trusted. |
+| `signIn.oidc.usernameClaim` | `sub` | The ID token claim that holds the person's username. Only with `mode: impersonate`. |
+| `signIn.oidc.usernamePrefix` | the issuer URL followed by `#`, or none when `usernameClaim` is `email` | Added to the front of every username. `"-"` means none. Only with `mode: impersonate`. |
+| `signIn.oidc.groupsClaim` | `groups` | The ID token claim that holds the person's groups. Only with `mode: impersonate`. |
+| `signIn.oidc.groupsPrefix` | none | Added to the front of every group. Required with `mode: impersonate`, and not allowed with `mode: passthrough`. `"-"` means none. |
+| `signIn.oidc.scopes` | `[openid, profile, email, groups]` | The scopes the GUI asks for. Add `offline_access` so group changes apply within `refreshInterval`. With `mode: passthrough` the default adds `offline_access`, and scopes you set must include it. |
 | `signIn.oidc.sessionLifetime` | `8h` | How long an OIDC session lasts from sign-in. |
-| `signIn.oidc.refreshInterval` | `5m` | How often the GUI checks the person's groups with the identity provider. Needs `offline_access` in `scopes`. `0` never checks. |
+| `signIn.oidc.refreshInterval` | `5m` | How often the GUI checks the person's groups with the identity provider. Needs `offline_access` in `scopes`. `0` never checks, and is not allowed with `mode: passthrough`. |
 | `signIn.openshift.oauthProxyImage` | none | Not yet released. The `oauth-proxy` image that puts OpenShift's login in front of the GUI, with the tag for your OpenShift version, for example `registry.redhat.io/openshift4/ose-oauth-proxy-rhel9:v4.18`. Cannot be used with `signIn.oidc`. |
 
 The OIDC client secret is read from the Secret `ske-gui-server-oidc`, key `client-secret`, in
