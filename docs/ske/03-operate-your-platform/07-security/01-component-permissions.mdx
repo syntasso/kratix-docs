@@ -1,0 +1,140 @@
+---
+description: What permissions each SKE component requires, and why
+title: SKE Component Permissions
+id: component-permissions
+slug: "/ske/operations/security/component-permissions"
+sidebar_label: "Component permissions"
+sidebar_position: 2
+---
+
+This page describes the permissions each SKE component needs in order to run.
+
+SKE runs the same Kratix controller as Kratix open source, bound to the same
+`kratix-platform-manager-role`. Its permissions are covered in
+[Control Plane Permissions](/main/platform-concepts/auth/control-plane-permissions). This page
+covers the components SKE adds on top: the `ClusterRole` bound to each component's
+ServiceAccount, and what each grant is for.
+
+The SKE MCP Server acts as each caller instead of with its own permissions. See
+[Per-caller Kubernetes permissions](/ske/integrations/mcp#per-caller-kubernetes-permissions).
+
+## The SKE Operator ClusterRole {#ske-operator}
+
+The SKE Operator runs as a single controller in the `kratix-platform-system` namespace, bound
+to a cluster-scoped `ClusterRole`. It installs and upgrades Kratix and the other SKE
+components, so it needs to create most of what those components run with. You can read the
+live definition at any time:
+
+```bash
+kubectl get clusterrole ske-operator-manager-role -o yaml
+```
+
+| Grant | Verbs | Needed for |
+|---|---|---|
+| `platform.syntasso.io`: `kratixes`, `skeintegrations` | create, delete, get, list, patch, update, watch | The SKE Operator's own API. The same set is granted again for `/status` (get, patch, update) and `/finalizers` (update). |
+| `platform.kratix.io`: `*` | `*` | Managing Kratix objects during install and upgrade. |
+| `apiextensions.k8s.io`: `customresourcedefinitions` | create, delete, get, list, patch, update, watch | Installing the Kratix and SKE CRDs. |
+| `apps`: `deployments` | create, delete, get, list, patch, update, watch | Running the Kratix controller and the SKE components. |
+| `""`: `configmaps`, `namespaces`, `serviceaccounts`, `services`, `events` | create, delete, get, list, patch, update, watch | Creating what each component needs to run. |
+| `""`: `secrets` | get, list, watch | Reading credentials. `create` and `delete` are granted separately, by a `Role` in `kratix-platform-system` only. |
+| `admissionregistration.k8s.io`: `mutatingwebhookconfigurations`, `validatingwebhookconfigurations` | create, delete, get, list, patch, update, watch | Installing the Kratix webhooks. |
+| `cert-manager.io`: `certificates`, `issuers` | create, delete, get, list, patch, update, watch | Issuing the webhook certificates. |
+| `events.k8s.io`: `events` | create, patch | Recording events. |
+| `rbac.authorization.k8s.io`: `roles`, `clusterroles`, `rolebindings`, `clusterrolebindings` | bind, create, delete, escalate, get, list, patch, update, watch | Installing each component's permissions. See [below](#why-ske-components-need-escalate-and-bind). |
+
+## The SKE Platform Manager ClusterRoles {#ske-platform-manager}
+
+The SKE Platform Manager runs as a single controller in the `kratix-platform-system`
+namespace, alongside the Kratix controller. It is bound to two cluster-scoped
+`ClusterRoles`: one for upgrades and health records, and one for auditing. You can read the
+live definitions at any time:
+
+```bash
+kubectl get clusterrole ske-platform-manager-role -o yaml
+kubectl get clusterrole ske-platform-attribution-role -o yaml
+```
+
+`ske-platform-manager-role`:
+
+| Grant | Verbs | Needed for |
+|---|---|---|
+| `platform.syntasso.io`: `upgradeplans`, `upgraderuns` | create, delete, get, list, patch, update, watch | Upgrades. The same set is granted again for `/status` (get, patch, update). `upgraderuns` is also granted for `/finalizers` (update). |
+| `platform.syntasso.io`: `healthsources` | get, list, watch | Reading where health records come from. Also granted for `/status` (get, patch, update). |
+| `platform.kratix.io`: `healthrecords` | create, delete, list, patch, watch | Writing health records for Resources. |
+| `platform.kratix.io`: `promiserevisions` | get, list, watch | Upgrades. Checking the target PromiseRevision exists. |
+| `platform.kratix.io`: `resourcebindings` | get, list, patch, watch | Upgrades. Finding the Resources to upgrade, and asking Kratix to reconcile each one. |
+| `""`: `configmaps` | create, delete, get, list, watch | Upgrades. Storing the list of Resources each UpgradeRun will upgrade. |
+| `""`: `secrets` | get | Reading a HealthSource's bucket credentials. The SKE Platform Manager does not create or modify Secrets. |
+| `""` / `events.k8s.io`: `events` | create, patch | Recording events. |
+
+`ske-platform-attribution-role`:
+
+| Grant | Verbs | Needed for |
+|---|---|---|
+| `admissionregistration.k8s.io`: `mutatingwebhookconfigurations`, `validatingwebhookconfigurations` | create, delete, get, list, update, watch | Registering the webhooks that record who changed a Resource. |
+| `platform.kratix.io`: `promises` | get, list, watch | Finding which Resource kinds to audit. Also granted for `/finalizers` (update). |
+
+The auditing permissions are bound separately so they can be left out when auditing is
+turned off. See [Recording who changed a request](/ske/operations/audit/requester).
+
+## The SKE Health Agent ClusterRole {#ske-health-agent}
+
+The SKE Health Agent runs as a single controller in the `k8s-health-agent-system` namespace
+on each Destination, not on the platform cluster. It is bound to a cluster-scoped
+`ClusterRole`. You can read the live definition at any time:
+
+```bash
+kubectl get clusterrole k8s-health-agent-manager-role -o yaml
+```
+
+| Grant | Verbs | Needed for |
+|---|---|---|
+| `platform.kratix.io`: `healthdefinitions`, `healthstates` | create, delete, get, list, patch, update, watch | The SKE Health Agent's own API. The same set is granted again for `/status` (get, patch, update) and `/finalizers` (update). |
+| `batch`: `cronjobs` | create, delete, get, list, patch, update, watch | Every health check runs as a CronJob. Also granted for `/status` (get, patch, update) and `/finalizers` (update). |
+| `batch`: `jobs` | list | Reading health check results. |
+| `""`: `serviceaccounts` | create, delete, get, list, update, watch | Each health check runs under its own ServiceAccount, created by the SKE Health Agent. |
+| `""`: `configmaps`, `secrets` | get, list, watch | Reading the State Store config and credentials used to write health results. The SKE Health Agent does not create or modify Secrets. |
+| `rbac.authorization.k8s.io`: `roles`, `clusterroles` | bind, create, delete, escalate, get, list, update, watch | Creating each health check's permissions. See [below](#why-ske-components-need-escalate-and-bind). |
+| `rbac.authorization.k8s.io`: `rolebindings`, `clusterrolebindings` | create, delete, get, list, update, watch | Binding those permissions to the health check ServiceAccount. |
+
+## The SKE Portal Controller ClusterRole {#ske-portal-controller}
+
+The SKE Portal Controller runs as a single controller in the `kratix-platform-system`
+namespace, bound to a cluster-scoped `ClusterRole`. You can read the live definition at any
+time:
+
+```bash
+kubectl get clusterrole ske-portal-controller-manager-role -o yaml
+```
+
+| Grant | Verbs | Needed for |
+|---|---|---|
+| `platform.syntasso.io`: `portalcustomizations` | get, list, watch | The SKE Portal Controller's own API. Also granted for `/status` (patch, update). |
+| `platform.kratix.io`: `promises` | create, delete, get, list, patch, update, watch | Finding Promises that opt in to a portal, and adding a finalizer so the portal is cleaned up when the Promise is deleted. Also granted for `/status` (get, patch, update) and `/finalizers` (update). |
+| `platform.kratix.io`: `works` | create, delete, get, list, patch, update, watch | Deleting the Works a portal sync wrote when a Promise or Resource leaves the portal. |
+| `platform.kratix.io`: `destinations`, `gitstatestores`, `bucketstatestores` | create, delete, get, list, patch, update, watch | Each portal connection writes its catalog through its own Destination and State Store. |
+| `batch`: `jobs` | create, delete, get, list, patch, update, watch | Each portal connection is set up by a Job, and each Promise and Resource is synced to the portal by a Job. |
+| `""`: `pods` | get, list | Reading why a setup Job failed. |
+| `apps`: `deployments`; `""`: `services` | create, delete, get, list, patch, update, watch | Running an exporter for each portal connection that needs one. |
+| `""`: `configmaps`, `serviceaccounts` | create, delete, get, list, patch, update, watch | Reading the portal configuration, and creating the inputs and ServiceAccounts for setup and sync Jobs. |
+| `apiextensions.k8s.io`: `customresourcedefinitions` | get | Waiting for a Promise's CRD to exist before watching its Resources. |
+| `""` / `events.k8s.io`: `events` | create, patch | Recording events. |
+| `rbac.authorization.k8s.io`: `roles`, `clusterroles` | bind, create, delete, escalate, get, list, patch, update, watch | Creating each sync Job's permissions. See [below](#why-ske-components-need-escalate-and-bind). |
+| `rbac.authorization.k8s.io`: `rolebindings`, `clusterrolebindings` | create, delete, get, list, patch, update, watch | Binding those permissions to the sync Job ServiceAccount. |
+
+The SKE Portal Controller also installs a `ske-portal-controller-destination-reader`
+ClusterRole. It binds this to pipeline ServiceAccounts so they can read Destinations,
+GitStateStores and BucketStateStores (get, list).
+
+## Why SKE components need `escalate` and `bind`
+
+The SKE Operator, the SKE Health Agent and the SKE Portal Controller each create roles that
+grant permissions they do not hold themselves:
+
+- The SKE Operator installs the roles for Kratix and every other SKE component.
+- The SKE Health Agent gives each health check the permissions set in its HealthDefinition.
+- The SKE Portal Controller gives each portal sync Job the permissions it needs.
+
+Kubernetes only lets a ServiceAccount grant permissions it already holds, unless it has
+`escalate` and `bind`. This is the same reason the Kratix controller needs them; see
+[Why Kratix needs `escalate` and `bind`](/main/platform-concepts/auth/control-plane-permissions#why-kratix-needs-escalate-and-bind).
