@@ -1,0 +1,126 @@
+---
+title: SKE GUI security
+description: The Kubernetes permissions the SKE GUI holds, who must be trusted like cluster-admin, and which identities the GUI refuses to act as.
+slug: "/ske/guides/ske-gui-security"
+sidebar_label: "Security"
+sidebar_position: 4
+---
+
+This page lists the permissions the GUI itself holds. 
+
+## The SKE GUI permissions
+
+### Reading the platform
+
+The GUI's ServiceAccount can:
+
+- read Promises, requests, Destinations, SKE components, workflow Jobs and pods
+- read the cluster's Roles, RoleBindings, ClusterRoles and ClusterRoleBindings,
+to work out what each logged in user may see
+- create SubjectAccessReviews, to check its own answers against Kubernetes
+- create tokens for the `ske-gui-server-admin` ServiceAccount, which the admin
+account acts as
+
+### Impersonation
+
+Users logged in via OIDC have their permissions enforced by the Kubernetes RBAC
+associated with their identity. The GUI acts on behalf of the logged in user, so
+it must be able to impersonate them.
+
+When OIDC sign-in is on, the GUI's ServiceAccount `ske-gui-server` holds the
+following ClusterRole:
+
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: ske-gui-impersonate
+rules:
+  - apiGroups: [""]
+    resources: ["users", "groups"]
+    verbs: ["impersonate"]
+```
+
+This allows the GUI to act as each person. It cannot be limited to particular
+names, because the GUI does not know in advance who will sign in. It does not
+allow impersonating ServiceAccounts. The operator removes the ClusterRole when
+OIDC sign-in is turned off.
+
+### ClusterRoles
+
+The SKE GUI ServiceAccount, `ske-gui-server`, also has two ClusterRoles:
+
+| Role | Purpose |
+| ---- | ------- |
+| `ske-gui-viewer` | The permissions listed in [Reading the platform](#reading-the-platform), apart from creating tokens |
+| `ske-gui-server-requests` | ClusterRole aggregated to `kratix.io/aggregate-to-view` label (see below) |
+
+The SKE GUI manifests also include two extra ClusterRoles: the `ske-viewer` and
+`ske-admin`. These ClusterRoles are not fixed: they use aggregation rules to
+dynamically include the roles for Promises and Resources as they are created in
+the cluster. They aggregate on the following labels:
+
+| Label | Aggregated to |
+| --- | --- |
+| `kratix.io/aggregate-to-view` | `ske-viewer`, `ske-gui-server-requests` |
+| `kratix.io/aggregate-to-edit` | `ske-admin` |
+| `platform.syntasso.io/aggregate-to-ske-viewer` | `ske-viewer` |
+| `platform.syntasso.io/aggregate-to-ske-admin` | `ske-admin` |
+
+The `admin` account acts as the ServiceAccount `ske-gui-server-admin`, which
+has a ClusterRoleBinding to the aggregated `ske-admin` ClusterRole. The binding
+exists even when `admin` sign-in is turned off.
+
+:::warning
+
+Anyone who can create a ClusterRole with one of these labels can widen what
+these roles can do in the GUI.
+
+:::
+
+## Rejected identities
+
+The SKE GUI refuses to act as certain identities, even if the identity provider
+sent them. This is to prevent easy to make mistakes in configuration, which
+would give people more access than they should have. The restrictions are
+defined below, and are only relevant when OIDC sign-in is on.
+
+The GUI also refuses to sign someone in when:
+
+- their ID token has no value for the username claim
+- the username claim is `email`, and the token says the email address is not verified
+- their name starts with `system:`
+
+### Names starting with `system:`
+
+
+:::info "Why is system special"
+
+Kubernetes keeps names that start with `system:` for itself. For example,
+members of the group `system:masters` are cluster-admin, whatever RBAC says. If
+your identity provider sent such a group, the GUI could make someone
+cluster-admin.
+
+Setting a [groups prefix](/ske/guides/ske-gui-sign-in#match-cluster-names) avoids this problem.
+
+:::
+
+## Signing out with OpenShift sign-in
+
+**Sign out** clears OpenShift sign-in's cookie in that browser only. Anyone with a copy of the cookie can
+keep using the GUI until the cookie expires after 23 hours, or until the person's OpenShift token expires
+or is revoked, whichever comes first. When the token ends first, the GUI sends the person back to
+OpenShift's login within a minute.
+
+To end someone's access at once, find their OpenShift OAuth access tokens and delete them:
+
+```bash
+oc get oauthaccesstokens -o custom-columns=NAME:.metadata.name,USER:.userName,CLIENT:.clientName
+oc delete oauthaccesstoken <TOKEN_NAME>
+```
+
+## Related docs
+
+- [Configure sign-in](/ske/guides/ske-gui-sign-in)
+- [Give people access](/ske/guides/ske-gui-access)
+- [User impersonation in Kubernetes](https://kubernetes.io/docs/reference/access-authn-authz/authentication/#user-impersonation)

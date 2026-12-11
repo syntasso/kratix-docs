@@ -1,0 +1,74 @@
+---
+title: Move from the Headlamp GUI
+description: What changes when you move from the Headlamp-based SKE GUI (versions 0.x) to the SKE GUI, and how to remove the Headlamp GUI.
+slug: "/ske/guides/ske-gui-headlamp"
+sidebar_label: "Move from Headlamp"
+sidebar_position: 6
+---
+
+Before version 1.0.0, the SKE GUI was built on [Headlamp](https://headlamp.dev) and installed with its
+own `ske-gui` Helm chart. From 1.0.0, it is a new GUI that the SKE operator installs.
+
+:::warning Headlamp GUI deprecated
+
+The Headlamp-based SKE GUI is deprecated. It still receives security fixes for now.
+
+:::
+
+## Run both while you move
+
+Turning on the new GUI in the `ske-operator` chart leaves the Headlamp GUI running. You can set
+up sign-in and access for the new GUI, and let people try it, before you remove the Headlamp GUI.
+
+There is nothing to migrate. Neither GUI stores data of its own.
+
+## What changes
+
+### Where people open it
+
+The new GUI needs its own address. If you expose both GUIs, give them different host names. See
+[Accessing the GUI](/ske/installing-ske/ske-gui#accessing-the-gui).
+
+### How people sign in
+
+In the Headlamp GUI, people pasted a ServiceAccount token, or you could
+configure OIDC. In the new GUI, they sign in with the [admin
+account](/ske/guides/ske-gui-sign-in#admin-account), and
+[OIDC](/ske/guides/ske-gui-sign-in#oidc) can also be configured.
+
+If you used OIDC with the Headlamp GUI:
+
+1. Add the redirect address `https://<GUI_HOST>/api/oidc/callback` to your identity provider's client,
+   or create a new client for the new GUI.
+2. Move your settings from the `ske-gui` chart to the `ske-operator` chart:
+
+   | `ske-gui` chart | `ske-operator` chart |
+   | --- | --- |
+   | `oidc.issuerUrl` | `guiIntegration.config.signIn.oidc.issuerURL` |
+   | `oidc.clientId` | `guiIntegration.config.signIn.oidc.clientID` |
+   | `oidc.clientSecret` | the Secret `ske-gui-server-oidc`, key `client-secret`. See [Store the client secret](/ske/guides/ske-gui-sign-in#2-store-the-client-secret) |
+   | `oidc.scopes` | `guiIntegration.config.signIn.oidc.scopes` |
+
+3. Set a groups prefix, and set `guiIntegration.config.publicURL` to the new GUI's address. See
+   [Configure sign-in](/ske/guides/ske-gui-sign-in#oidc).
+
+Your cluster no longer needs to trust your identity provider for the GUI to work.
+
+### What people can see and do
+
+Everyone who signed in to the Headlamp GUI with its ServiceAccount token was cluster-admin, and could
+see and change everything on the cluster. In the new GUI, people see and do only what their own RBAC allows. Until you
+[give people access](/ske/guides/ske-gui-access), they may sign in and see nothing.
+
+The admin account of the new GUI can only see and change Kratix and SKE objects, not the whole cluster.
+
+## Remove the Headlamp GUI
+
+When you are ready to let Headlamp go, uninstall its chart:
+
+```bash
+helm -n kratix-platform-system list   # find the release name of the ske-gui chart
+helm -n kratix-platform-system uninstall <RELEASE_NAME>
+```
+
+This also removes the `ske-gui-admin` ServiceAccount and its cluster-admin binding.
