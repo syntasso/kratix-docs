@@ -111,7 +111,8 @@ for them. It takes them from claims in the person's ID token and adds a prefix
 to each. There are four settings to choose from:
 
 **If your cluster already accepts tokens from the same identity provider** (for example, people sign in
-to `kubectl` with it), use the same settings as the cluster. People then have the same names in
+to `kubectl` with it), you can [pass the person's own token](#passthrough) instead, and skip this step.
+Otherwise, use the same settings as the cluster. People then have the same names in
 `kubectl` and in the GUI, and your existing RoleBindings work in both. Find the cluster's settings in
 its kube-apiserver flags or its `AuthenticationConfiguration` ([Kubernetes
 docs](https://kubernetes.io/docs/reference/access-authn-authz/authentication/#openid-connect-tokens)).
@@ -212,6 +213,48 @@ Changes to RoleBindings apply in the GUI within seconds, with no new sign-in.
 If your identity provider supports OIDC sign-out, **Sign out** signs the person out of the identity
 provider too. If it does not, the next **Sign in with SSO** can sign them straight back in without
 asking for a password.
+
+### Pass the person's own token {#passthrough}
+
+If your cluster already accepts ID tokens from your identity provider, the GUI can send each person's
+own ID token to Kubernetes instead of impersonating them. Kubernetes then names the person exactly as it
+does for `kubectl`, the audit log shows them as the user, and the GUI holds no permission to
+impersonate anyone.
+
+The API server only accepts tokens issued to a client it trusts. Register the GUI's redirect addresses
+(step 1) on that client, or add the GUI's client ID to the audiences the cluster accepts
+([Kubernetes docs](https://kubernetes.io/docs/reference/access-authn-authz/authentication/#using-authentication-configuration)).
+Some managed clusters cannot be set up this way.
+
+Leave out the naming settings from step 3, and set `mode: passthrough`:
+
+```yaml
+guiIntegration:
+  config:
+    publicURL: https://ske-gui.example.com
+    signIn:
+      oidc:
+        mode: passthrough
+        issuerURL: https://idp.example.com
+        clientID: kubernetes
+```
+
+The GUI renews each person's token before it expires, so the default scopes include `offline_access`.
+If you set `scopes`, keep `offline_access` in them.
+
+If the cluster does not accept a person's token, at sign-in or later, the GUI signs them out and the
+sign-in page shows **The cluster rejected the sign-in token**. Check that the client ID matches one the
+API server accepts.
+
+Switching an existing GUI to `passthrough` removes its permission to impersonate, and signs everyone out.
+To check, run:
+
+```bash
+kubectl auth can-i impersonate users \
+  --as=system:serviceaccount:kratix-platform-system:ske-gui-server
+```
+
+It answers `no`.
 
 ## OpenShift {#openshift}
 
