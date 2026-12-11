@@ -99,8 +99,8 @@ Keep registry tokens out of Docker build arguments and image layers.
 Two packages, one for each half of Backstage:
 
 ```bash
-yarn add @syntasso/plugin-ske-backend@0.24.0 --cwd packages/backend
-yarn add @syntasso/plugin-ske-frontend@0.22.0 @backstage/plugin-permission-react --cwd packages/app
+yarn add @syntasso/plugin-ske-backend --cwd packages/backend
+yarn add @syntasso/plugin-ske-frontend @backstage/plugin-permission-react --cwd packages/app
 ```
 
 The frontend package requires the host app to provide `@backstage/plugin-catalog`,
@@ -109,10 +109,11 @@ The frontend package requires the host app to provide `@backstage/plugin-catalog
 `@backstage/plugin-permission-react`. Check peer dependency warnings during installation.
 
 :::important
-These instructions use `@syntasso/plugin-ske-backend` `v0.24.0` and
-`@syntasso/plugin-ske-frontend` `v0.22.0`, matching the current
-[Portal Controller requirements](/ske/integrations/portal-controller/installation#requirements). Install or upgrade
-the plugins before the controller so generated Templates do not call missing actions.
+These commands install the latest release of `@syntasso/plugin-ske-backend` and
+`@syntasso/plugin-ske-frontend`. The two packages are released together, so install the latest
+of both. The [Portal Controller requirements](/ske/integrations/portal-controller/installation#requirements)
+list the minimum versions the controller needs. Install or upgrade the plugins before the controller
+so generated Templates do not call missing actions.
 :::
 
 :::warning Spotify Portal for Backstage
@@ -235,11 +236,11 @@ For a hosted app, use its plugin installer and confirm that it supports both the
 backend packages, plus your discovery provider. App-level API overrides require access to app
 source; hosted services may not expose it.
 
-For an air-gapped app, download the pinned packages on a connected machine with registry access:
+For an air-gapped app, download the latest packages on a connected machine with registry access:
 
 ```bash
-npm pack @syntasso/plugin-ske-backend@0.24.0
-npm pack @syntasso/plugin-ske-frontend@0.22.0
+npm pack @syntasso/plugin-ske-backend
+npm pack @syntasso/plugin-ske-frontend
 ```
 
 Transfer the tarballs and their required dependencies to your internal registry, then install
