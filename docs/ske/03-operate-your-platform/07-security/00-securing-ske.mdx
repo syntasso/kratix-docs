@@ -30,17 +30,24 @@ SKE has three kinds of user. Each needs a different level of trust.
 | Promise writers | Build the Promises your platform offers. They often come from several teams, each contributing Promises for the services it owns, and are not necessarily platform admins. | The namespaces they develop and test in. No permission to create or update Promises on the platform cluster: a platform admin reviews and installs each one. |
 | Platform users | Create, update and delete requests for the Promises your platform offers. | API access to the request kinds they need, and nothing else. See [Platform users' access](#platform-users-access). |
 
-:::warning Creating a Promise is cluster-admin access
+:::warning Only platform admins should create or update Promises
 
-Anyone who can create or update a Promise has, in effect, cluster-admin access to the platform
-cluster and to every Destination the Promise schedules to. A Promise decides what its workflows
-run and which [permissions](/main/reference/workflows#rbac-permissions) they get, and Kratix
-grants those permissions on the Promise's behalf. A Promise's
-[dependencies](/main/reference/promises/intro#dependencies) are applied to Destinations as they
-are.
+A Promise decides what its workflows run and which
+[permissions](/main/reference/workflows#rbac-permissions) they get. Kratix grants those
+permissions for the Promise. It can grant any permission, because it holds
+[`escalate` and `bind`](/main/platform-concepts/auth/control-plane-permissions#why-kratix-needs-escalate-and-bind).
+A Promise's [dependencies](/main/reference/promises/intro#dependencies) are also applied to
+Destinations as they are.
 
-This holds for the current Promise API, `platform.kratix.io/v1alpha1`. Treat `create`, `update`
-and `patch` on `promises` as cluster-admin, and grant them only to platform admins.
+This means that with the current Promise API, `platform.kratix.io/v1alpha1`, anyone who can
+create or update a Promise needs the same level of trust as a cluster admin. This covers the
+platform cluster and every Destination the Promise schedules to. Grant `create`, `update` and
+`patch` on `promises` to platform admins only.
+
+We plan to reduce this in Promise v1. In v1, a Promise can no longer ask Kratix to create
+permissions for its pipelines, and you can remove `escalate` and `bind` from Kratix if you
+want to. To learn more, see section 9, "Permissions", in the
+[Promise v1 design proposal](https://github.com/syntasso/kratix/pull/1049).
 
 :::
 
