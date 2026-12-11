@@ -26,6 +26,20 @@ To see which version of the helm chart corresponds to which version of the SKE-O
 
 ## Release Notes
 
+### [v0.39.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator/v0.39.0/) (2026-12-11)
+
+Released in Helm Chart version [0.142.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator-helm-chart/0.142.0/)
+
+#### Bug Fixes
+
+* The SKE Operator can delete only the Secrets it makes for the SKE GUI, instead of any Secret in `kratix-platform-system`. For more information, see [SKE Component Permissions](/ske/operations/security/component-permissions#ske-operator).
+* The SKE Operator no longer asks for permissions on Jobs, which it never used.
+
+#### Maintenance
+
+* Base image updates.
+* Bump dependencies.
+
 ### [v0.38.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator/v0.38.0/) (2026-12-08)
 
 Released in Helm Chart version [0.138.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator-helm-chart/0.138.0/)
