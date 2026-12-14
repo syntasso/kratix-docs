@@ -214,7 +214,7 @@ Every field is optional.
 | `signIn.oidc.scopes` | `[openid, profile, email, groups]` | The scopes the GUI asks for. Add `offline_access` so group changes apply within `refreshInterval`. |
 | `signIn.oidc.sessionLifetime` | `8h` | How long an OIDC session lasts from sign-in. |
 | `signIn.oidc.refreshInterval` | `5m` | How often the GUI checks the person's groups with the identity provider. Needs `offline_access` in `scopes`. `0` never checks. |
-| `signIn.openshift.oauthProxyImage` | none | Not yet released. The `oauth-proxy` image that puts OpenShift's login in front of the GUI, with the tag for your OpenShift version, for example `registry.redhat.io/openshift4/ose-oauth-proxy-rhel9:v4.18`. Cannot be used with `signIn.oidc`. |
+| `signIn.openshift.oauthProxyImage` | none | The `oauth-proxy` image that puts OpenShift's login in front of the GUI, with the tag for your OpenShift version, for example `registry.redhat.io/openshift4/ose-oauth-proxy-rhel9:v4.18`. Cannot be used with `signIn.oidc`. |
 
 The OIDC client secret is read from the Secret `ske-gui-server-oidc`, key `client-secret`, in
 `kratix-platform-system`. See [Configure sign-in](/ske/guides/ske-gui-sign-in#oidc).
