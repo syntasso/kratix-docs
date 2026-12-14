@@ -6,8 +6,8 @@ sidebar_label: "Install"
 sidebar_position: 1
 ---
 
-The SKE GUI is part of the `ske-operator` Helm chart. It is off by default. Turn it on in the
-operator values file:
+The SKE GUI is part of the `ske-operator` Helm chart from version 0.143.0. It is off by default. To
+turn it on, add the following to your values file:
 
 ```yaml
 guiIntegration:
@@ -16,6 +16,13 @@ guiIntegration:
 ```
 
 Set `version` to a version from the [SKE GUI release notes](/ske/releases/ske-gui), or to `latest`.
+
+Then apply the changes:
+
+```bash
+helm upgrade ske-operator syntasso/ske-operator \
+    --version <CHART_VERSION> --values values.yaml
+```
 
 :::info
 
