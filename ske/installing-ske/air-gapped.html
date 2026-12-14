@@ -18,8 +18,8 @@
 
 
 <script src="https://app.termly.io/resource-blocker/6f1bb777-b1e3-40d9-a340-e80f132710f0?autoBlock=on"></script><link rel="stylesheet" href="/assets/css/styles.3828f343.css">
-<script src="/assets/js/runtime~main.ce79fa11.js" defer="defer"></script>
-<script src="/assets/js/main.418f256a.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.56074a88.js" defer="defer"></script>
+<script src="/assets/js/main.23703b04.js" defer="defer"></script>
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M8KNBP6C" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -66,15 +66,15 @@ command.</p><p>There is more information on the <a class="" href="/ske/reference
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="images-required-by-optional-integrations">Images required by optional integrations<a href="#images-required-by-optional-integrations" class="hash-link" aria-label="Direct link to Images required by optional integrations" title="Direct link to Images required by optional integrations" translate="no">​</a></h3>
 <p>The following images are not required for a base SKE installation. Mirror them
 only when you enable the corresponding integration:</p>
-<table><thead><tr><th>Integration</th><th>Source image</th><th>Packaging</th></tr></thead><tbody><tr><td>Backstage Controller</td><td><code>ghcr.io/syntasso/backstage-controller:&lt;BACKSTAGE_CONTROLLER_VERSION&gt;</code></td><td>Contains both the controller and the Backstage Generator used by its Workflow Jobs</td></tr><tr><td>Cortex Controller</td><td><code>ghcr.io/syntasso/ske-cortex-controller:&lt;CORTEX_CONTROLLER_VERSION&gt;</code></td><td>Contains the Cortex integration controller</td></tr></tbody></table>
+<table><thead><tr><th>Integration</th><th>Source image</th><th>Packaging</th></tr></thead><tbody><tr><td>Backstage Controller</td><td><code>ghcr.io/syntasso/backstage-controller:&lt;BACKSTAGE_CONTROLLER_VERSION&gt;</code></td><td>Contains both the controller and the Backstage Generator used by its Workflow Jobs</td></tr><tr><td>Cortex Controller</td><td><code>ghcr.io/syntasso/ske-cortex-controller:&lt;CORTEX_CONTROLLER_VERSION&gt;</code></td><td>Contains the Cortex integration controller</td></tr><tr><td>SKE GUI</td><td><code>ghcr.io/syntasso/ske-gui:&lt;SKE_GUI_VERSION&gt;</code></td><td>Only when you set <code>guiIntegration.enabled: true</code>. The tag is the version set in <code>guiIntegration.version</code></td></tr><tr><td>SKE GUI, OpenShift sign-in</td><td>The <code>oauth-proxy</code> image you set in <code>guiIntegration.config.signIn.openshift.oauthProxyImage</code></td><td>Only when you use <a class="" href="/ske/guides/ske-gui-sign-in#openshift">OpenShift sign-in</a></td></tr></tbody></table>
 <p>The integration image tag is the version set on that integration, not the SKE
-version. See the <a class="" href="/ske/integrations/backstage/installation/generating-backstage-components">Backstage Controller installation</a>
-and <a class="" href="/ske/integrations/cortex/configuring-cortex">Cortex installation</a> guides for
+version. See the <a class="" href="/ske/integrations/backstage/installation/generating-backstage-components">Backstage Controller installation</a>,
+<a class="" href="/ske/integrations/cortex/configuring-cortex">Cortex installation</a> and
+<a class="" href="/ske/installing-ske/ske-gui">SKE GUI installation</a> guides for
 their supported versions and configuration.</p>
 <p>Other separately installed SKE components have their own image requirements:</p>
 <ul>
 <li class=""><a class="" href="/ske/installing-ske/ske-health-agent#image-registry-for-air-gapped-environments">SKE Health Agent</a></li>
-<li class=""><a class="" href="/ske/installing-ske/ske-gui#image-registry-for-air-gapped-environments">SKE GUI</a></li>
 </ul>
 <p>You can find the available versions of the images in the <a href="http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/" target="_blank" rel="noopener noreferrer" class="">Syntasso Enterprise
 Releases page</a>.</p>
