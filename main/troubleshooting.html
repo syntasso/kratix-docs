@@ -18,7 +18,7 @@
 
 
 <script src="https://app.termly.io/resource-blocker/6f1bb777-b1e3-40d9-a340-e80f132710f0?autoBlock=on"></script><link rel="stylesheet" href="/assets/css/styles.3828f343.css">
-<script src="/assets/js/runtime~main.62ac3e0d.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.6ed071b5.js" defer="defer"></script>
 <script src="/assets/js/main.418f256a.js" defer="defer"></script>
 </head>
 <body>
@@ -312,16 +312,17 @@ deleted.</p>
 <p>For a resource request:</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">kubectl get jobs,pods </span><span class="token parameter variable" style="color:#36acaa">--namespace</span><span class="token plain"> </span><span class="token operator" style="color:#393A34">&lt;</span><span class="token plain">PIPELINE_NAMESPACE</span><span class="token operator" style="color:#393A34">&gt;</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token parameter variable" style="color:#36acaa">--selector</span><span class="token plain"> kratix.io/resource-name</span><span class="token operator" style="color:#393A34">=</span><span class="token operator" style="color:#393A34">&lt;</span><span class="token plain">resource-request</span><span class="token operator" style="color:#393A34">&gt;</span><br></div></code></pre></div></div>
 <p><code>&lt;PIPELINE_NAMESPACE&gt;</code> is the namespace of the resource request, unless the
-Promise sets
-<a class="" href="/main/reference/workflows#workflows-namespace"><code>pipelineNamespace</code></a>. In that
-case, use the <code>pipelineNamespace</code> value, and add
+Promise sets <code>resource.pipelineNamespace</code> or <code>pipelineNamespace</code> (see
+<a class="" href="/main/reference/workflows#workflows-namespace">Workflows namespace</a>). In that
+case, use that value, with <code>resource.pipelineNamespace</code> taking priority, and add
 <code>kratix.io/resource-namespace=&lt;resource-request-namespace&gt;</code> to the selector to
 exclude resource requests with the same name in other namespaces.</p>
 <p>For a Promise:</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">kubectl get jobs,pods </span><span class="token parameter variable" style="color:#36acaa">--namespace</span><span class="token plain"> </span><span class="token operator" style="color:#393A34">&lt;</span><span class="token plain">PIPELINE_NAMESPACE</span><span class="token operator" style="color:#393A34">&gt;</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token parameter variable" style="color:#36acaa">--selector</span><span class="token plain"> kratix.io/promise-name</span><span class="token operator" style="color:#393A34">=</span><span class="token operator" style="color:#393A34">&lt;</span><span class="token plain">promise-name</span><span class="token operator" style="color:#393A34">&gt;</span><span class="token plain">,kratix.io/workflow-type</span><span class="token operator" style="color:#393A34">=</span><span class="token plain">promise</span><br></div></code></pre></div></div>
 <p><code>&lt;PIPELINE_NAMESPACE&gt;</code> is <code>kratix-platform-system</code>, unless the Promise sets
-<a class="" href="/main/reference/workflows#workflows-namespace"><code>pipelineNamespace</code></a>. In that
-case, use the <code>pipelineNamespace</code> value.</p>
+<code>promise.pipelineNamespace</code> or <code>pipelineNamespace</code> (see
+<a class="" href="/main/reference/workflows#workflows-namespace">Workflows namespace</a>). In that
+case, use that value, with <code>promise.pipelineNamespace</code> taking priority.</p>
 <p>A Job that never finishes, for example one that cannot pull its image or waits
 on an external system, keeps the resource request or Promise in a <code>Terminating</code>
 state indefinitely.
