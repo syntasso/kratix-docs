@@ -17,6 +17,9 @@ Destinations expose a `Ready` condition that reflects the latest health check:
 - `TestDocumentsWritten` – test documents were written to the State Store successfully.
 - `ReconciledSuccessfully` – init workloads are disabled, so no test documents are written.
 - `StateStoreWriteFailed` – Kratix could not write the test documents.
+- `StateStoreDeleting` – the State Store is being deleted, so Kratix writes nothing more for this Destination.
+  See [Deleting a State Store](/main/reference/statestore/intro#deleting-a-state-store).
+- `StateStoreNotFound` – the State Store does not exist, so Kratix writes nothing for this Destination.
 
 The test documents include `dependencies/kratix-canary-namespace.yaml` and `resources/kratix-canary-configmap.yaml`.
 When the `Ready` condition is `True` and a worker cluster is reconciling the Destination, you will see a

@@ -27,7 +27,7 @@ page for details.
 An example of how `workflows` are defined within the Promise is shown below.
 
 ```yaml
-platform: platform.kratix.io/v1alpha1
+apiVersion: platform.kratix.io/v1alpha1
 kind: Promise
 metadata:
   ...
@@ -172,8 +172,9 @@ Kratix runs each Pipeline as a [Kubernetes Job](https://kubernetes.io/docs/conce
 You can configure these Jobs with the [`kratix` ConfigMap](/main/reference/kratix-config/config)
 or in each Pipeline:
 
-* `numberOfJobsToKeep` in the ConfigMap sets the maximum number of successful
-  Pipeline Jobs to retain.
+* `numberOfJobsToKeep` in the ConfigMap sets how many finished Jobs to keep for
+  each Pipeline of each Promise or resource request. Succeeded and failed Jobs
+  both count. It does not remove Jobs because of their age.
 * `defaultBackoffLimit` in the ConfigMap sets the default retry limit. A Pipeline
   can override it with `spec.jobOptions.backoffLimit`.
 * `defaultTTLSecondsAfterFinished` in the ConfigMap sets how long Kubernetes
@@ -313,8 +314,9 @@ the pipeline:
 
 :::note
 
-The namespace a resource request pipeline runs in is the same as the namespace as the resource
-request. Promise pipelines run in the `kratix-platform-system` namespace.
+By default, a resource request pipeline runs in the same namespace as the resource request,
+and Promise pipelines run in the `kratix-platform-system` namespace. See
+[Workflows namespace](#workflows-namespace) to change this.
 
 :::
 
@@ -352,9 +354,9 @@ rules:
   verbs: ["*"]
 ```
 
-If the Promise sets [`pipelineNamespace`](#workflows-namespace), its Resource workflows run
-in a different namespace from the resource request. The permission then crosses a namespace
-boundary, so Kratix also creates a `ClusterRole` and `ClusterRoleBinding` containing the
+If the Promise sets [`pipelineNamespace` or `resource.pipelineNamespace`](#workflows-namespace),
+its Resource workflows run in a different namespace from the resource request. The permission
+then crosses a namespace boundary, so Kratix also creates a `ClusterRole` and `ClusterRoleBinding` containing the
 first rule above, named with the requesting namespace appended, following this format: 
 `<promise name>-resource-configure-<pipeline name>-<namespace>`.
 
@@ -385,7 +387,7 @@ pipeline pod by specifying additional
 in the `.spec.rbac.permissions`:
 
 ```yaml
-platform: platform.kratix.io/v1alpha1
+apiVersion: platform.kratix.io/v1alpha1
 kind: Promise
 metadata:
   name: env
@@ -423,7 +425,7 @@ underlying ClusterRole is bound to a ClusterRoleBinding instead of a
 RoleBinding, giving the pipeline permissions across all namespaces.
 
 ```yaml
-platform: platform.kratix.io/v1alpha1
+apiVersion: platform.kratix.io/v1alpha1
 kind: Promise
 metadata:
   name: env
@@ -465,7 +467,7 @@ naming convention of
 the below Promise would create two service accounts:
 
 ```yaml
-platform: platform.kratix.io/v1alpha1
+apiVersion: platform.kratix.io/v1alpha1
 kind: Promise
 metadata:
   name: env
@@ -487,9 +489,11 @@ spec:
 ```
 
 - `env-resource-delete-slack-notify` would be created in each namespace where
-  the resource request is made
+  the resource request is made, or in the resource workflow namespace if the
+  Promise [sets one](#workflows-namespace)
 - `env-promise-configure-tf-workspace` would be created in the
-  `kratix-platform-system` namespace
+  `kratix-platform-system` namespace, or in the Promise workflow namespace if
+  the Promise [sets one](#workflows-namespace)
 
 If the Promise has a `kratix.io/promise-version` label, each promise version gets its own
 Resource workflow service account, named with the version hash described in
@@ -500,7 +504,7 @@ Resource workflow service account, named with the version hash described in
 You can provide a custom service account for the pipeline by providing the `.rbac.serviceAccount` field in the pipeline spec.
 
 ```yaml
-platform: platform.kratix.io/v1alpha1
+apiVersion: platform.kratix.io/v1alpha1
 kind: Promise
 metadata:
   name: env
@@ -749,13 +753,16 @@ security context.
 
 ## Workflows namespace
 
-Promise workflows will run in the `kratix-platform-system` namespace. Resource workflows will run in the same
-namespace as the resource request. If you would like to have all workflows of a given Promise
-to run in a specific namespace, regardless of where resource requests are created, you can set
-`spec.workflows.config.pipelineNamespace`.
+By default, Promise workflows run in the `kratix-platform-system` namespace, and resource
+workflows run in the same namespace as the resource request. You can change this for each
+Promise under `spec.workflows.config`:
+
+- `pipelineNamespace` sets the namespace for all workflows of the Promise.
+- `promise.pipelineNamespace` sets the namespace for Promise workflows only.
+- `resource.pipelineNamespace` sets the namespace for resource workflows only.
 
 ```yaml
-platform: platform.kratix.io/v1alpha1
+apiVersion: platform.kratix.io/v1alpha1
 kind: Promise
 metadata:
   ...
@@ -763,19 +770,62 @@ spec:
   ...
   workflows:
     config:
-      pipelineNamespace: team-a # optional; needs to be an existing namespace, or else the Promise will fail to install
+      pipelineNamespace: team-a # optional; needs to be an existing namespace
+      promise:
+        pipelineNamespace: platform-workflows # optional; overrides pipelineNamespace for Promise workflows
 ```
 
-`pipelineNamespace` does not apply to [Dry Runs](/main/reference/dry-run). Dry-run
+With this config, Promise workflows run in `platform-workflows`, and resource workflows run
+in `team-a`.
+
+Kratix uses the first setting that is set:
+
+| Workflow | Used first | Then | Otherwise |
+|----------|------------|------|-----------|
+| Promise workflows | `promise.pipelineNamespace` | `pipelineNamespace` | `kratix-platform-system` |
+| Resource workflows | `resource.pipelineNamespace` | `pipelineNamespace` | The resource request's namespace |
+
+Kratix does not create these namespaces. Each one needs to exist already, or the workflow
+will not start. If the Promise workflow namespace is missing, the Promise does not become
+`Available`.
+
+Changing any of these fields changes the Promise's spec, so its Promise and resource
+workflows run again, as with any other change to the spec.
+
+None of these settings apply to [Dry Runs](/main/reference/dry-run). Dry-run
 workflows run in `dryRun.pipelineNamespace` if it is set, and in the `DryRun`'s
 namespace if not. See [Dry run support](#dry-run-support).
 
+### Run Promise workflows outside `kratix-platform-system`
+
+The `kratix-platform-system` namespace holds highly privileged service accounts. You may want
+Promise workflows to run somewhere else, while resource workflows stay in the namespace of
+each resource request. To do this, set only `promise.pipelineNamespace`:
+
+```yaml
+apiVersion: platform.kratix.io/v1alpha1
+kind: Promise
+metadata:
+  ...
+spec:
+  ...
+  workflows:
+    config:
+      promise:
+        pipelineNamespace: platform-workflows # needs to be an existing namespace
+```
+
+Promise workflows run in `platform-workflows`. Resource workflows run in the namespace of
+each resource request.
+
 :::warning
 
-Changing `pipelineNamespace` on an existing Promise will not clean up workflow Jobs or Works in the previous namespace.
-Kratix's cleanup only targets the currently configured namespace, so any Jobs and Works in the old namespace will need to be manually deleted.
+Changing `pipelineNamespace`, `promise.pipelineNamespace` or `resource.pipelineNamespace` on
+an existing Promise does not clean up workflow Jobs or Works in the namespace used before.
+Kratix's cleanup only targets the namespace the Promise is set to use, so you need to delete
+Jobs and Works in the other namespace yourself.
 
-You can use label selectors to help you clean up Jobs and Works from the previous namespace. For example:
+You can use label selectors to help you clean up Jobs and Works in the other namespace. For example:
 ```bash
 kubectl delete jobs -n <old-namespace> \
   -l app.kubernetes.io/managed-by=Kratix,kratix.io/promise-name=<promise-name>

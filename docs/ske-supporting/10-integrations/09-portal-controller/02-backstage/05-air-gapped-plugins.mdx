@@ -25,18 +25,19 @@ previous plugin installer. If your instance shows a **Custom Plugins** tab under
 
 Before you start, contact Spotify to request a token that lets you publish plugins to your Portal instance.
 
-Download the frontend plugin:
+Download the frontend plugin, replacing `<LATEST>` with its latest version from the
+[Backstage plugins release notes](/ske/releases/backstage):
 
 ```bash
-npm pack @syntasso/plugin-ske-frontend@0.22.0
+npm pack @syntasso/plugin-ske-frontend@<LATEST>
 ```
 
-This downloads the specified version of the plugin as a `.tgz` file in the current directory.
+This downloads that version of the plugin as a `.tgz` file in the current directory.
 
-Repeat for the backend plugin:
+Repeat for the backend plugin. Its version number differs from the frontend's:
 
 ```bash
-npm pack @syntasso/plugin-ske-backend@0.24.0
+npm pack @syntasso/plugin-ske-backend@<LATEST>
 ```
 
 Set the token you received from Spotify in your environment:
