@@ -1,0 +1,142 @@
+---
+title: Give people access
+description: Bind people to the ske-viewer and ske-admin roles, or limit a team to its own namespaces, so they can use the SKE GUI.
+slug: "/ske/guides/ske-gui-access"
+sidebar_label: "Access"
+sidebar_position: 3
+---
+
+The SKE GUI shows each person only what their Kubernetes RBAC lets them see and
+do. Someone with no RoleBindings can sign in, but sees an empty platform.
+
+To give people access to the GUI, create a ClusterRoleBinding from their user or group to
+one of the two ClusterRoles the GUI installs, `ske-viewer` or `ske-admin`. To
+give a team access to its own namespaces only, use RoleBindings instead.
+
+## The ske-viewer and ske-admin roles {#roles}
+
+| ClusterRole | Lets people |
+| --- | --- |
+| `ske-viewer` | See every Promise, request, Destination and SKE component, and the status of upgrades. Not the files a request writes to Destinations, because they can hold the contents of Secrets. |
+| `ske-admin` | Everything `ske-viewer` allows, and also see the files requests write, read workflow logs, reconcile, pause and resume Promises and requests, and run upgrades. |
+
+Both roles include every Promise, including Promises installed later.
+
+For example, to let the `platform` group see the whole platform, and the `platform-admins` group act on
+it, save the following as `ske-gui-access.yaml`:
+
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: platform-ske-viewer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: ske-viewer
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: "oidc:platform"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: platform-admins-ske-admin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: ske-admin
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: "oidc:platform-admins"
+```
+
+The group names include the prefix you set in
+[Configure sign-in](/ske/guides/ske-gui-sign-in#match-cluster-names), here `oidc:`. Apply the file:
+
+```bash
+kubectl apply -f ske-gui-access.yaml
+```
+
+The change applies in the GUI within seconds. To check it, ask someone in the group to sign in and click
+their name in the top bar: the groups listed must include the group you bound.
+
+## Limit a team to its own namespaces
+
+To let a team see only the requests in its own namespaces, do not bind `ske-viewer`. Instead, give the
+team:
+
+- read access to Promises across the cluster, so it can see what the platform offers
+- read access to each Promise's requests, in each of the team's namespaces
+
+For the second, use the view ClusterRole Kratix creates for each Promise, named
+`<PROMISE>-promise-view`. A RoleBinding to it in a namespace gives access in that namespace only.
+
+For example, to let the `team-a` group see the Promises, and `database` requests in the `team-a`
+namespace:
+
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: promise-reader
+rules:
+  - apiGroups: ["platform.kratix.io"]
+    resources: ["promises"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: team-a-promise-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: promise-reader
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: "oidc:team-a"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: team-a-database-view
+  namespace: team-a
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: database-promise-view
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: "oidc:team-a"
+```
+
+Add a RoleBinding like the last one for each Promise and namespace the team uses.
+
+To let the team see more, add these permissions to the team's roles:
+
+| Permission | Lets people |
+| --- | --- |
+| `get` on `works` in the request's namespace | See the files the request writes to Destinations |
+| `get` on `pods/log` in the namespace the workflow runs in | Read the workflow's logs |
+| `create` on `upgraderuns` across the cluster | Use the **Upgrades** page |
+
+## What people see
+
+People see a request when they may `list` its kind in its namespace and may see its Promise. Everything
+that belongs to a request, such as its workflows and the files it writes, shows when the request does.
+
+The GUI only reads Kubernetes RBAC. Access given in other ways, such as GKE IAM, Azure RBAC on AKS or EKS
+access entries, does not count in the GUI. Give GUI users their access with RoleBindings and
+ClusterRoleBindings.
+
+The GUI shows every button to everyone. If someone tries something their RBAC does not allow, the GUI
+shows Kubernetes' error message and nothing changes.
+
+## Next steps
+
+- [SKE GUI security](/ske/guides/ske-gui-security)
