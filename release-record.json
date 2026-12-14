@@ -216,6 +216,10 @@
     {
       "id": "ske@0.69.0",
       "digestEmailId": "532723693761"
+    },
+    {
+      "id": "ske-portal-controller@0.17.3",
+      "digestEmailId": "532723693761"
     }
   ],
   "digests": {
@@ -232,8 +236,8 @@
     "532723693761": {
       "slackChannel": "C04BZJ7DB09",
       "slackMessageTs": "1796606787.805499",
-      "slackScheduledMessageId": "Q0CS93VBA1K",
-      "holdEndsAt": "2026-12-15T10:21:10Z"
+      "slackScheduledMessageId": "Q0CS8G0855H",
+      "holdEndsAt": "2026-12-15T10:48:46Z"
     }
   }
 }
