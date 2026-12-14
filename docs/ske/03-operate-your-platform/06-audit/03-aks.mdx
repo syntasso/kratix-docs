@@ -13,9 +13,10 @@ This page shows how to turn the audit log on, where to find it, and how to
 count the users of your platform, in Log Analytics or in a Grafana dashboard.
 
 Each create, update and delete of a resource request carries the
-[audit annotation](/ske/operations/audit/requester#audit-log)
+[audit annotations](/ske/operations/audit/requester#audit-annotations)
 `attribution.platform.syntasso.io/last-changed-by`, set to the user who made
-the change.
+the change, and `attribution.platform.syntasso.io/last-changed-via`, set to
+the tool they made it with.
 
 ## Turning on the audit log
 
@@ -68,9 +69,10 @@ import DiagnosticSettingDark from "./aks-diagnostic-setting-dark.png"
 With the
 [**Resource specific**](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/resource-logs#resource-specific)
 destination table, AKS writes the audit log to the `AKSAuditAdmin` table in
-your workspace. Each row is one audit event, and the user is in
-`Annotations["attribution.platform.syntasso.io/last-changed-by"]`. With the
-**Azure diagnostics** destination table, the logs go to the shared
+your workspace. Each row is one audit event. The user is in
+`Annotations["attribution.platform.syntasso.io/last-changed-by"]`, and the
+tool in `Annotations["attribution.platform.syntasso.io/last-changed-via"]`.
+With the **Azure diagnostics** destination table, the logs go to the shared
 `AzureDiagnostics` table instead, and the queries on this page do not work.
 
 ```mdx-code-block
@@ -79,10 +81,10 @@ import AuditEventDark from "./aks-log-analytics-audit-event-dark.png"
 ```
 
 <figure className="diagram">
-  <img className="large light-only" src={AuditEvent} alt="One AKSAuditAdmin row in Log Analytics, with the user in its Annotations" />
-  <img className="large dark-only" src={AuditEventDark} alt="One AKSAuditAdmin row in Log Analytics, with the user in its Annotations" />
+  <img className="large light-only" src={AuditEvent} alt="One AKSAuditAdmin row in Log Analytics, with the user and the tool in its Annotations" />
+  <img className="large dark-only" src={AuditEventDark} alt="One AKSAuditAdmin row in Log Analytics, with the user and the tool in its Annotations" />
 
-  <figcaption>The user in the Annotations of one audit event</figcaption>
+  <figcaption>The user and the tool in the Annotations of one audit event</figcaption>
 </figure>
 
 ## Setting log retention {#retention}
@@ -173,7 +175,7 @@ import ChangesPerUserDark from "./aks-log-analytics-changes-per-user-dark.png"
   <figcaption>Changes per user in Log Analytics</figcaption>
 </figure>
 
-Who created, updated and deleted a request:
+Who created, updated and deleted a request, and with which tool:
 
 ```
 AKSAuditAdmin
@@ -184,7 +186,8 @@ AKSAuditAdmin
     and RequestUri !contains "dryRun"
     and ObjectRef.namespace == "<NAMESPACE>"
     and ObjectRef.name == "<REQUEST_NAME>"
-| project TimeGenerated, user, Verb, type = tostring(ObjectRef.resource)
+| extend source = tostring(Annotations["attribution.platform.syntasso.io/last-changed-via"])
+| project TimeGenerated, user, source, Verb, type = tostring(ObjectRef.resource)
 | sort by TimeGenerated desc
 ```
 
@@ -199,8 +202,8 @@ import RequestHistoryDark from "./aks-log-analytics-request-history-dark.png"
 ```
 
 <figure className="diagram">
-  <img className="large light-only" src={RequestHistory} alt="The history query in Log Analytics, showing who created, changed and deleted my-cache" />
-  <img className="large dark-only" src={RequestHistoryDark} alt="The history query in Log Analytics, showing who created, changed and deleted my-cache" />
+  <img className="large light-only" src={RequestHistory} alt="The history query in Log Analytics, showing who created, changed and deleted my-cache, and with which tool" />
+  <img className="large dark-only" src={RequestHistoryDark} alt="The history query in Log Analytics, showing who created, changed and deleted my-cache, and with which tool" />
 
   <figcaption>Who created, changed and deleted a request in Log Analytics</figcaption>
 </figure>
@@ -403,7 +406,7 @@ import GrafanaDashboardDark from "./aks-grafana-dashboard-dark.png"
       "gridPos": {
         "x": 0,
         "y": 5,
-        "w": 12,
+        "w": 8,
         "h": 10
       },
       "targets": [
@@ -433,9 +436,9 @@ import GrafanaDashboardDark from "./aks-grafana-dashboard-dark.png"
         "uid": "${DS_AZURE_MONITOR}"
       },
       "gridPos": {
-        "x": 12,
+        "x": 8,
         "y": 5,
-        "w": 12,
+        "w": 16,
         "h": 10
       },
       "targets": [
@@ -447,14 +450,67 @@ import GrafanaDashboardDark from "./aks-grafana-dashboard-dark.png"
           },
           "queryType": "Azure Log Analytics",
           "azureLogAnalytics": {
-            "query": "AKSAuditAdmin\n| where $__timeFilter(TimeGenerated)\n| extend user = tostring(Annotations[\"attribution.platform.syntasso.io/last-changed-by\"])\n| where isnotempty(user)\n    and Stage == \"ResponseComplete\"\n    and toint(ResponseStatus.code) < 400\n    and RequestUri !contains \"dryRun\"\n| project TimeGenerated, user, Verb, type = tostring(ObjectRef.resource), namespace = tostring(ObjectRef.namespace), name = tostring(ObjectRef.name)\n| sort by TimeGenerated desc\n| take 100",
+            "query": "AKSAuditAdmin\n| where $__timeFilter(TimeGenerated)\n| extend user = tostring(Annotations[\"attribution.platform.syntasso.io/last-changed-by\"])\n| where isnotempty(user)\n    and Stage == \"ResponseComplete\"\n    and toint(ResponseStatus.code) < 400\n    and RequestUri !contains \"dryRun\"\n| extend source = tostring(Annotations[\"attribution.platform.syntasso.io/last-changed-via\"])\n| project TimeGenerated, user, source, Verb, type = tostring(ObjectRef.resource), namespace = tostring(ObjectRef.namespace), name = tostring(ObjectRef.name)\n| sort by TimeGenerated desc\n| take 100",
             "resources": [
               "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<RESOURCE_GROUP>/providers/Microsoft.OperationalInsights/workspaces/<WORKSPACE_NAME>"
             ],
             "resultFormat": "table"
           }
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Verb"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "type"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "namespace"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "name"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
