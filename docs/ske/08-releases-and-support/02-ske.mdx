@@ -26,6 +26,46 @@ Want to get updated each time there is a SKE release? Sign up to our [release em
 
 ## Release Notes
 
+### [v0.68.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.68.0/) (2026-12-14)
+
+Kratix changes: [1e17c06...cac6d36](https://github.com/syntasso/kratix/compare/1e17c062d3818d74e093dfdc10cdd78bb80788f9...cac6d36f8304530ebec870830c876e632a6cd8f2)
+
+#### Features
+
+* A Promise can now run its Promise workflows and its resource workflows in separate
+  namespaces. For more information, see the
+  [Workflows](/main/reference/workflows#workflows-namespace) documentation.
+* A Promise can now run its dry-run pipelines in their own namespace. For more information, see
+  the [Dry Runs](/main/reference/dry-run#choose-where-dry-run-pipelines-run-optional)
+  documentation.
+* Kratix can now write a view and an edit ClusterRole for each Promise, so one role can give
+  access to every Promise's resources, including Promises installed later. For more
+  information, see the
+  [RBAC](/main/platform-concepts/auth/rbac#option-d-access-to-every-promises-resources-including-future-ones)
+  documentation.
+* The audit log now records the tool each change to a resource request was made with, such as
+  `backstage`. For more information, see the
+  [Recording who changed a request](/ske/operations/audit/requester#audit-annotations)
+  documentation.
+* Auditing can now be turned off. This needs [SKE Operator v0.38.0](/ske/releases/ske-operator)
+  or later. For more information, see the
+  [Turning auditing off](/ske/operations/audit/requester#turn-off) documentation.
+
+#### Fixes
+
+* Deleting a resource request now deletes only that request's Works. Before, with a pipeline
+  namespace set, it also deleted the Works of requests with the same name in other namespaces.
+* With a pipeline namespace set, a pipeline now waits for the previous pipeline's Work, and the
+  Works of removed pipelines are deleted.
+* The health event for a resource now reports the resource's overall health. Before, with
+  several health records, the event could disagree with `status.healthStatus.state`.
+* The SKE Platform Manager now logs when `userInfoField` has no value for a user and it records
+  the username instead.
+
+#### Maintenance
+
+* Base image updates and package maintenance.
+
 ### [v0.67.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.67.0/) (2026-12-07)
 
 Kratix changes: [4a4c9a9...1e17c06](https://github.com/syntasso/kratix/compare/4a4c9a93c779d68765a3424ea7b092093202afa2...1e17c062d3818d74e093dfdc10cdd78bb80788f9)
