@@ -7,13 +7,25 @@ sidebar_position: 6
 ---
 
 Before version 1.0.0, the SKE GUI was built on [Headlamp](https://headlamp.dev) and installed with its
-own `ske-gui` Helm chart. From 1.0.0, it is a new GUI that the SKE operator installs.
+own Helm chart, `headlamp-gui`. From 1.0.0, it is a new GUI that the SKE operator installs.
 
 :::warning Headlamp GUI deprecated
 
 The Headlamp-based SKE GUI is deprecated. It still receives security fixes for now.
 
 :::
+
+## If you installed the `ske-gui` chart
+
+The Headlamp GUI's chart was called `ske-gui`, and is now `headlamp-gui`. The `ske-gui` chart gets no
+more releases. To keep receiving Headlamp fixes, switch your release to the new chart:
+
+```bash
+helm repo update
+helm -n kratix-platform-system upgrade <RELEASE_NAME> syntasso/headlamp-gui --reuse-values
+```
+
+Nothing on the cluster changes: both charts create the same objects.
 
 ## Run both while you move
 
@@ -40,9 +52,9 @@ If you used OIDC with the Headlamp GUI:
 
 1. Add the redirect address `https://<GUI_HOST>/api/oidc/callback` to your identity provider's client,
    or create a new client for the new GUI.
-2. Move your settings from the `ske-gui` chart to the `ske-operator` chart:
+2. Move your settings from the `headlamp-gui` chart to the `ske-operator` chart:
 
-   | `ske-gui` chart | `ske-operator` chart |
+   | `headlamp-gui` chart | `ske-operator` chart |
    | --- | --- |
    | `oidc.issuerUrl` | `guiIntegration.config.signIn.oidc.issuerURL` |
    | `oidc.clientId` | `guiIntegration.config.signIn.oidc.clientID` |
@@ -67,7 +79,7 @@ The admin account of the new GUI can only see and change Kratix and SKE objects,
 When you are ready to let Headlamp go, uninstall its chart:
 
 ```bash
-helm -n kratix-platform-system list   # find the release name of the ske-gui chart
+helm -n kratix-platform-system list   # find the release name of the headlamp-gui (or ske-gui) chart
 helm -n kratix-platform-system uninstall <RELEASE_NAME>
 ```
 
