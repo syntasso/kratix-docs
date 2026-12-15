@@ -18,7 +18,7 @@
 
 
 <script src="https://app.termly.io/resource-blocker/6f1bb777-b1e3-40d9-a340-e80f132710f0?autoBlock=on"></script><link rel="stylesheet" href="/assets/css/styles.3828f343.css">
-<script src="/assets/js/runtime~main.b266c5ef.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.3a8db3f6.js" defer="defer"></script>
 <script src="/assets/js/main.23703b04.js" defer="defer"></script>
 </head>
 <body>
@@ -35,7 +35,7 @@ sees and does only what their Kubernetes RBAC allows.</p>
 <p>From version 1.0.0, the SKE operator installs the SKE GUI. See <a class="" href="/ske/guides/ske-gui">SKE GUI</a>.
 Versions 0.x are the Headlamp-based GUI, installed with the standalone <code>headlamp-gui</code> Helm chart (previously called <code>ske-gui</code>).</p>
 <div class="theme-admonition theme-admonition-warning admonition_xJq3 alert alert--warning"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"></path></svg></span>Headlamp GUI deprecated</div><div class="admonitionContent_BuS1"><p>The Headlamp-based SKE GUI (versions 0.x and the <code>headlamp-gui</code> Helm chart) is deprecated. It still receives
-security fixes for now. See <a class="" href="/ske/guides/ske-gui-headlamp">Move from the Headlamp GUI</a>.</p></div></div>
+security fixes until end of March, 2027. See <a class="" href="/ske/guides/ske-gui-headlamp">Move from the Headlamp GUI</a>.</p></div></div>
 <p>The release manifest is available at:</p>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-gui/</span><br></div></code></pre></div></div>
 <div class="theme-admonition theme-admonition-important admonition_xJq3 alert alert--info"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 14 16"><path fill-rule="evenodd" d="M7 2.3c3.14 0 5.7 2.56 5.7 5.7s-2.56 5.7-5.7 5.7A5.71 5.71 0 0 1 1.3 8c0-3.14 2.56-5.7 5.7-5.7zM7 1C3.14 1 0 4.14 0 8s3.14 7 7 7 7-3.14 7-7-3.14-7-7-7zm1 3H6v5h2V4zm0 6H6v2h2v-2z"></path></svg></span>important</div><div class="admonitionContent_BuS1"><p>Please note that as of v0.6.3, the SKE GUI image will be accessible at ghcr.io not registry.syntasso.io.</p><p>Please ensure that your Syntasso Registry secret is updated to reflect this. If it is not updated, your cluster will be unable to pull
