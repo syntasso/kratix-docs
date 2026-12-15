@@ -209,7 +209,7 @@ Every field is optional.
 | `signIn.admin` | `true` | Whether people can sign in with the admin account. Can only be `false` when `signIn.oidc` is set. |
 | `signIn.oidc.issuerURL` | none | Your identity provider's issuer URL. Required with `signIn.oidc`. |
 | `signIn.oidc.clientID` | none | The GUI's client ID at your identity provider. Required with `signIn.oidc`. With `mode: passthrough`, the API server must accept tokens issued to this client. |
-| `signIn.oidc.mode` | `impersonate` | How the GUI acts as the person. `impersonate`: the GUI impersonates the person, using the names the settings below build. `passthrough`: the GUI sends the person's own ID token to Kubernetes, which names them. See [Pass the person's own token](/ske/guides/ske-gui-sign-in#passthrough). |
+| `signIn.oidc.mode` | `impersonate` | How the GUI acts as the person. `impersonate`: the GUI impersonates the person, using the names the settings below build. `passthrough`: the GUI sends the person's own ID token to Kubernetes. See [Pass the person's own token](/ske/guides/ske-gui-sign-in#passthrough). |
 | `signIn.oidc.issuerCAConfigMap` | none | A ConfigMap in `kratix-platform-system` whose `ca.crt` key holds the CA that signed your identity provider's certificate, when it is not publicly trusted. |
 | `signIn.oidc.usernameClaim` | `sub` | The ID token claim that holds the person's username. Only with `mode: impersonate`. |
 | `signIn.oidc.usernamePrefix` | the issuer URL followed by `#`, or none when `usernameClaim` is `email` | Added to the front of every username. `"-"` means none. Only with `mode: impersonate`. |
