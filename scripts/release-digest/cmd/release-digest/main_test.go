@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"sync"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -80,13 +81,13 @@ slug: "/ske/releases/portal-patch"
 		Expect(string(output)).To(ContainSubstring("has_releases=true\n"))
 		Expect(string(output)).To(ContainSubstring(`release_ids=["portal-patch@0.8.6"]`))
 		Expect(string(output)).To(ContainSubstring("subject=SKE release updates: Portal Patch\n"))
-		Expect(string(output)).To(ContainSubstring("<h2>Portal Patch v0.8.6</h2>"))
+		Expect(string(output)).To(ContainSubstring("<h2>Portal Patch</h2>\n<h3>v0.8.6</h3>"))
 		Expect(string(output)).NotTo(ContainSubstring("v0.8.5"))
 
 		summary, err := os.ReadFile(summaryPath)
 		Expect(err).NotTo(HaveOccurred())
 		Expect(string(summary)).To(ContainSubstring("**Subject:** SKE release updates: Portal Patch"))
-		Expect(string(summary)).To(ContainSubstring("<h2>Portal Patch v0.8.6</h2>"))
+		Expect(string(summary)).To(ContainSubstring("<h2>Portal Patch</h2>\n<h3>v0.8.6</h3>"))
 	})
 
 	It("reports nothing to send when every release is already in a digest email", func() {
@@ -176,7 +177,7 @@ slug: "/ske/releases/portal-patch"
 			}))
 			Expect(bodies[0]["name"]).To(HavePrefix("SKE release digest "))
 			Expect(bodies[0]["subject"]).To(Equal("SKE release updates: Portal Patch"))
-			Expect(bodyHTML(1)).To(ContainSubstring("<h2>Portal Patch v0.8.6</h2>"))
+			Expect(bodyHTML(1)).To(ContainSubstring("<h2>Portal Patch</h2>\n<h3>v0.8.6</h3>"))
 
 			Expect(read(recordPath)).To(Equal(`{
   "goLive": "2026-11-09",
@@ -207,8 +208,8 @@ slug: "/ske/releases/portal-patch"
 				"PATCH /marketing/v3/emails/7/draft",
 			}))
 			Expect(bodies[1]["subject"]).To(Equal("SKE release updates: Portal Patch"))
-			Expect(bodyHTML(1)).To(ContainSubstring("<h2>Portal Patch v0.8.6</h2>"))
-			Expect(bodyHTML(1)).To(ContainSubstring("<h2>Portal Patch v0.8.5</h2>"))
+			Expect(strings.Count(bodyHTML(1), "<h2>Portal Patch</h2>")).To(Equal(1))
+			Expect(bodyHTML(1)).To(MatchRegexp(`(?s)<h2>Portal Patch</h2>\n<h3>v0.8.6</h3>.*<h3>v0.8.5</h3>`))
 			Expect(read(recordPath)).To(ContainSubstring(`"id": "portal-patch@0.8.5",
       "digestEmailId": "7"`))
 			Expect(read(outputPath)).To(ContainSubstring("draft_action=updated\n"))
