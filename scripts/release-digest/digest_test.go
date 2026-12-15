@@ -70,7 +70,7 @@ var _ = Describe("RenderEmail", func() {
 	It("renders each release with its component, version, date and a link to its notes", func() {
 		email := digest.RenderEmail([]digest.Release{release(nil)})
 
-		Expect(email.HTML).To(ContainSubstring("<h2>Portal Patch v0.8.6</h2>"))
+		Expect(email.HTML).To(ContainSubstring("<h2>Portal Patch</h2>\n<h3>v0.8.6</h3>"))
 		Expect(email.HTML).To(ContainSubstring("9 November 2026"))
 		Expect(email.HTML).To(ContainSubstring(`<a href="https://docs.kratix.io/ske/releases/portal-patch">`))
 		Expect(email.HTML).To(ContainSubstring("<h4>Maintenance</h4>"))
@@ -80,7 +80,26 @@ var _ = Describe("RenderEmail", func() {
 	It("opens with an introductory sentence and a line break, before the first release", func() {
 		email := digest.RenderEmail([]digest.Release{release(nil)})
 
-		Expect(email.HTML).To(HavePrefix("<p>The latest SKE releases</p>\n<br>\n<h2>Portal Patch v0.8.6</h2>"))
+		Expect(email.HTML).To(HavePrefix("<p>The latest SKE releases</p>\n<br>\n<h2>Portal Patch</h2>"))
+	})
+
+	It("nests releases of the same component under one heading, keeping their order", func() {
+		email := digest.RenderEmail([]digest.Release{
+			release(nil),
+			release(func(r *digest.Release) {
+				r.ID, r.Component, r.Label = "tfstate-finder@v0.13.5", "Terraform State Finder", "v0.13.5"
+			}),
+			release(func(r *digest.Release) { r.ID, r.Label, r.Date = "portal-patch@v0.8.5", "v0.8.5", "2026-11-02" }),
+		})
+
+		Expect(strings.Count(email.HTML, "<h2>Portal Patch</h2>")).To(Equal(1))
+		Expect(headings(email.HTML)).To(Equal([]string{
+			"<h2>Portal Patch</h2>",
+			"<h3>v0.8.6</h3>",
+			"<h3>v0.8.5</h3>",
+			"<h2>Terraform State Finder</h2>",
+			"<h3>v0.13.5</h3>",
+		}))
 	})
 
 	It("makes links to other docs pages absolute", func() {
@@ -101,6 +120,16 @@ var _ = Describe("RenderEmail", func() {
 		Expect(email.Subject).To(Equal("SKE release updates: Portal Patch, Terraform State Finder"))
 	})
 })
+
+func headings(html string) []string {
+	found := []string{}
+	for _, line := range strings.Split(html, "\n") {
+		if strings.HasPrefix(line, "<h2>") || strings.HasPrefix(line, "<h3>") {
+			found = append(found, line)
+		}
+	}
+	return found
+}
 
 var _ = Describe("WriteOutputs", func() {
 	It("writes the planned email as GitHub step outputs, multi-line values included", func() {

@@ -71,23 +71,30 @@ func SelectPending(record Record, releases []Release) []Release {
 }
 
 // RenderEmail renders the digest email for the given releases, after an
-// introductory sentence.
+// introductory sentence. Releases of the same component are nested under
+// one heading for that component, in the order the component first appears;
+// within a component, releases keep the order they were given in.
 func RenderEmail(releases []Release) Email {
 	components := []string{}
-	seen := map[string]bool{}
-	sections := []string{"<p>The latest SKE releases</p>\n<br>"}
-
+	byComponent := map[string][]Release{}
 	for _, r := range releases {
-		if !seen[r.Component] {
-			seen[r.Component] = true
+		if _, seen := byComponent[r.Component]; !seen {
 			components = append(components, r.Component)
 		}
-		sections = append(sections, strings.Join([]string{
-			fmt.Sprintf("<h2>%s</h2>", html.EscapeString(r.Component+" "+r.Label)),
-			fmt.Sprintf(`<p>Released %s. <a href="%s">Read the release notes</a>.</p>`,
-				longDate(r.Date), html.EscapeString(r.PageURL)),
-			renderMarkdown(r.Body),
-		}, "\n"))
+		byComponent[r.Component] = append(byComponent[r.Component], r)
+	}
+
+	sections := []string{"<p>The latest SKE releases</p>\n<br>"}
+	for _, component := range components {
+		sections = append(sections, fmt.Sprintf("<h2>%s</h2>", html.EscapeString(component)))
+		for _, r := range byComponent[component] {
+			sections = append(sections, strings.Join([]string{
+				fmt.Sprintf("<h3>%s</h3>", html.EscapeString(r.Label)),
+				fmt.Sprintf(`<p>Released %s. <a href="%s">Read the release notes</a>.</p>`,
+					longDate(r.Date), html.EscapeString(r.PageURL)),
+				renderMarkdown(r.Body),
+			}, "\n"))
+		}
 	}
 
 	return Email{
