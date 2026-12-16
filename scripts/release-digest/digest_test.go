@@ -102,6 +102,16 @@ var _ = Describe("RenderEmail", func() {
 		}))
 	})
 
+	It("ends each release type section with a line break", func() {
+		email := digest.RenderEmail([]digest.Release{release(func(r *digest.Release) {
+			r.Body = "#### Features\n\n* A feature.\n\n#### Bug Fixes\n\n* A fix."
+		})})
+
+		Expect(email.HTML).To(HaveSuffix(
+			"<h4>Features</h4>\n<ul>\n<li>A feature.</li>\n</ul>\n<br>\n" +
+				"<h4>Bug Fixes</h4>\n<ul>\n<li>A fix.</li>\n</ul>\n<br>"))
+	})
+
 	It("makes links to other docs pages absolute", func() {
 		email := digest.RenderEmail([]digest.Release{release(func(r *digest.Release) {
 			r.Body = "See the [guide](/ske/guides/promise-upgrades)."
