@@ -37,6 +37,30 @@ the image and the ske-gui pod will fail to start.
 
 ## Release Notes
 
+### [v1.1.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-gui/v1.1.0/) (2026-12-16)
+
+Released in SKE Operator Helm Chart version [0.148.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator-helm-chart/0.148.0/).
+
+#### Features
+
+* With OIDC sign-in, the GUI can now pass each person's own token to Kubernetes instead of
+  impersonating them. Use this when your cluster already trusts your identity provider. See
+  [Pass the person's own token](/ske/guides/ske-gui-sign-in#passthrough).
+* The GUI disables an action when the person's RBAC does not allow it. See
+  [Give people access](/ske/guides/ske-gui-access) for the permissions that turn each action on.
+* The request page now shows when a resource will next be upgraded.
+* The upgrade plan editor now asks for confirmation before closing with unsaved changes.
+* If no Destination matches a request, the request page now shows which labels are missing.
+* The Cmd+K box also finds Destinations, Works, upgrade plans and upgrade runs.
+
+#### Bug Fixes
+
+* The upgrade plan editor no longer wipes a plan's upgrade windows when you save it.
+* A request's page shows its pipelines again.
+* Tables across the GUI now use a consistent order.
+* Long names and messages are now wrapped properly.
+* In some cases, the Relationships page counted the same object more than once. This is now fixed.
+
 ### [v1.0.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-gui/v1.0.0/) (2026-12-14)
 
 Released in SKE Operator Helm Chart version [0.143.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator-helm-chart/0.143.0/).
