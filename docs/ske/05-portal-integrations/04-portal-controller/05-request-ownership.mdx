@@ -89,8 +89,9 @@ Use `user.spec.profile.email` when every user of your portal has an email on
 their User entity. Otherwise, use `user.metadata.name`: as every User entity has
 a name, this query always finds a value.
 
-`userIdentifierQuery` can also read from an annotation on the User entity, by
-setting its value to `user.metadata.annotations.<ANNOTATION>`. For example, the
+[`userIdentifierQuery`](/ske/integrations/portal-controller/backstage/backend-plugin#skeconfigure-resource)
+can also read from an annotation on the User entity, by setting its value to
+`user.metadata.annotations.<ANNOTATION>`. For example, the
 [GitHub catalog module](https://backstage.io/docs/integrations/github/org) adds
 the `github.com/user-id` annotation to the User entity. To use that annotation,
 set `userIdentifierQuery: user.metadata.annotations.github.com/user-id`.
