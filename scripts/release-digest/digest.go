@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -92,7 +93,7 @@ func RenderEmail(releases []Release) Email {
 				fmt.Sprintf("<h3>%s</h3>", html.EscapeString(r.Label)),
 				fmt.Sprintf(`<p>Released %s. <a href="%s">Read the release notes</a>.</p>`,
 					longDate(r.Date), html.EscapeString(r.PageURL)),
-				renderMarkdown(r.Body),
+				breakAfterReleaseTypes(renderMarkdown(r.Body)),
 			}, "\n"))
 		}
 	}
@@ -183,6 +184,31 @@ func renderMarkdown(source string) string {
 		return "<pre>" + html.EscapeString(source) + "</pre>"
 	}
 	return strings.TrimSpace(out.String())
+}
+
+// releaseTypeHeading matches a heading line in a rendered release body, such
+// as <h4>Features</h4>: each starts one release type's section.
+var releaseTypeHeading = regexp.MustCompile(`(?m)^<h[1-6]>`)
+
+// breakAfterReleaseTypes ends each release type's section (such as Features
+// or Bug Fixes) with a line break, so sections do not run into each other.
+func breakAfterReleaseTypes(body string) string {
+	starts := releaseTypeHeading.FindAllStringIndex(body, -1)
+	if len(starts) == 0 {
+		return body
+	}
+	var out strings.Builder
+	previous := 0
+	for _, start := range starts {
+		if start[0] > 0 {
+			out.WriteString(body[previous:start[0]])
+			out.WriteString("<br>\n")
+			previous = start[0]
+		}
+	}
+	out.WriteString(body[previous:])
+	out.WriteString("\n<br>")
+	return out.String()
 }
 
 // sortNewestFirst orders SKE's own releases first, then the rest. Within
