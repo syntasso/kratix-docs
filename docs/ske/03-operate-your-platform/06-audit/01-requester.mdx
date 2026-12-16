@@ -353,6 +353,10 @@ The same goes for any username starting with `system:` or with one of
   every file again whenever anything in their repository changes, and dry-run
   applies to compare Git with the cluster. Neither changes the request, so SKE
   does not name a user on them.
+- **Dry runs.** [Dry runs](/main/reference/dry-run) do not show up in the
+  change counts or the user counts. They run against temporary requests that
+  the Kratix service account creates, and the audit counts
+  [exclude it](#skip-username-prefixes).
 - **Changes from a GitOps tool that is not listed** in
   `spec.attribution.requireAnnotationsFrom.serviceAccounts`.
 - **Changes made while the SKE Platform Manager is unreachable.** Kubernetes
