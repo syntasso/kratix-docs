@@ -18,7 +18,7 @@
 
 
 <script src="https://app.termly.io/resource-blocker/6f1bb777-b1e3-40d9-a340-e80f132710f0?autoBlock=on"></script><link rel="stylesheet" href="/assets/css/styles.3828f343.css">
-<script src="/assets/js/runtime~main.e849e77f.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.32bc4feb.js" defer="defer"></script>
 <script src="/assets/js/main.23703b04.js" defer="defer"></script>
 </head>
 <body>
@@ -73,7 +73,10 @@ An older plugin refuses every request from a Template that passes it.</p></div><
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="cortex">Cortex<a href="#cortex" class="hash-link" aria-label="Direct link to Cortex" title="Direct link to Cortex" translate="no">​</a></h2>
 <p>Cortex needs no specific configuration. The create and update workflows that
 the Portal Controller generates always write the annotations, using the email
-address of the user who ran the workflow.</p>
+address of the user who ran the workflow. This is by design, as Cortex
+<a href="https://docs.cortex.io/ingesting-data-into-cortex/entities-overview/entities/ownership" target="_blank" rel="noopener noreferrer" class="">identifies an individual owner of an entity by email
+address</a>,
+and SKE uses the same value for the owner of the entity it creates on Cortex.</p>
 <div class="theme-admonition theme-admonition-info admonition_xJq3 alert alert--info"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 14 16"><path fill-rule="evenodd" d="M7 2.3c3.14 0 5.7 2.56 5.7 5.7s-2.56 5.7-5.7 5.7A5.71 5.71 0 0 1 1.3 8c0-3.14 2.56-5.7 5.7-5.7zM7 1C3.14 1 0 4.14 0 8s3.14 7 7 7 7-3.14 7-7-3.14-7-7-7zm1 3H6v5h2V4zm0 6H6v2h2v-2z"></path></svg></span>Upgrading from older Portal Controllers</div><div class="admonitionContent_BuS1"><p>Cortex used to write <code>cortex.io/initiated-by</code> and <code>cortex.io/initiated-action</code>.
 It now writes the <code>kratix.io</code> annotations, and for one release it still reads
 the old ones, so requests made before the upgrade keep their owner in Cortex.</p></div></div>
