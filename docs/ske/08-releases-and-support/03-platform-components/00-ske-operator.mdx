@@ -26,6 +26,14 @@ To see which version of the helm chart corresponds to which version of the SKE-O
 
 ## Release Notes
 
+### [Helm Chart 0.148.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator-helm-chart/0.148.0/) (2026-12-16)
+
+This release changes only the Helm chart. The SKE Operator is still [v0.39.0](#v0390-2026-12-11).
+
+#### Bug Fixes
+
+* `portalIntegration.deploymentConfig` now passes `nodeSelector`, `tolerations`, `affinity`, `volumes` and `volumeMounts` to the Portal Controller. Before, the chart used only `resources`. You can now [serve the Portal Controller's metrics with your own certificate](/ske/integrations/portal-controller/installation#metrics-certificate).
+
 ### [v0.39.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator/v0.39.0/) (2026-12-11)
 
 Released in Helm Chart version [0.142.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator-helm-chart/0.142.0/)
