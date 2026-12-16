@@ -190,7 +190,9 @@ spec:
 - **`spec.type`** selects which integration this resource installs. Only one `SKEIntegration` of a given `type` may exist in a cluster at a time, a validating webhook rejects a
   second.
 - **`spec.version`** is the desired version of that integration's controller image.
-- **`spec.deploymentConfig`** tunes the installed controller's resource requests/limits
+- **`spec.deploymentConfig`** tunes the installed controller's Deployment. It takes `resources`, `nodeSelector`, `tolerations`, `affinity`,
+  `volumes` and `volumeMounts`, with the same meaning as the [Kratix deployment config fields](#deployment-config). For an example, see
+  [Serve metrics with your own certificate](/ske/integrations/portal-controller/installation#metrics-certificate).
 - The rest of `spec` is type-specific, see [Backstage](/ske/integrations/backstage/installation/generating-backstage-components#installing-the-backstage-controller),
   [Cortex](/ske/integrations/cortex/configuring-cortex#install-the-cortex-integration), [Portal Controller](/ske/integrations/portal-controller/installation), or
   [SKE GUI](#gui-settings) for the fields each type adds.

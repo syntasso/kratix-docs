@@ -207,6 +207,109 @@ kubectl apply --kustomize .
 Repeat the Deployment, CRD and ConfigMap checks under [verification](#verify-the-installation).
 Do not run the `SKEIntegration` checks: standalone installations have no integration resource.
 
+## Serve metrics with your own certificate {#metrics-certificate}
+
+The controller serves its metrics over HTTPS on port `8443`. By default it uses a
+self-signed certificate for `localhost`. A scraper that checks certificates, such as an
+OpenTelemetry Collector or Prometheus, rejects this certificate when it connects to the
+metrics Service.
+
+To use your own certificate, mount a TLS Secret into the controller at
+`/tmp/k8s-metrics-server/serving-certs`. The controller loads `tls.crt` and `tls.key`
+from this folder when it starts. It also reloads them when the Secret changes, so
+renewed certificates do not need a restart.
+
+### Create the certificate Secret {#metrics-certificate-secret}
+
+The certificate must cover these DNS names:
+
+- `ske-portal-controller-metrics-service.kratix-platform-system.svc`
+- `ske-portal-controller-metrics-service.kratix-platform-system.svc.cluster.local`
+
+Create the Secret in the `kratix-platform-system` namespace. It must contain the keys
+`tls.crt` and `tls.key`. This example uses cert-manager. Replace `<ISSUER_NAME>` with an
+issuer that your scraper trusts:
+
+```yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: portal-controller-metrics-tls
+  namespace: kratix-platform-system
+spec:
+  secretName: portal-controller-metrics-tls
+  dnsNames:
+    - ske-portal-controller-metrics-service.kratix-platform-system.svc
+    - ske-portal-controller-metrics-service.kratix-platform-system.svc.cluster.local
+  issuerRef:
+    name: <ISSUER_NAME>
+    kind: Issuer
+```
+
+### Mount the Secret {#metrics-certificate-mount}
+
+If you install with the [`ske-operator` Helm chart](/ske/installing-ske/install-with-operator#via-helm-chart),
+add the volume and mount to your values file:
+
+```yaml
+portalIntegration:
+  deploymentConfig:
+    volumes:
+      - name: metrics-certs
+        secret:
+          secretName: portal-controller-metrics-tls
+    volumeMounts:
+      - name: metrics-certs
+        mountPath: /tmp/k8s-metrics-server/serving-certs
+        readOnly: true
+```
+
+:::info Helm chart version
+This needs `ske-operator` Helm chart `0.148.0` or later. Earlier versions pass only
+`portalIntegration.deploymentConfig.resources` to the controller and drop the other fields.
+:::
+
+If you manage the `SKEIntegration` yourself, add the same `volumes` and `volumeMounts`
+under `spec.deploymentConfig`:
+
+```yaml
+apiVersion: platform.syntasso.io/v1alpha1
+kind: SKEIntegration
+metadata:
+  name: portal-controller
+spec:
+  type: portal-controller
+  version: <VERSION>
+  deploymentConfig:
+    volumes:
+      - name: metrics-certs
+        secret:
+          secretName: portal-controller-metrics-tls
+    volumeMounts:
+      - name: metrics-certs
+        mountPath: /tmp/k8s-metrics-server/serving-certs
+        readOnly: true
+```
+
+For a [standalone installation](#installing-without-the-ske-operator), add the volume and
+mount to the `ske-portal-controller` container in your Kustomize patch.
+
+### Verify the certificate {#metrics-certificate-verify}
+
+Check that the controller loaded your certificate:
+
+```bash
+kubectl logs deployment/ske-portal-controller --namespace kratix-platform-system \
+  | grep certwatcher
+```
+
+Expect a line with `Updated current TLS certificate` and the path
+`/tmp/k8s-metrics-server/serving-certs/tls.crt`. If there is no such line, the controller
+is still using the self-signed certificate. Check that the Secret exists and has both keys.
+
+The metrics endpoint also checks who is calling. Your scraper needs a bearer token for a
+ServiceAccount that is bound to the `ske-portal-controller-metrics-reader` ClusterRole.
+
 ## Air-gapped environments
 
 Mirror the images below and configure registry access before installing:
