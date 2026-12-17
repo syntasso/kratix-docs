@@ -26,6 +26,25 @@ To see which version of the helm chart corresponds to which version of the SKE-O
 
 ## Release Notes
 
+### [v0.40.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator/v0.40.0/) (2026-12-16)
+
+Released in Helm Chart version [0.148.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator-helm-chart/0.148.0/)
+
+#### Features
+
+* With the new `signIn.oidc.mode: passthrough`, the SKE GUI sends each person's own token to Kubernetes instead of impersonating them, and no longer needs the impersonate permission. See [Pass the person's own token](/ske/guides/ske-gui-sign-in#passthrough).
+* The new `signIn.oidc.issuerCAConfigMap` field lets the GUI trust an identity provider signed by a private CA. See [SKE GUI settings](/ske/reference/ske-operator#gui-settings).
+
+#### Bug Fixes
+
+* The SKEIntegration now says when the CA ConfigMap or its `ca.crt` key is missing.
+* The error for a missing `groupsPrefix` now says to use `"-"` for no prefix.
+
+#### Maintenance
+
+* Base image updates.
+* Bump dependencies.
+
 ### [v0.39.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator/v0.39.0/) (2026-12-11)
 
 Released in Helm Chart version [0.147.1](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator-helm-chart/0.147.1/)
