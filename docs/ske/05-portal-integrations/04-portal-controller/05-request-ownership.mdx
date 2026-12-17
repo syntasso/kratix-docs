@@ -47,9 +47,8 @@ spec:
 user. It starts with `user.`, which stands for that entity, so
 `user.spec.profile.email` reads the entity's `spec.profile.email`.
 
-Every Backstage sign-in provider stores the user's details in a different place
-on the User entity. SKE cannot know where yours keeps them, so
-`userIdentifierQuery` tells it where to look.
+If some of your users have no email on their User entity, see
+[Choosing a value for `userIdentifierQuery`](#choosing-a-value).
 
 The SKE backend plugin reads the value from the signed-in user's entity
 when the request is submitted. A Template cannot set it.
@@ -77,6 +76,25 @@ However, only set `userIdentifierQuery` after you upgrade the backend plugin.
 An older plugin refuses every request from a Template that passes it.
 
 :::
+
+### Choosing a value for `userIdentifierQuery` {#choosing-a-value}
+
+The fields on a User entity come from whatever adds users to your catalog,
+such as a catalog module that imports them from GitHub or Microsoft Entra ID.
+Not every catalog module sets an email for every user. To find out whether
+yours does, check the docs for your catalog module in the
+[Backstage integrations docs](https://backstage.io/docs/integrations/).
+
+Use `user.spec.profile.email` when every user of your portal has an email on
+their User entity. Otherwise, use `user.metadata.name`: as every User entity has
+a name, this query always finds a value.
+
+[`userIdentifierQuery`](/ske/integrations/portal-controller/backstage/backend-plugin#skeconfigure-resource)
+can also read from an annotation on the User entity, by setting its value to
+`user.metadata.annotations.<ANNOTATION>`. For example, the
+[GitHub catalog module](https://backstage.io/docs/integrations/github/org) adds
+the `github.com/user-id` annotation to the User entity. To use that annotation,
+set `userIdentifierQuery: user.metadata.annotations.github.com/user-id`.
 
 ## Cortex {#cortex}
 
