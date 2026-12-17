@@ -268,6 +268,10 @@
     {
       "id": "ske-health-agent@0.16.11",
       "digestEmailId": "532723693761"
+    },
+    {
+      "id": "ske-mcp-server@0.4.2",
+      "digestEmailId": "532723693761"
     }
   ],
   "digests": {
@@ -284,8 +288,8 @@
     "532723693761": {
       "slackChannel": "C04BZJ7DB09",
       "slackMessageTs": "1796606787.805499",
-      "slackScheduledMessageId": "Q0CUCDRQWQG",
-      "holdEndsAt": "2026-12-17T13:44:56Z"
+      "slackScheduledMessageId": "Q0CTN4EC5M2",
+      "holdEndsAt": "2026-12-17T14:27:37Z"
     }
   }
 }
