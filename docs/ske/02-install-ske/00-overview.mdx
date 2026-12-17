@@ -57,7 +57,7 @@ Do not use it as `skeLicense`.
 ## Optional components {#additional-components}
 
 - [SKE Health Agent](/ske/installing-ske/ske-health-agent): run health checks on resources in Kubernetes Destinations.
-- [SKE GUI](/ske/installing-ske/ske-gui): view Promises, resource requests and platform health in a web interface.
+- [SKE GUI](/ske/guides/ske-gui): see Promises, requests and Destinations, and what is failing, in a web interface. Installed by the SKE operator when you turn it on.
 - [Portal integrations](/ske/integrations/portal-integrations/intro): let developers discover Promises and request resources through Backstage, Cortex or Port.
 - A platform [GitOps agent](/category/installing-gitops-agent): required if you use [Compound Promises](/main/guides/compound-promises).
 
@@ -69,3 +69,11 @@ Install via the Operator's [Helm chart](/ske/installing-ske/install-with-operato
 <span id="upgrading-and-removing-ske" />
 
 For an existing installation, see [Upgrade SKE](/ske/installing-ske/upgrades).
+
+:::info Secure your platform before you open it up
+
+Before you give Promise writers or platform users access, read
+[Securing SKE](/ske/operations/security). It covers who can install Promises, what access
+platform users need, and how to configure SKE to be most secure.
+
+:::
