@@ -276,6 +276,10 @@
     {
       "id": "portal-patch@0.8.17",
       "digestEmailId": "532723693761"
+    },
+    {
+      "id": "tfstate-finder@0.14.2",
+      "digestEmailId": "532723693761"
     }
   ],
   "digests": {
@@ -292,8 +296,8 @@
     "532723693761": {
       "slackChannel": "C04BZJ7DB09",
       "slackMessageTs": "1796606787.805499",
-      "slackScheduledMessageId": "Q0CTGH8E7C6",
-      "holdEndsAt": "2026-12-17T14:39:30Z"
+      "slackScheduledMessageId": "Q0CTCJABLP5",
+      "holdEndsAt": "2026-12-17T15:11:54Z"
     }
   }
 }
