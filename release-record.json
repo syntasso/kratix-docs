@@ -256,6 +256,10 @@
     {
       "id": "ske-gui@1.1.0",
       "digestEmailId": "532723693761"
+    },
+    {
+      "id": "backstage@ske-backend-0.28.0",
+      "digestEmailId": "532723693761"
     }
   ],
   "digests": {
@@ -272,8 +276,8 @@
     "532723693761": {
       "slackChannel": "C04BZJ7DB09",
       "slackMessageTs": "1796606787.805499",
-      "slackScheduledMessageId": "Q0CSR3B0CGP",
-      "holdEndsAt": "2026-12-16T16:23:49Z"
+      "slackScheduledMessageId": "Q0CTKDFHEEM",
+      "holdEndsAt": "2026-12-17T12:41:12Z"
     }
   }
 }
