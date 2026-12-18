@@ -6,6 +6,9 @@ sidebar_label: "SKE GUI"
 sidebar_position: 3
 ---
 
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
 ## Overview
 
 The SKE GUI is a web interface for your platform. It shows the Promises, resource requests,
@@ -28,26 +31,10 @@ The release manifest is available at:
 http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-gui/
 ```
 
-:::important
-Please note that as of v0.6.3, the SKE GUI image will be accessible at ghcr.io not registry.syntasso.io.
-
-Please ensure that your Syntasso Registry secret is updated to reflect this. If it is not updated, your cluster will be unable to pull
-the image and the ske-gui pod will fail to start.
-:::
-
 ## Release Notes
 
-### [v0.17.15](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-gui/v0.17.15/) (2026-12-18)
-
-Released in Helm Chart version [v0.40.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#headlamp-gui-helm-chart/0.40.0/)
-
-#### Security Fixes
-
-* Security updates.
-
-#### Maintenance
-
-* Base image updates.
+<Tabs className="boxedTabs" groupId="skeGuiVersion" queryString="version">
+<TabItem value="v1" label="SKE GUI v1" default>
 
 ### [v1.1.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-gui/v1.1.0/) (2026-12-16)
 
@@ -94,6 +81,21 @@ Released in SKE Operator Helm Chart version [0.143.0](http://syntasso-enterprise
 * The Headlamp-based SKE GUI (versions 0.x and the `ske-gui` Helm chart) is deprecated. Turning on the new GUI
   in the `ske-operator` chart does not remove it. Remove it when you are
   ready. See [Move from the Headlamp GUI](/ske/guides/ske-gui-headlamp).
+
+</TabItem>
+<TabItem value="v0" label="Headlamp GUI v0 (deprecated)">
+
+### [v0.17.15](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-gui/v0.17.15/) (2026-12-18)
+
+Released in Helm Chart version [v0.40.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#headlamp-gui-helm-chart/0.40.0/)
+
+#### Security Fixes
+
+* Security updates.
+
+#### Maintenance
+
+* Base image updates.
 
 ### [v0.17.14](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-gui/v0.17.14/) (2026-12-08)
 
@@ -319,7 +321,6 @@ Released in Helm Chart version [v0.14.0](http://syntasso-enterprise-releases.s3-
 
 Includes a fix that stops the Resource list view from crashing when many Promises and Resources are created and deleted at the same time.
 
-
 ### [v0.6.3](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-gui/v0.6.3/) (2026-03-04)
 
 Released in Helm Chart version [v0.13.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-gui-helm-chart/0.13.0/)
@@ -395,3 +396,6 @@ Released in Helm Chart version [v0.3.0](http://syntasso-enterprise-releases.s3-w
 #### Features
 
 * Initial release
+
+</TabItem>
+</Tabs>
