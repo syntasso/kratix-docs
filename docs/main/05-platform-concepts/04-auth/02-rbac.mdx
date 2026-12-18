@@ -179,10 +179,18 @@ This role does not allow:
 
 ## Example RBAC for Users of the Platform
 
-:::tip Prefer a scoped Role over the built-in `edit` or `admin`
-The built-in `edit` and `admin` ClusterRoles grant far more than a platform user
-needs in their namespace. Prefer a scoped `Role` — like the examples below — that
-grants only the request kinds (and Promise discovery) each team actually uses.
+:::danger Do not grant platform users the built-in `edit` or `admin` ClusterRole
+On a multi-tenant platform, granting a team the built-in `edit` or `admin` ClusterRole on their
+namespace lets them create a token for the resource-pipeline ServiceAccount (through
+`serviceaccounts/token`) and forge a `Work` — escalating to cluster-admin where the platform
+cluster is its own Destination. This is
+[GHSA-wfmr-pcj7-whv9](https://github.com/syntasso/kratix/security/advisories/GHSA-wfmr-pcj7-whv9).
+
+Instead, grant a scoped `Role` — like the examples below — that covers only the request kinds and
+Promise discovery each team needs, and nothing on `serviceaccounts`, `serviceaccounts/token`,
+`secrets`, or `works.platform.kratix.io`. Also run resource pipelines in a namespace your tenants
+cannot reach, by setting [`workflows.resourcePipelineNamespace`](/main/reference/kratix-config/config),
+and see the advisory for the full set of workarounds.
 :::
 
 ### Option A. Full access to all resources within one group
