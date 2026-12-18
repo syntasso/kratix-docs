@@ -785,6 +785,10 @@ Kratix uses the first setting that is set:
 | Promise workflows | `promise.pipelineNamespace` | `pipelineNamespace` | `kratix-platform-system` |
 | Resource workflows | `resource.pipelineNamespace` | `pipelineNamespace` | The resource request's namespace |
 
+For resource workflows, when none of the Promise-level fields above are set, Kratix falls back
+to the platform-wide [`workflows.resourcePipelineNamespace`](/main/reference/kratix-config/config#resourcepipelinenamespace)
+from the Kratix Config if it is set, and only then to the resource request's own namespace.
+
 Kratix does not create these namespaces. Each one needs to exist already, or the workflow
 will not start. If the Promise workflow namespace is missing, the Promise does not become
 `Available`.

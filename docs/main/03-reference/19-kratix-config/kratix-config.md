@@ -38,6 +38,7 @@ data:
       promiseAggregationRoles: false
     workflows:
       reconcileAfterFailure: true
+      resourcePipelineNamespace: kratix-workflows # optional; run resource workflows here instead of each request's own namespace. Must already exist.
       jobOptions:
         defaultBackoffLimit: 6
         defaultTTLSecondsAfterFinished: 3600 # seconds to keep a finished Job and its Pods; omit to disable automatic Job cleanup
@@ -184,6 +185,19 @@ workflows, but manual reconciliation of a
 [Promise](/main/reference/promises/reconciliation-labels#manual-reconciliation)
 or [Resource](/main/reference/resources/reconciliation-labels#manual-reconciliation)
 still rerun them. This setting does not affect successful runs or Delete workflows.
+
+#### resourcePipelineNamespace
+
+The namespace that resource workflows run in by default, across the whole platform. When
+unset (the default), each resource request's workflows run in the request's own namespace.
+When set, resource workflows run in this namespace instead — unless the Promise sets its own
+namespace, which takes precedence. For the full order of precedence, see
+[Workflows namespace](/main/reference/workflows#workflows-namespace).
+
+Kratix does not create this namespace; it must already exist. If it is missing, Kratix holds
+the resource workflow run and records a `PipelineNamespaceMissing` warning event on the
+resource request until the namespace is created. This setting does not affect Promise
+workflows or [Dry Runs](/main/reference/dry-run).
 
 #### jobOptions
 

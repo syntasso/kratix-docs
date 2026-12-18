@@ -30,6 +30,7 @@ kubectl get clusterrole kratix-platform-manager-role -o yaml
 | `""`: `configmaps` | create, delete, list, update, watch | Inputs Kratix mounts into pipeline containers, including Destination selectors. |
 | `""`: `serviceaccounts` | create, delete, get, list, update, watch | Each pipeline runs under its own ServiceAccount, created by Kratix. |
 | `""`: `secrets` | get, list, watch | Reading credentials referenced by StateStores and Destinations. Kratix does not create or modify Secrets. |
+| `""`: `namespaces` | get | When resource pipelines are configured to run in a dedicated namespace (`workflows.resourcePipelineNamespace`), Kratix reads that namespace to confirm it exists before running a pipeline there. |
 | `""` / `events.k8s.io`: `events` | create, patch | Recording events against Promises and Resources. |
 | `rbac.authorization.k8s.io`: `roles`, `clusterroles` | bind, create, delete, escalate, get, list, update, watch | Creating each pipeline's permissions. See [below](#why-kratix-needs-escalate-and-bind). |
 | `rbac.authorization.k8s.io`: `rolebindings`, `clusterrolebindings` | create, delete, get, list, update, watch | Binding those permissions to the pipeline ServiceAccount. |
