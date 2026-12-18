@@ -179,6 +179,12 @@ This role does not allow:
 
 ## Example RBAC for Users of the Platform
 
+:::tip Prefer a scoped Role over the built-in `edit` or `admin`
+The built-in `edit` and `admin` ClusterRoles grant far more than a platform user
+needs in their namespace. Prefer a scoped `Role` — like the examples below — that
+grants only the request kinds (and Promise discovery) each team actually uses.
+:::
+
 ### Option A. Full access to all resources within one group
 
 Example with broad access within a single API group. Developers can create and
