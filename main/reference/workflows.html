@@ -18,7 +18,7 @@
 
 
 <script src="https://app.termly.io/resource-blocker/6f1bb777-b1e3-40d9-a340-e80f132710f0?autoBlock=on"></script><link rel="stylesheet" href="/assets/css/styles.3828f343.css">
-<script src="/assets/js/runtime~main.8098f02c.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.900dd66b.js" defer="defer"></script>
 <script src="/assets/js/main.23703b04.js" defer="defer"></script>
 </head>
 <body>
@@ -372,6 +372,9 @@ Promise under <code>spec.workflows.config</code>:</p>
 in <code>team-a</code>.</p>
 <p>Kratix uses the first setting that is set:</p>
 <table><thead><tr><th>Workflow</th><th>Used first</th><th>Then</th><th>Otherwise</th></tr></thead><tbody><tr><td>Promise workflows</td><td><code>promise.pipelineNamespace</code></td><td><code>pipelineNamespace</code></td><td><code>kratix-platform-system</code></td></tr><tr><td>Resource workflows</td><td><code>resource.pipelineNamespace</code></td><td><code>pipelineNamespace</code></td><td>The resource request&#x27;s namespace</td></tr></tbody></table>
+<p>For resource workflows, when none of the Promise-level fields above are set, Kratix falls back
+to the platform-wide <a class="" href="/main/reference/kratix-config/config#resourcepipelinenamespace"><code>workflows.resourcePipelineNamespace</code></a>
+from the Kratix Config if it is set, and only then to the resource request&#x27;s own namespace.</p>
 <p>Kratix does not create these namespaces. Each one needs to exist already, or the workflow
 will not start. If the Promise workflow namespace is missing, the Promise does not become
 <code>Available</code>.</p>
