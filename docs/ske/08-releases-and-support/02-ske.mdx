@@ -26,6 +26,14 @@ Want to get updated each time there is a SKE release? Sign up to our [release em
 
 ## Release Notes
 
+### vX.Y.Z — pending release
+
+_Draft entry. The version number, release date, S3 manifest link and the Kratix compare range are added at release time, when the build is live in S3._
+
+#### Features
+
+- Resource workflows can now run in a dedicated namespace platform-wide, set via `workflows.resourcePipelineNamespace` in the Kratix Config, instead of in each resource request's own namespace. It is opt-in: left unset, behaviour is unchanged. A Promise can still override it per-Promise with `resource.pipelineNamespace`. The namespace must already exist; if it is missing, Kratix holds the run and records a `PipelineNamespaceMissing` warning event until it is created. For more information, see the [Kratix Config](/main/reference/kratix-config/config) documentation.
+
 ### [v0.69.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.69.0/) (2026-12-14)
 
 Kratix changes: [cac6d36...f6f7b93](https://github.com/syntasso/kratix/compare/cac6d36f8304530ebec870830c876e632a6cd8f2...f6f7b93c97f05a9061090fe9ff76b6828dff6e78)
