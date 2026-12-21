@@ -18,7 +18,7 @@
 
 
 <script src="https://app.termly.io/resource-blocker/6f1bb777-b1e3-40d9-a340-e80f132710f0?autoBlock=on"></script><link rel="stylesheet" href="/assets/css/styles.3828f343.css">
-<script src="/assets/js/runtime~main.c6b2108d.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.ed284fe7.js" defer="defer"></script>
 <script src="/assets/js/main.23703b04.js" defer="defer"></script>
 </head>
 <body>
@@ -77,6 +77,9 @@ credential under <code>token</code>. This example contains a placeholder, not a 
 Cortex API-facing workloads use Secret key references; generate/configure receive no token
 injection. Backstage publication needs no API token.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="binding-labels">Binding labels<a href="#binding-labels" class="hash-link" aria-label="Direct link to Binding labels" title="Direct link to Binding labels" translate="no">​</a></h2>
+<p>The key is <code>kratix.io/portal-&lt;type&gt;</code>, where <code>&lt;type&gt;</code> is the instance&#x27;s <code>type</code>:
+<code>kratix.io/portal-backstage</code> or <code>kratix.io/portal-cortex</code>. The examples use Backstage; Cortex
+labels work the same way.</p>
 <p>These fragments show only <code>metadata.labels</code>, not complete Promises or requests:</p>
 <div class="language-yaml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-yaml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token key atrule" style="color:#00a4db">metadata</span><span class="token punctuation" style="color:#393A34">:</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token key atrule" style="color:#00a4db">labels</span><span class="token punctuation" style="color:#393A34">:</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token key atrule" style="color:#00a4db">kratix.io/portal-backstage</span><span class="token punctuation" style="color:#393A34">:</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;true&quot;</span><br></div></code></pre></div></div>
 <p>Unsuffixed labels require one instance of the type. Otherwise, name an instance:</p>
@@ -88,11 +91,28 @@ the label opts out and can trigger cleanup of previously published output.</p>
 suffix, to the string <code>&quot;false&quot;</code> on a request to skip it:</p>
 <div class="language-yaml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-yaml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token key atrule" style="color:#00a4db">metadata</span><span class="token punctuation" style="color:#393A34">:</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token key atrule" style="color:#00a4db">labels</span><span class="token punctuation" style="color:#393A34">:</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token key atrule" style="color:#00a4db">kratix.io/portal-backstage.prod</span><span class="token punctuation" style="color:#393A34">:</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;false&quot;</span><br></div></code></pre></div></div>
 <p>Skipped requests generate no entity or portal condition. Opt-out skips sync; it is not a cleanup policy.</p>
+<ul>
+<li class=""><strong>The key must match exactly.</strong> A request labelled <code>kratix.io/portal-cortex: &quot;false&quot;</code> is still
+synced when its Promise uses <code>kratix.io/portal-cortex.prod</code>. A mismatched key is ignored.</li>
+<li class=""><strong>Published entities stay until the request is deleted.</strong> Opting out a request that was
+already synced leaves its entity in the portal. Deleting the request still removes it. To
+remove it sooner, delete it in the portal.</li>
+<li class=""><strong>Requests created by pipelines</strong> opt out the same way. A compound Promise can set the label
+on the sub-requests its pipeline writes, so only the parent request appears in the portal.</li>
+</ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="binding-a-portalcustomization">Binding a PortalCustomization<a href="#binding-a-portalcustomization" class="hash-link" aria-label="Direct link to Binding a PortalCustomization" title="Direct link to Binding a PortalCustomization" translate="no">​</a></h3>
 <p><code>kratix.io/portal-customization: &lt;NAME&gt;</code> opts in using the resource&#x27;s <code>spec.portalType</code>.
 <code>kratix.io/portal-customization.prod: &lt;NAME&gt;</code> selects instance <code>prod</code>.
 A Promise can reference one <code>PortalCustomization</code>. The suffix names the instance.
 See <a class="" href="/ske/integrations/portal-controller/customization">PortalCustomization</a> for its schema.</p>
+<p>This label binds the Promise on its own, even without a <code>kratix.io/portal-&lt;type&gt;</code> label:</p>
+<ul>
+<li class=""><strong>To detach a Promise, remove both labels.</strong> Removing only the <code>kratix.io/portal-&lt;type&gt;</code> label
+leaves it bound through the customisation.</li>
+<li class=""><strong>Requests still opt out with the portal-type key.</strong> For a Promise bound only by
+<code>kratix.io/portal-customization.prod: &lt;NAME&gt;</code>, where the customisation&#x27;s <code>spec.portalType</code> is
+<code>cortex</code>, a request opts out with <code>kratix.io/portal-cortex.prod: &quot;false&quot;</code>.</li>
+</ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="binding-status">Binding status<a href="#binding-status" class="hash-link" aria-label="Direct link to Binding status" title="Direct link to Binding status" translate="no">​</a></h2>
 <p>The Promise&#x27;s <code>PortalBindingReady</code> condition reports label resolution:</p>
 <table><thead><tr><th>Reason</th><th>Meaning</th></tr></thead><tbody><tr><td><code>BindingResolved</code></td><td>The binding resolved to one instance.</td></tr><tr><td><code>AmbiguousPortalInstance</code></td><td>More than one instance of the type exists and none was named.</td></tr><tr><td><code>PortalConnectionNotFound</code></td><td>No configured instance matches the binding.</td></tr><tr><td><code>PortalConfigNotFound</code></td><td>The configuration ConfigMap is missing.</td></tr><tr><td><code>CustomizationNotFound</code></td><td>The named <code>PortalCustomization</code> does not exist.</td></tr><tr><td><code>AmbiguousCustomization</code></td><td>More than one customisation label is present.</td></tr></tbody></table>

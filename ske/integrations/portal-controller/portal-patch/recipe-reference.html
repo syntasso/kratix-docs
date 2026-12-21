@@ -18,7 +18,7 @@
 
 
 <script src="https://app.termly.io/resource-blocker/6f1bb777-b1e3-40d9-a340-e80f132710f0?autoBlock=on"></script><link rel="stylesheet" href="/assets/css/styles.3828f343.css">
-<script src="/assets/js/runtime~main.c6b2108d.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.ed284fe7.js" defer="defer"></script>
 <script src="/assets/js/main.23703b04.js" defer="defer"></script>
 </head>
 <body>
@@ -145,9 +145,18 @@ picked entity, rather than the raw value. Requires <code>target.list</code>, <co
 <p>This turns a placeholder reading <code>actions.user-input.outputs.app</code> into
 <code>actions.user-input.outputs.app.name</code>. Only the named output is affected, so a similarly-named
 output such as <code>appVersion</code> is left alone.</p>
+<p><code>field</code> depends on the Cortex connection&#x27;s <code>provider</code>. The <code>commit-file</code> action holds the
+resource-request template at <code>schema.content</code> for <code>github</code>, and at <code>schema.inputs.content</code> for
+<code>gitlab</code>. The example above is for GitHub. With the wrong path, Portal Patch fails the batch
+with a <code>not found</code> error naming the path.</p>
 <p><code>outputKey</code> is the key as it appears on the workflow input. A top-level property <code>app</code> is <code>app</code>; a
 nested property <code>spec.database.name</code> is <code>database-name</code>; the identity fields are <code>objname</code> and
 <code>objnamespace</code>.</p>
+<p>Projection changes the value committed to Git, not the entity a workflow acts on. Generated
+Update and Delete workflows act on the entity they are started from: Update locks <code>objname</code> and
+<code>objnamespace</code> to that entity&#x27;s identity, and Delete reads it from the entity directly. Use
+projection for a spec field that refers to another entity, not to choose which request a day-2
+workflow changes.</p>
 <p><code>sourceAction</code>, <code>outputKey</code> and <code>attribute</code> may only contain letters, digits, hyphens and
 underscores.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="failure-behaviour">Failure behaviour<a href="#failure-behaviour" class="hash-link" aria-label="Direct link to Failure behaviour" title="Direct link to Failure behaviour" translate="no">​</a></h2>
