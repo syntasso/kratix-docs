@@ -336,6 +336,10 @@
     {
       "id": "ske-operator@0.40.1",
       "digestEmailId": "532723693761"
+    },
+    {
+      "id": "ske-port-controller@0.5.5",
+      "digestEmailId": "532723693761"
     }
   ],
   "digests": {
@@ -352,8 +356,8 @@
     "532723693761": {
       "slackChannel": "C04BZJ7DB09",
       "slackMessageTs": "1796606787.805499",
-      "slackScheduledMessageId": "Q0CUGQ56EVC",
-      "holdEndsAt": "2026-12-22T10:09:46Z"
+      "slackScheduledMessageId": "Q0CUDLTETFX",
+      "holdEndsAt": "2026-12-22T10:31:44Z"
     }
   }
 }
