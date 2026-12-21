@@ -58,7 +58,7 @@ explains it.
 
 - Only platform admins can create or update Promises. See [Who you are trusting](#who-you-are-trusting).
 - Platform users get API access to resource requests only. See [Platform users' access](#platform-users-access).
-- Every Promise sets [`pipelineNamespace`](/main/reference/workflows#workflows-namespace) to a namespace only platform admins can use. See [Controlling what pipelines can do](#controlling-what-pipelines-can-do).
+- Resource workflows run in a namespace only platform admins can use, set platform-wide with [`workflows.resourcePipelineNamespace`](/main/reference/kratix-config/config#resourcepipelinenamespace), and no Promise overrides it with a namespace platform users can reach. See [Controlling what pipelines can do](#controlling-what-pipelines-can-do).
 - Portals sign people in with OIDC where they support it, and the SKE MCP Server has per-caller RBAC on. See [Controlling who can make requests](#controlling-who-can-make-requests).
 - Only Kratix can write to State Stores. See [Reviewing what reaches your clusters](#reviewing-what-reaches-your-clusters).
 - Credentials are kept tight:
@@ -126,16 +126,17 @@ them to platform users. Start from the
 ## Controlling what pipelines can do
 
 Kratix runs each pipeline under its own service account with a small set of
-[default permissions](/main/reference/workflows#default-permissions), and runs
-Resource workflows in the resource request's namespace unless the Promise sets
-[`pipelineNamespace`](/main/reference/workflows#workflows-namespace).
+[default permissions](/main/reference/workflows#default-permissions). By default,
+Resource workflows run in the resource request's namespace. For where they run
+instead when a namespace is configured, see
+[Workflows namespace](/main/reference/workflows#workflows-namespace).
 
 Follow these practices for every Promise you install:
 
 - **Run Resource workflows outside platform users' namespaces.** Set
-  `pipelineNamespace` to a namespace that only platform admins can use. Platform
-  users can then create resource requests without having any access to where
-  their pipelines run.
+  [`workflows.resourcePipelineNamespace`](/main/reference/kratix-config/config#resourcepipelinenamespace)
+  in the `kratix` ConfigMap to a namespace only platform admins can use, and do not let a
+  Promise override it with one platform users can reach.
 - **Keep platform users to resource requests.** See
   [Platform users' access](#platform-users-access).
 - **Review a Promise before you install it.** A pipeline's extra permissions come
