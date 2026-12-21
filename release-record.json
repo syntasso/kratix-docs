@@ -352,6 +352,10 @@
     {
       "id": "ske-operator@0.41.0",
       "digestEmailId": "532723693761"
+    },
+    {
+      "id": "portal-patch@0.8.20",
+      "digestEmailId": "532723693761"
     }
   ],
   "digests": {
