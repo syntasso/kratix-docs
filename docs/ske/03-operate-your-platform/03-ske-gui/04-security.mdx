@@ -21,6 +21,11 @@ to work out what each logged in user may see
 - create tokens for the `ske-gui-server-admin` ServiceAccount, which the admin
 account acts as
 
+### Recording tours
+
+The GUI's ServiceAccount can `get`, `update` and `patch` the ConfigMap `ske-gui-server-tour` in
+`kratix-platform-system`, where it records which page tours each person has seen.
+
 ### Impersonation
 
 Users logged in via OIDC have their permissions enforced by the Kubernetes RBAC
