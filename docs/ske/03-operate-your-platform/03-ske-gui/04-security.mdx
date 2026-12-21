@@ -20,6 +20,8 @@ to work out what each logged in user may see
 - create SubjectAccessReviews, to check its own answers against Kubernetes
 - create tokens for the `ske-gui-server-admin` ServiceAccount, which the admin
 account acts as
+- read ConfigMaps in `kratix-platform-system`, to show which requests each upgrade
+run will upgrade
 
 ### Recording tours
 
@@ -30,10 +32,13 @@ The GUI's ServiceAccount can `get`, `update` and `patch` the ConfigMap `ske-gui-
 
 Users logged in via OIDC have their permissions enforced by the Kubernetes RBAC
 associated with their identity. The GUI acts on behalf of the logged in user, so
-it must be able to impersonate them.
+it must be able to impersonate them. In OIDC `passthrough` mode, the GUI sends
+each person's own token to Kubernetes instead, and does not impersonate them. See
+[Pass the person's own token](/ske/guides/ske-gui-sign-in#passthrough).
 
-When OIDC sign-in is on, the GUI's ServiceAccount `ske-gui-server` holds the
-following ClusterRole:
+When OpenShift sign-in is on, or OIDC sign-in in any mode other than
+`passthrough`, the GUI's ServiceAccount `ske-gui-server` holds the following
+ClusterRole:
 
 ```yaml
 apiVersion: rbac.authorization.k8s.io/v1
@@ -49,7 +54,7 @@ rules:
 This allows the GUI to act as each person. It cannot be limited to particular
 names, because the GUI does not know in advance who will sign in. It does not
 allow impersonating ServiceAccounts. The operator removes the ClusterRole when
-OIDC sign-in is turned off.
+the GUI no longer impersonates people.
 
 ### ClusterRoles
 
@@ -57,7 +62,7 @@ The SKE GUI ServiceAccount, `ske-gui-server`, also has two ClusterRoles:
 
 | Role | Purpose |
 | ---- | ------- |
-| `ske-gui-viewer` | The permissions listed in [Reading the platform](#reading-the-platform), apart from creating tokens |
+| `ske-gui-viewer` | The permissions listed in [Reading the platform](#reading-the-platform), apart from creating tokens and reading ConfigMaps |
 | `ske-gui-server-requests` | ClusterRole aggregated to `kratix.io/aggregate-to-view` label (see below) |
 
 The SKE GUI manifests also include two extra ClusterRoles: the `ske-viewer` and
