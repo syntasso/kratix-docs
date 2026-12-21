@@ -36,6 +36,29 @@ http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-gui/
 <Tabs className="boxedTabs" groupId="skeGuiVersion" queryString="version">
 <TabItem value="v1" label="SKE GUI v1" default>
 
+### [v1.2.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-gui/v1.2.0/) (2026-12-21)
+
+Released in SKE Operator Helm Chart version [0.154.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator-helm-chart/0.154.0/).
+
+#### Features
+
+* The GUI offers each person a short tour of each page the first time they open it. The **?** button
+  in the top bar starts it again, and **Never show the tour** stops it starting by itself.
+
+#### Bug Fixes
+
+* The top bar no longer pushes the theme button off screen in windows between 1024px and 1250px wide.
+* The Promises page's last-checked time is now readable.
+
+#### Permission Changes
+
+* Added `get`, `update` and `patch` on the ConfigMap `ske-gui-server-tour` in `kratix-platform-system`,
+  to record which tours each person has seen. See [Recording tours](/ske/guides/ske-gui-security#recording-tours).
+
+#### Maintenance
+
+* Base image updates.
+
 ### [v1.1.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-gui/v1.1.0/) (2026-12-16)
 
 Released in SKE Operator Helm Chart version [0.148.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator-helm-chart/0.148.0/).
