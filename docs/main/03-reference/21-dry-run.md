@@ -209,7 +209,13 @@ spec:
 | `spec.resource.metadata.labels` | No | Request labels to add or replace, as a map of strings to strings. |
 | `spec.resource.metadata.annotations` | No | Request annotations to add or replace, as a map of strings to strings. |
 
-`spec.promiseRef` cannot be changed after the `DryRun` is created.
+`spec.promiseRef` and `spec.resource.metadata` cannot be changed after the
+`DryRun` is created. Create a new `DryRun` to preview different metadata.
+
+Kratix encodes the proposed labels and annotations in a temporary request
+annotation. If the encoded metadata and the request's other annotations
+exceed Kubernetes' 256 KiB limit, the preview fails. Reduce the metadata
+and create a new `DryRun`.
 
 ## Behaviour
 
