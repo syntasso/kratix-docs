@@ -44,6 +44,21 @@ sync Jobs fail in the `work-writer` container with `Error: unknown flag: --workl
 Upgrade SKE first, or stay on Portal Controller `v0.8.0` until you can.
 :::
 
+:::warning Upgrading to SKE Operator v0.42.0
+From SKE Operator `v0.42.0`, you must choose the namespace resource workflows run in. With the
+Helm chart, `helm install` and `helm upgrade` fail until
+`skeDeployment.workflows.resourcePipelineNamespace` is set. Without the Helm chart, installs of
+and upgrades to SKE `v0.70.0-rc2` or later wait until `spec.workflows.resourcePipelineNamespace`
+is set in the Kratix CR.
+
+We recommend a namespace you have created that only platform admins can use. It is adopted from
+SKE `v0.70.0-rc2`, and has no effect on earlier versions. If you pin SKE to a version before
+`v0.70.0-rc2`, a namespace is refused: set `""` until then, and set the namespace in the upgrade
+that takes SKE to `v0.70.0-rc2` or later. `""` keeps running resource workflows in each request's
+namespace, with a warning. See the [SKE Operator release notes](/ske/releases/ske-operator) and
+[Securing SKE](/ske/operations/security#recommended-configuration).
+:::
+
 1. Record installed component and chart versions, configuration, enabled features and customisations.
    Review [backup and restore](/ske/installing-ske/backup-and-restore) before changing the platform.
 2. Read the release notes for every intervening release of each component being changed.
