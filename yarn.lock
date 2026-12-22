@@ -9921,6 +9921,7 @@ __metadata:
     clsx: "npm:^1.2.1"
     docusaurus-plugin-image-zoom: "npm:^2.0.0"
     docusaurus-plugin-sass: "npm:^0.2.5"
+    js-yaml: "npm:^4.1.0"
     prism-react-renderer: "npm:^2.1.0"
     raw-loader: "npm:^4.0.2"
     react: "npm:^18.2.0"

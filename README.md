@@ -1,6 +1,8 @@
 # Kratix Docs
 
-Kratix documentation is built using [Docusaurus 2](https://docusaurus.io/). The live version of the documentation is available at [docs.kratix.io](https://docs.kratix.io).
+Kratix documentation is built using [Docusaurus](https://docusaurus.io/). The live version of the documentation is available at [docs.kratix.io](https://docs.kratix.io).
+
+For the new Kratix and SKE sites, follow the [preview contributor guide](sites/README.md).
 
 ## Installation
 

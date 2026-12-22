@@ -1,0 +1,11 @@
+:root {
+  --ifm-color-primary: #5836bb;
+  --ifm-heading-font-weight: 650;
+  --doc-sidebar-width: 315px;
+}
+html[data-theme='dark'] {
+  --ifm-color-primary: #c5b5ff;
+}
+.markdown > blockquote:first-of-type {
+  border-inline-start-color: var(--ifm-color-primary);
+}
