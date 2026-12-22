@@ -1,9 +1,9 @@
 ---
 title: "How work reaches your clusters"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## Destinations
 

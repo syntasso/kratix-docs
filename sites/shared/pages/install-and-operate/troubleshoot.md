@@ -1,11 +1,11 @@
 ---
 title: "Troubleshoot"
-owner: null
-status: placeholder
 sources:
   - docs/main/10-troubleshooting.md
   - docs/ske/03-operate-your-platform/04-troubleshooting.mdx
 ---
+
+<!-- TODO -->
 
 ## Collect evidence
 
@@ -15,4 +15,6 @@ sources:
 
 <!-- SKE -->
 ## SKE components
+
+<!-- TODO -->
 <!-- /SKE -->

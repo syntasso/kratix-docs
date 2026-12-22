@@ -1,7 +1,5 @@
 ---
 title: "Component release notes"
-owner: null
-status: placeholder
 sources:
   - docs/ske/08-releases-and-support/03-platform-components/00-ske-operator.mdx
   - docs/ske/08-releases-and-support/03-platform-components/01-ske-health-agent.mdx
@@ -15,3 +13,5 @@ sources:
   - docs/ske/08-releases-and-support/04-integrations/04-ske-mcp-server.mdx
   - docs/ske/08-releases-and-support/05-pipeline-stages/00-tfstate-finder.mdx
 ---
+
+<!-- TODO -->

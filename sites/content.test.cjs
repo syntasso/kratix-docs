@@ -2,7 +2,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
-const {readPages, sidebar, resolveSections} = require('./content.cjs')
+const {readPages, sidebar, resolveSections, writingProgress} = require('./content.cjs')
 const {report} = require('./inventory.cjs')
 
 const pages = readPages()
@@ -40,11 +40,35 @@ test('conditional sections appear only on SKE', () => {
   assert.throws(() => resolveSections('<!-- SKE -->\nOops', 'kratix'), /Unpaired/)
 })
 
-test('inventory follows owners, status and all affected migration targets', () => {
-  const p = {...pages[0], owner: 'writer', status: 'review', sources: ['docs/example.md']}
+test('the page and its SKE addition can be finished independently', () => {
+  const page = 'Shared guidance'
+  const section = '<!-- SKE -->\n## Extra guidance\n<!-- TODO -->\n<!-- /SKE -->'
+  const text = page + '\n' + section
+  const progress = writingProgress(text)
+  assert.equal(progress.todo, false)
+  assert.deepEqual(progress.sections, [{title: 'Extra guidance', todo: true}])
+  const other = writingProgress('<!-- TODO -->\n' + text.replace('<!-- TODO -->', 'Enterprise guidance'))
+  assert.equal(other.todo, true)
+  assert.equal(other.sections[0].todo, false)
+  assert.doesNotMatch(resolveSections(text, 'kratix'), /Extra guidance|Outline|TODO/)
+  assert.match(resolveSections(text, 'ske'), /Extra guidance/)
+  assert.doesNotMatch(resolveSections(text, 'ske'), /<!-- TODO -->/)
+  assert.deepEqual(writingProgress('Finished text'), {todo: false, sections: []})
+})
+
+test('inventory counts shared pages once and shows outstanding sections separately', () => {
+  const p = {...pages[0], todo: false, sections: [{title: 'Extra guidance', todo: true}]}
+  const result = report([p])
+  assert.match(result, /1 of 2 tasks complete \(50%\)/)
+  assert.match(result, /Extra guidance.*To write/)
+  assert.match(result, /1 of 1 pages/)
+  assert.match(result, /0 of 1 SKE sections/)
+  assert.match(report([{...p, sections: []}]), /1 of 1 tasks complete \(100%\)/)
+})
+
+test('inventory flags all affected migration targets', () => {
+  const p = {...pages[0], sources: ['docs/example.md']}
   const result = report([p, {...p, source: 'shared/pages/another.md'}], ['docs/example.md'])
-  assert.match(result, /2 review/)
-  assert.match(result, /review \| writer/)
   const warnings = result.split('| Topic')[0]
   assert.ok(warnings.includes(p.source) && warnings.includes('shared/pages/another.md'))
   assert.doesNotMatch(report([p], ['docs/unrelated.md']), /changes to review/)

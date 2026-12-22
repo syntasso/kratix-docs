@@ -1,9 +1,9 @@
 ---
 title: "Platform as a Product"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## Design the API in your consumers' terms
 

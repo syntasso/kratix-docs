@@ -12,7 +12,7 @@ yarn install --immutable
 yarn preview:inventory
 ```
 
-Open `sites/inventory.md` locally. It lists each topic, product scope, owner, writing status and known production sources. It is generated and ignored by Git.
+The inventory command prints the percentage written and a breakdown by section. Open the generated `sites/inventory.md` for links to each topic and its known production sources. Git ignores this file.
 
 Run these commands in separate terminals.
 
@@ -29,15 +29,19 @@ Open [Kratix](http://localhost:3100) and [SKE](http://localhost:3101). Both prev
 ## Take a page
 
 1. Follow a topic link in the inventory. Edit the file under `shared/pages`, `kratix/pages` or `ske/pages`. Its directory determines who sees it. The two Quick start guides share a route but have separate sources.
-2. Replace `owner: null` with your GitHub username and set `status: writing`. The outline notice disappears automatically. Use `review` when ready for feedback and `ready` once reviewed.
+2. Claim the section and link your draft PR in the milestone checklist. Leave the `<!-- TODO -->` comment in place while writing.
 3. Fill in the suggested headings. Check the source mappings against the material you actually use. Add repository-relative paths to `sources` for any other production pages you draw from. Leave it empty for entirely new material.
-4. Re-run `yarn preview:inventory` to verify the status and owner. Review the affected products locally before opening a PR.
+4. Remove the standalone `<!-- TODO -->` line when the page is written. Check both previews for shared pages and run `yarn preview:inventory` again. Tick the matching task in the milestone after merge.
+
+The report counts a shared page once. Each block between `<!-- SKE -->` and `<!-- /SKE -->` has its own task. Leave its TODO in place if only the shared text is finished. Each marker displays an outline notice in the relevant preview. Removing it counts the text as written. Reviewers still need to verify the content.
 
 The [shared testing guide](shared/pages/promises/build/test-a-promise.md) illustrates the pattern. Both sites show the same example. To include a section only in SKE, put these markers on separate lines in a shared Markdown file.
 
 ```markdown
 <!-- SKE -->
 ## Promise Testing Framework
+
+<!-- TODO -->
 
 Use the [kratix test CLI](../../reference/kratix-test-cli.md) to test the pipeline.
 <!-- /SKE -->
@@ -57,7 +61,7 @@ yarn preview:docs build ske
 yarn build
 ```
 
-The inventory comparison lists every mapped topic affected by a change under the original `docs/` directory. The PR workflow writes the same report to its job summary. A change to an unmapped production page needs a manual check.
+The inventory comparison lists every mapped topic affected by a change under the original `docs/` directory. The PR workflow writes the same report to its job summary. Unfinished tasks do not block a PR. A change to an unmapped production page needs a manual check.
 
 Kratix always shows the latest documentation. Only SKE has a Releases and support section. Community is a direct link in the Kratix sidebar.
 

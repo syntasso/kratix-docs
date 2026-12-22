@@ -1,9 +1,9 @@
 ---
 title: "Let other teams contribute"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## Who can author Promises
 

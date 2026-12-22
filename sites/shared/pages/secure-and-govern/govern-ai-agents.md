@@ -1,9 +1,9 @@
 ---
 title: "Govern AI agents"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## Access, approval and audit for agents
 

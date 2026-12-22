@@ -1,10 +1,10 @@
 ---
 title: "Upgrade SKE"
-owner: null
-status: placeholder
 sources:
   - docs/ske/03-operate-your-platform/00-upgrades.mdx
 ---
+
+<!-- TODO -->
 
 ## Preview what changes
 

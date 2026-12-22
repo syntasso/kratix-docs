@@ -1,9 +1,9 @@
 ---
 title: "Watch fleet health"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## One view across instances
 

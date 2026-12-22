@@ -1,9 +1,9 @@
 ---
 title: "Hand results to consumers"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## Where it is and how to connect
 

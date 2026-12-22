@@ -1,9 +1,9 @@
 ---
 title: "Governance and audit overview"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## How requests stay on a governed path
 

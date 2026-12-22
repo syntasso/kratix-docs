@@ -1,9 +1,9 @@
 ---
 title: "Plan your platform"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## Platform cluster and Destinations layout
 
