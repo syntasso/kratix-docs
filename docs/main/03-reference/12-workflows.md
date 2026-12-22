@@ -355,7 +355,8 @@ rules:
 ```
 
 If the Promise sets [`pipelineNamespace` or `resource.pipelineNamespace`](#workflows-namespace),
-its Resource workflows run in a different namespace from the resource request. The permission
+or the Kratix Config sets the platform-wide `workflows.resourcePipelineNamespace`, its Resource
+workflows run in a different namespace from the resource request. The permission
 then crosses a namespace boundary, so Kratix also creates a `ClusterRole` and `ClusterRoleBinding` containing the
 first rule above, named with the requesting namespace appended, following this format: 
 `<promise name>-resource-configure-<pipeline name>-<namespace>`.
@@ -754,8 +755,10 @@ security context.
 ## Workflows namespace
 
 By default, Promise workflows run in the `kratix-platform-system` namespace, and resource
-workflows run in the same namespace as the resource request. You can change this for each
-Promise under `spec.workflows.config`:
+workflows run in the same namespace as the resource request. You can move resource workflows
+for the whole platform with
+[`workflows.resourcePipelineNamespace`](/main/reference/kratix-config/config#resourcepipelinenamespace)
+in the Kratix Config, and change either kind for each Promise under `spec.workflows.config`:
 
 - `pipelineNamespace` sets the namespace for all workflows of the Promise.
 - `promise.pipelineNamespace` sets the namespace for Promise workflows only.
@@ -780,14 +783,13 @@ in `team-a`.
 
 Kratix uses the first setting that is set:
 
-| Workflow | Used first | Then | Otherwise |
-|----------|------------|------|-----------|
-| Promise workflows | `promise.pipelineNamespace` | `pipelineNamespace` | `kratix-platform-system` |
-| Resource workflows | `resource.pipelineNamespace` | `pipelineNamespace` | The resource request's namespace |
+| Workflow | Used first | Then | Then | Otherwise |
+|----------|------------|------|------|-----------|
+| Promise workflows | `promise.pipelineNamespace` | `pipelineNamespace` | (no platform-wide setting) | `kratix-platform-system` |
+| Resource workflows | `resource.pipelineNamespace` | `pipelineNamespace` | `workflows.resourcePipelineNamespace` in the Kratix Config | The resource request's namespace |
 
-For resource workflows, when none of the Promise-level fields above are set, Kratix falls back
-to the platform-wide [`workflows.resourcePipelineNamespace`](/main/reference/kratix-config/config#resourcepipelinenamespace)
-from the Kratix Config if it is set, and only then to the resource request's own namespace.
+A Promise-level setting always wins over the platform-wide one, so a Promise can still run its
+resource workflows in a namespace that platform users can reach.
 
 Kratix does not create these namespaces. Each one needs to exist already, or the workflow
 will not start. If the Promise workflow namespace is missing, the Promise does not become

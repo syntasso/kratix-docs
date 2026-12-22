@@ -369,10 +369,15 @@ kubectl get jobs,pods --namespace <PIPELINE_NAMESPACE> \
   --selector kratix.io/resource-name=<resource-request>
 ```
 
-`<PIPELINE_NAMESPACE>` is the namespace of the resource request, unless the
-Promise sets `resource.pipelineNamespace` or `pipelineNamespace` (see
-[Workflows namespace](/main/reference/workflows#workflows-namespace)). In that
-case, use that value, with `resource.pipelineNamespace` taking priority, and add
+`<PIPELINE_NAMESPACE>` is the first of these that is set (see
+[Workflows namespace](/main/reference/workflows#workflows-namespace)):
+
+1. the Promise's `resource.pipelineNamespace`
+2. the Promise's `pipelineNamespace`
+3. `workflows.resourcePipelineNamespace` in the Kratix Config
+4. otherwise, the namespace of the resource request.
+
+If any of the first three is set, also add
 `kratix.io/resource-namespace=<resource-request-namespace>` to the selector to
 exclude resource requests with the same name in other namespaces.
 
