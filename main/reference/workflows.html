@@ -18,7 +18,7 @@
 
 
 <script src="https://app.termly.io/resource-blocker/6f1bb777-b1e3-40d9-a340-e80f132710f0?autoBlock=on"></script><link rel="stylesheet" href="/assets/css/styles.3828f343.css">
-<script src="/assets/js/runtime~main.0774bd80.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.5a4dbe0a.js" defer="defer"></script>
 <script src="/assets/js/main.a82d347f.js" defer="defer"></script>
 </head>
 <body>
@@ -197,7 +197,8 @@ cluster-scoped, so a namespaced <code>Role</code> cannot grant this access:</p>
 <p><strong>Resource workflows</strong> get a <code>Role</code> and <code>RoleBinding</code> in the pipeline&#x27;s namespace:</p>
 <div class="language-yaml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-yaml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token key atrule" style="color:#00a4db">rules</span><span class="token punctuation" style="color:#393A34">:</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token punctuation" style="color:#393A34">-</span><span class="token plain"> </span><span class="token key atrule" style="color:#00a4db">apiGroups</span><span class="token punctuation" style="color:#393A34">:</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">[</span><span class="token plain">example.org</span><span class="token punctuation" style="color:#393A34">]</span><span class="token plain">           </span><span class="token comment" style="color:#999988;font-style:italic"># the Promise&#x27;s own API group</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token key atrule" style="color:#00a4db">resources</span><span class="token punctuation" style="color:#393A34">:</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">[</span><span class="token plain">envs</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> envs/status</span><span class="token punctuation" style="color:#393A34">]</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token key atrule" style="color:#00a4db">verbs</span><span class="token punctuation" style="color:#393A34">:</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">[</span><span class="token plain">get</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> list</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> update</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> create</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> patch</span><span class="token punctuation" style="color:#393A34">]</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token punctuation" style="color:#393A34">-</span><span class="token plain"> </span><span class="token key atrule" style="color:#00a4db">apiGroups</span><span class="token punctuation" style="color:#393A34">:</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">[</span><span class="token plain">platform.kratix.io</span><span class="token punctuation" style="color:#393A34">]</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token key atrule" style="color:#00a4db">resources</span><span class="token punctuation" style="color:#393A34">:</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">[</span><span class="token plain">works</span><span class="token punctuation" style="color:#393A34">]</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token key atrule" style="color:#00a4db">verbs</span><span class="token punctuation" style="color:#393A34">:</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">[</span><span class="token string" style="color:#e3116c">&quot;*&quot;</span><span class="token punctuation" style="color:#393A34">]</span><br></div></code></pre></div></div>
 <p>If the Promise sets <a href="#workflows-namespace" class=""><code>pipelineNamespace</code> or <code>resource.pipelineNamespace</code></a>,
-its Resource workflows run in a different namespace from the resource request. The permission
+or the Kratix Config sets the platform-wide <code>workflows.resourcePipelineNamespace</code>, its Resource
+workflows run in a different namespace from the resource request. The permission
 then crosses a namespace boundary, so Kratix also creates a <code>ClusterRole</code> and <code>ClusterRoleBinding</code> containing the
 first rule above, named with the requesting namespace appended, following this format:
 <code>&lt;promise name&gt;-resource-configure-&lt;pipeline name&gt;-&lt;namespace&gt;</code>.</p>
@@ -360,8 +361,10 @@ containers (not Kratix containers) by either:</p>
 security context.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="workflows-namespace">Workflows namespace<a href="#workflows-namespace" class="hash-link" aria-label="Direct link to Workflows namespace" title="Direct link to Workflows namespace" translate="no">​</a></h2>
 <p>By default, Promise workflows run in the <code>kratix-platform-system</code> namespace, and resource
-workflows run in the same namespace as the resource request. You can change this for each
-Promise under <code>spec.workflows.config</code>:</p>
+workflows run in the same namespace as the resource request. You can move resource workflows
+for the whole platform with
+<a class="" href="/main/reference/kratix-config/config#resourcepipelinenamespace"><code>workflows.resourcePipelineNamespace</code></a>
+in the Kratix Config, and change either kind for each Promise under <code>spec.workflows.config</code>:</p>
 <ul>
 <li class=""><code>pipelineNamespace</code> sets the namespace for all workflows of the Promise.</li>
 <li class=""><code>promise.pipelineNamespace</code> sets the namespace for Promise workflows only.</li>
@@ -371,10 +374,9 @@ Promise under <code>spec.workflows.config</code>:</p>
 <p>With this config, Promise workflows run in <code>platform-workflows</code>, and resource workflows run
 in <code>team-a</code>.</p>
 <p>Kratix uses the first setting that is set:</p>
-<table><thead><tr><th>Workflow</th><th>Used first</th><th>Then</th><th>Otherwise</th></tr></thead><tbody><tr><td>Promise workflows</td><td><code>promise.pipelineNamespace</code></td><td><code>pipelineNamespace</code></td><td><code>kratix-platform-system</code></td></tr><tr><td>Resource workflows</td><td><code>resource.pipelineNamespace</code></td><td><code>pipelineNamespace</code></td><td>The resource request&#x27;s namespace</td></tr></tbody></table>
-<p>For resource workflows, when none of the Promise-level fields above are set, Kratix falls back
-to the platform-wide <a class="" href="/main/reference/kratix-config/config#resourcepipelinenamespace"><code>workflows.resourcePipelineNamespace</code></a>
-from the Kratix Config if it is set, and only then to the resource request&#x27;s own namespace.</p>
+<table><thead><tr><th>Workflow</th><th>Used first</th><th>Then</th><th>Then</th><th>Otherwise</th></tr></thead><tbody><tr><td>Promise workflows</td><td><code>promise.pipelineNamespace</code></td><td><code>pipelineNamespace</code></td><td>(no platform-wide setting)</td><td><code>kratix-platform-system</code></td></tr><tr><td>Resource workflows</td><td><code>resource.pipelineNamespace</code></td><td><code>pipelineNamespace</code></td><td><code>workflows.resourcePipelineNamespace</code> in the Kratix Config</td><td>The resource request&#x27;s namespace</td></tr></tbody></table>
+<p>A Promise-level setting always wins over the platform-wide one, so a Promise can still run its
+resource workflows in a namespace that platform users can reach.</p>
 <p>Kratix does not create these namespaces. Each one needs to exist already, or the workflow
 will not start. If the Promise workflow namespace is missing, the Promise does not become
 <code>Available</code>.</p>

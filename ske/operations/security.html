@@ -18,7 +18,7 @@
 
 
 <script src="https://app.termly.io/resource-blocker/6f1bb777-b1e3-40d9-a340-e80f132710f0?autoBlock=on"></script><link rel="stylesheet" href="/assets/css/styles.3828f343.css">
-<script src="/assets/js/runtime~main.0774bd80.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.5a4dbe0a.js" defer="defer"></script>
 <script src="/assets/js/main.a82d347f.js" defer="defer"></script>
 </head>
 <body>
@@ -60,7 +60,7 @@ explains it.</p>
 <ul>
 <li class="">Only platform admins can create or update Promises. See <a href="#who-you-are-trusting" class="">Who you are trusting</a>.</li>
 <li class="">Platform users get API access to resource requests only. See <a href="#platform-users-access" class="">Platform users&#x27; access</a>.</li>
-<li class="">Every Promise sets <a class="" href="/main/reference/workflows#workflows-namespace"><code>pipelineNamespace</code></a> to a namespace only platform admins can use. See <a href="#controlling-what-pipelines-can-do" class="">Controlling what pipelines can do</a>.</li>
+<li class="">Resource workflows run in a namespace only platform admins can use, set platform-wide with <a class="" href="/main/reference/kratix-config/config#resourcepipelinenamespace"><code>workflows.resourcePipelineNamespace</code></a>, and no Promise overrides it with a namespace platform users can reach. See <a href="#controlling-what-pipelines-can-do" class="">Controlling what pipelines can do</a>.</li>
 <li class="">Portals sign people in with OIDC where they support it, and the SKE MCP Server has per-caller RBAC on. See <a href="#controlling-who-can-make-requests" class="">Controlling who can make requests</a>.</li>
 <li class="">Only Kratix can write to State Stores. See <a href="#reviewing-what-reaches-your-clusters" class="">Reviewing what reaches your clusters</a>.</li>
 <li class="">Credentials are kept tight:<!-- -->
@@ -111,15 +111,16 @@ them to platform users. Start from the
 <a class="" href="/main/platform-concepts/auth/rbac#example-rbac-for-users-of-the-platform">RBAC examples for users of the platform</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="controlling-what-pipelines-can-do">Controlling what pipelines can do<a href="#controlling-what-pipelines-can-do" class="hash-link" aria-label="Direct link to Controlling what pipelines can do" title="Direct link to Controlling what pipelines can do" translate="no">​</a></h2>
 <p>Kratix runs each pipeline under its own service account with a small set of
-<a class="" href="/main/reference/workflows#default-permissions">default permissions</a>, and runs
-Resource workflows in the resource request&#x27;s namespace unless the Promise sets
-<a class="" href="/main/reference/workflows#workflows-namespace"><code>pipelineNamespace</code></a>.</p>
+<a class="" href="/main/reference/workflows#default-permissions">default permissions</a>. By default,
+Resource workflows run in the resource request&#x27;s namespace. For where they run
+instead when a namespace is configured, see
+<a class="" href="/main/reference/workflows#workflows-namespace">Workflows namespace</a>.</p>
 <p>Follow these practices for every Promise you install:</p>
 <ul>
 <li class=""><strong>Run Resource workflows outside platform users&#x27; namespaces.</strong> Set
-<code>pipelineNamespace</code> to a namespace that only platform admins can use. Platform
-users can then create resource requests without having any access to where
-their pipelines run.</li>
+<a class="" href="/main/reference/kratix-config/config#resourcepipelinenamespace"><code>workflows.resourcePipelineNamespace</code></a>
+in the <code>kratix</code> ConfigMap to a namespace only platform admins can use, and do not let a
+Promise override it with one platform users can reach.</li>
 <li class=""><strong>Keep platform users to resource requests.</strong> See
 <a href="#platform-users-access" class="">Platform users&#x27; access</a>.</li>
 <li class=""><strong>Review a Promise before you install it.</strong> A pipeline&#x27;s extra permissions come
