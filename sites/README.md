@@ -1,0 +1,112 @@
+# Write a page for the new Kratix and SKE sites
+
+Work in `sites/` for the Promise v1 rewrite. Changes to the current production documentation still belong in the root `docs/` directory.
+
+## Run both previews
+
+From the repository root, use Node.js 22 or later and the repository's Yarn version. Install dependencies once.
+
+```bash
+corepack enable
+yarn install --immutable
+yarn preview:inventory
+```
+
+Open `sites/inventory.md` locally. It lists each topic, product scope, owner, writing status and known production sources. It is generated and ignored by Git.
+
+Run these commands in separate terminals.
+
+```bash
+yarn preview:docs start kratix
+```
+
+```bash
+yarn preview:docs start ske
+```
+
+Open [Kratix](http://localhost:3100) and [SKE](http://localhost:3101). Both previews watch their source files. Restart after changing navigation or configuration.
+
+## Take a page
+
+1. Follow a topic link in the inventory. Edit the file under `shared/pages`, `kratix/pages` or `ske/pages`. Its directory determines who sees it. The two Quick start guides share a route but have separate sources.
+2. Replace `owner: null` with your GitHub username and set `status: writing`. The outline notice disappears automatically. Use `review` when ready for feedback and `ready` once reviewed.
+3. Fill in the suggested headings. Check the source mappings against the material you actually use. Add repository-relative paths to `sources` for any other production pages you draw from. Leave it empty for entirely new material.
+4. Re-run `yarn preview:inventory` to verify the status and owner. Review the affected products locally before opening a PR.
+
+The [shared testing guide](shared/pages/promises/build/test-a-promise.md) illustrates the pattern. Both sites show the same example. To include a section only in SKE, put these markers on separate lines in a shared Markdown file.
+
+```markdown
+<!-- SKE -->
+## Promise Testing Framework
+
+Use the [kratix test CLI](../../reference/kratix-test-cli.md) to test the pipeline.
+<!-- /SKE -->
+```
+
+Keep product-specific links inside their section. Use relative file links so the same topic works in snapshots. Keep images and imported partials under the relevant `pages/` directory. Prefix partial filenames with an underscore. Live imports from outside that directory can change historical docs.
+
+The build combines each product's pages with the shared files. It writes to `sites/kratix/docs/` and `sites/ske/docs/`. **Edits to generated files will be lost** when the next build or local server refreshes them.
+
+## Check a change
+
+```bash
+yarn preview:test
+yarn preview:inventory origin/main
+yarn preview:docs build kratix
+yarn preview:docs build ske
+yarn build
+```
+
+The inventory comparison lists every mapped topic affected by a change under the original `docs/` directory. The PR workflow writes the same report to its job summary. A change to an unmapped production page needs a manual check.
+
+Kratix always shows the latest documentation. Only SKE has a Releases and support section. Community is a direct link in the Kratix sidebar.
+
+The sections in [navigation.json](navigation.json) use paths relative to `pages/`, without extensions. Reorder entries there to preserve URLs. Only edit the navigation when the agreed structure changes. Add an entry once for both products. Empty groups disappear automatically. If adding or removing pages, update the design counts in [content.test.cjs](content.test.cjs).
+
+## Rehearse a distribution release
+
+```bash
+node sites/rehearse.cjs
+```
+
+This creates two disposable SKE snapshots in a temporary copy. It edits a shared partial and image, corrects the older snapshot and checks the rendered pages for both releases, Next and Kratix. It leaves the working sites unchanged.
+
+The version selector appears once there is a snapshot. The first real snapshot is due at the coordinated Promise v1 launch. To cut one, run the following from the repository root with the distribution version.
+
+```bash
+yarn preview:docs snapshot ske <VERSION>
+```
+
+Review `sites/ske/versions.json`, `versioned_docs/` and `versioned_sidebars/`. Latest uses the root URL, earlier releases use their version prefix, and the editable content appears under `/next/`. Correct an earlier release in its snapshot and apply relevant changes to the working source separately. Component releases do not create new snapshots.
+
+## How a merge reaches the LRE
+
+A merge to `main` builds the affected sites. Shared changes build both. Each successful build publishes its static files under `public/` on an independent branch. The commit subject records the source commit. A late build cannot overwrite a newer publication.
+
+| Preview | Output branch |
+|---|---|
+| [Kratix](https://kratix-docs.catstage.dev) | `preview-kratix` |
+| [SKE](https://ske-docs.catstage.dev) | `preview-ske` |
+
+Each LRE App runs nginx and git-sync. Every 30 seconds git-sync checks its public branch without credentials. It switches a symbolic link after a complete checkout. During a Git outage, nginx serves the last successful checkout. A new pod returns HTTP 503 until its first sync succeeds.
+
+The previews are public. Keep sensitive material out of them. Pages carry `noindex` and the preview workflow does not submit them to production search.
+
+### Check a missing update
+
+1. Check **Publish documentation previews** for the affected product. A manual run from main rebuilds both sites.
+2. Compare the latest output commit subject with the expected source revision. A product-specific change leaves the other branch alone.
+3. Allow one polling interval plus download time. If the branch is current but the page is stale, check the App logs for fetch errors.
+
+### Deploy the servers
+
+Only changes to the server or its build workflow require a new image. **Build documentation preview servers** tags each product image with the Git tree ID of `sites/server`. Before the initial LRE merge, check both output branches and confirm the App pins match the workflow summary and the worker can pull them.
+
+For a server change, update the App pins in the LRE after the image tests pass. Ordinary page edits need no image build, LRE PR or pod restart.
+
+To test publication, outage recovery and out-of-order builds with a disposable Git remote, run from the repository root with Docker running.
+
+```bash
+docker build --build-arg PRODUCT=kratix -t kratix-preview sites/server
+sites/server/test.sh kratix-preview kratix
+```

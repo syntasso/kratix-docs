@@ -6,6 +6,9 @@ on:
     # The site does not use the release digest tool, so a change to only
     # these files does not need a deploy.
     paths-ignore:
+      - sites/**
+      - .github/workflows/docs-previews.yml
+      - .github/workflows/docs-preview-server.yml
       - scripts/release-digest/**
       - .github/workflows/release-digest.yml
   workflow_dispatch:

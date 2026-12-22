@@ -1,0 +1,57 @@
+name: Publish documentation previews
+on:
+  push:
+    branches: [main]
+    paths:
+      - sites/**
+      - '!sites/server/**'
+      - static/img/kratix-*-io.svg
+      - static/img/favicon.ico
+      - .github/workflows/docs-previews.yml
+      - package.json
+      - yarn.lock
+      - babel.config.js
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    # Manual recovery must also publish only from main.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        product: [kratix, ske]
+    env:
+      PRODUCT: ${{ matrix.product }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Detect product-specific changes
+        id: affected
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          other=kratix
+          if [[ "$PRODUCT" == kratix ]]; then other=ske; fi
+          if [[ -n "$BEFORE" ]] && git diff --quiet "$BEFORE" HEAD -- sites static/img package.json yarn.lock babel.config.js .github/workflows/docs-previews.yml ":(exclude)sites/$other" ":(exclude)sites/server"; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v6
+        if: steps.affected.outputs.skip != 'true'
+        with:
+          node-version: 22
+      - name: Build the preview
+        if: steps.affected.outputs.skip != 'true'
+        run: |
+          corepack enable
+          yarn install --immutable
+          yarn preview:test
+          yarn preview:docs build "$PRODUCT"
+      - name: Publish the static site to its preview branch
+        if: steps.affected.outputs.skip != 'true'
+        run: sites/publish-preview.sh "$PRODUCT"

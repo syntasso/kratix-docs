@@ -1,0 +1,43 @@
+name: Build documentation preview servers
+on:
+  push:
+    branches: [main]
+    paths:
+      - sites/server/**
+      - .github/workflows/docs-preview-server.yml
+  pull_request:
+    paths:
+      - sites/server/**
+      - .github/workflows/docs-preview-server.yml
+      - sites/publish-preview.sh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        product: [kratix, ske]
+    env:
+      PRODUCT: ${{ matrix.product }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Tag by server source so both repositories can pin it before merge
+        run: echo "IMAGE=ghcr.io/syntasso/$PRODUCT-docs-preview:$(git rev-parse HEAD:sites/server)" >> "$GITHUB_ENV"
+      - name: Build the server and test live synchronisation
+        run: |
+          docker build --build-arg PRODUCT="$PRODUCT" -t "$IMAGE" sites/server
+          sites/server/test.sh "$IMAGE" "$PRODUCT"
+      - name: Publish the server image
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_PUSH_TOKEN }}
+        run: |
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io -u syntassodev --password-stdin
+          docker push "$IMAGE"
+          echo "Published $IMAGE" >> "$GITHUB_STEP_SUMMARY"

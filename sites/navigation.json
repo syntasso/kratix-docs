@@ -1,0 +1,214 @@
+[
+  {
+    "label": "Start here",
+    "items": [
+      "start-here/what-is-ske",
+      "start-here/what-is-kratix",
+      "start-here/kratix-vs-ske",
+      "start-here/kratix-and-other-tools",
+      "start-here/quick-start",
+      "start-here/faq"
+    ]
+  },
+  {
+    "label": "Concepts",
+    "items": [
+      "concepts/platform-as-a-product",
+      "concepts/platform-architecture",
+      "concepts/promises-and-requests",
+      "concepts/steps",
+      "concepts/how-work-reaches-your-clusters",
+      "concepts/status-and-readiness"
+    ]
+  },
+  {
+    "label": "Install and operate",
+    "items": [
+      "install-and-operate/plan-your-platform",
+      "install-and-operate/install-kratix",
+      {
+        "label": "Install SKE",
+        "items": [
+          "install-and-operate/install-ske",
+          "install-and-operate/install-ske/migrate-from-kratix-to-ske"
+        ]
+      },
+      "install-and-operate/configure-kratix",
+      "install-and-operate/add-a-destination",
+      {
+        "label": "Upgrade and roll out",
+        "items": [
+          "install-and-operate/upgrade-and-roll-out/upgrade-ske",
+          "install-and-operate/upgrade-and-roll-out/upgrade-kratix",
+          "install-and-operate/upgrade-and-roll-out/promote-promises-across-environments"
+        ]
+      },
+      {
+        "label": "Observe",
+        "items": [
+          "install-and-operate/observe/monitor-the-platform",
+          {
+            "label": "Health checks",
+            "items": [
+              "install-and-operate/observe/health-checks/watch-fleet-health",
+              "install-and-operate/observe/health-checks/install-the-health-agent",
+              "install-and-operate/observe/health-checks/add-health-checks-to-a-promise",
+              "install-and-operate/observe/health-checks/check-non-kubernetes-resources",
+              "install-and-operate/observe/health-checks/store-health-records-in-a-bucket"
+            ]
+          },
+          "install-and-operate/observe/ske-gui"
+        ]
+      },
+      "install-and-operate/back-up-and-restore",
+      "install-and-operate/troubleshoot",
+      "install-and-operate/uninstall-kratix",
+      {
+        "label": "Portal integrations",
+        "items": [
+          "install-and-operate/portal-integrations/install-the-portal-controller",
+          {
+            "label": "Backstage",
+            "items": [
+              "install-and-operate/portal-integrations/backstage/generate-backstage-entities",
+              "install-and-operate/portal-integrations/backstage/configure-backstage",
+              "install-and-operate/portal-integrations/backstage/send-resource-requests",
+              "install-and-operate/portal-integrations/backstage/customise-entities-and-templates",
+              "install-and-operate/portal-integrations/backstage/run-the-adapter-as-a-pipeline-stage",
+              "install-and-operate/portal-integrations/backstage/migrate-from-the-backstage-controller"
+            ]
+          },
+          {
+            "label": "Cortex",
+            "items": [
+              "install-and-operate/portal-integrations/cortex/generate-entities-and-workflows",
+              "install-and-operate/portal-integrations/cortex/design-your-api-for-cortex",
+              "install-and-operate/portal-integrations/cortex/send-resource-requests",
+              "install-and-operate/portal-integrations/cortex/customise-entities-and-workflows",
+              "install-and-operate/portal-integrations/cortex/migrate-from-the-cortex-controller"
+            ]
+          },
+          "install-and-operate/portal-integrations/port",
+          {
+            "label": "Portal Controller",
+            "items": [
+              "install-and-operate/portal-integrations/portal-controller/how-it-works",
+              "install-and-operate/portal-integrations/portal-controller/configure-sync-and-setup-jobs",
+              "install-and-operate/portal-integrations/portal-controller/request-ownership",
+              "install-and-operate/portal-integrations/portal-controller/troubleshoot-portal-sync"
+            ]
+          },
+          "install-and-operate/portal-integrations/backstage-without-ske"
+        ]
+      },
+      "install-and-operate/mcp-server",
+      "install-and-operate/terraform-enterprise-and-hcp",
+      "install-and-operate/production-readiness-checklist"
+    ]
+  },
+  {
+    "label": "Secure and govern",
+    "items": [
+      "secure-and-govern/governance-and-audit-overview",
+      "secure-and-govern/access-and-tenancy",
+      "secure-and-govern/permissions-ske-needs",
+      "secure-and-govern/add-guardrails-to-self-service",
+      "secure-and-govern/set-standards-for-platform-pods",
+      "secure-and-govern/high-availability",
+      "secure-and-govern/secrets-and-image-registries",
+      "secure-and-govern/audit-requests-and-changes",
+      "secure-and-govern/govern-ai-agents"
+    ]
+  },
+  {
+    "label": "Promises",
+    "items": [
+      {
+        "label": "Build",
+        "items": [
+          "promises/build/write-your-first-promise",
+          "promises/build/generate-from-helm-terraform-and-more",
+          "promises/build/turn-infrastructure-into-promises",
+          "promises/build/build-checks-into-workflows",
+          "promises/build/show-progress-and-failures",
+          "promises/build/hand-results-to-consumers",
+          "promises/build/compose-promises",
+          "promises/build/control-where-work-runs",
+          "promises/build/test-a-promise",
+          "promises/build/let-other-teams-contribute",
+          "promises/build/publish-to-the-marketplace"
+        ]
+      },
+      {
+        "label": "Version",
+        "items": [
+          "promises/version/version-a-promise",
+          "promises/version/change-a-promise-safely",
+          "promises/version/retire-a-promise"
+        ]
+      },
+      {
+        "label": "Upgrade",
+        "items": [
+          "promises/upgrade/upgrade-requests-and-children",
+          "promises/upgrade/roll-out-with-upgrade-plans",
+          "promises/upgrade/move-to-promise-v1"
+        ]
+      }
+    ]
+  },
+  {
+    "label": "Reference",
+    "items": [
+      {
+        "label": "Kratix API",
+        "items": [
+          "reference/kratix-api/promise",
+          "reference/kratix-api/resource-requests",
+          "reference/kratix-api/status-conditions",
+          "reference/kratix-api/destination",
+          "reference/kratix-api/state-stores",
+          "reference/kratix-api/healthrecord",
+          "reference/kratix-api/work-and-workplacement"
+        ]
+      },
+      {
+        "label": "Steps",
+        "items": [
+          "reference/steps/pipeline",
+          "reference/steps/manifests",
+          "reference/steps/request",
+          "reference/steps/claim",
+          "reference/steps/require"
+        ]
+      },
+      "reference/kratixconfig",
+      "reference/kratix-cli",
+      {
+        "label": "SKE API",
+        "items": [
+          "reference/ske-api/ske-operator",
+          "reference/ske-api/healthdefinition-and-healthsource",
+          "reference/ske-api/upgradeplan-and-upgraderun",
+          "reference/ske-api/pull-request-delivery",
+          "reference/ske-api/portal-controller",
+          "reference/ske-api/backstage-plugins",
+          "reference/ske-api/access-tokens"
+        ]
+      },
+      "reference/kratix-test-cli"
+    ]
+  },
+  {
+    "label": "Releases and support",
+    "items": [
+      "releases-and-support/compatibility",
+      "releases-and-support/ske-release-notes",
+      "releases-and-support/component-release-notes",
+      "releases-and-support/support-policy",
+      "releases-and-support/security-advisories",
+      "releases-and-support/deprecated-components",
+      "releases-and-support/community"
+    ]
+  }
+]

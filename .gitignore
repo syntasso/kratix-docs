@@ -35,3 +35,12 @@ lerna-debug.log*
 
 # Node version directives
 .nvmrc
+
+# Generated preview trees and reports
+/sites/*/docs/
+/sites/*/build/
+/sites/*/node_modules/
+/sites/inventory.md
+# "Build" is a writing section, including in SKE snapshots.
+!/sites/*/pages/promises/build/
+!/sites/ske/versioned_docs/*/promises/build/
