@@ -212,10 +212,9 @@ spec:
 `spec.promiseRef` and `spec.resource.metadata` cannot be changed after the
 `DryRun` is created. Create a new `DryRun` to preview different metadata.
 
-Kratix encodes the proposed labels and annotations in a temporary request
-annotation. If the encoded metadata and the request's other annotations
-exceed Kubernetes' 256 KiB limit, the preview fails. Reduce the metadata
-and create a new `DryRun`.
+Kratix puts the proposed labels and annotations directly on the temporary
+Resource Request. They must be valid Kubernetes labels and annotations.
+The live request is unchanged.
 
 ## Behaviour
 
@@ -241,6 +240,20 @@ pipeline by pipeline, and writes the summary to the dry-run Destination as
 The ephemeral Resource Request is not reconciled onto any real Destination, and
 Kratix will not update the statuses of the real Resource Request.
 
+### Inspect the temporary request
+
+For the Redis example above, run the following in the dry-run pipeline
+namespace. Replace `redis` with the resource type exposed by your Promise.
+
+```bash
+kubectl get redis -l kratix.io/dry-run-owner=preview-my-redis,kratix.io/dry-run-owner-namespace=default -o yaml
+```
+
+Look under `metadata.labels` and `metadata.annotations` on the temporary
+request. It contains the proposed values and Kratix's own metadata.
+Kratix merges in any other live labels and annotations only when preparing
+the pipeline input.
+
 ### What pipelines see
 
 In `/kratix/input/object.yaml`, pipelines see the name and namespace from
@@ -260,6 +273,10 @@ metadata cannot change which request Kratix looks up or override these labels:
 - `kratix.io/dry-run`
 - `kratix.io/dry-run-owner`
 - `kratix.io/dry-run-owner-namespace`
+
+Kratix also ignores proposed reconciliation controls such as `kratix.io/paused`,
+`kratix.io/manual-reconciliation` and `kratix.io/workflow-suspended`, and
+reserves its tracing and live request lookup annotations.
 
 To preview a metadata-only change, copy the live spec into `spec.resource.spec`
 and supply the proposed labels or annotations. The preview runs the configure
@@ -342,7 +359,7 @@ previews.
 | Condition | Status | Reason | Meaning |
 | --- | --- | --- | --- |
 | `Completed` | `True` | `SummaryWritten` | The run finished and the summary was written. |
-| `Completed` | `False` | `PipelineFailed` | A pipeline failed. `message` carries the detail. |
+| `Completed` | `False` | `PipelineFailed` | The preview failed. Check `message` for details, including invalid request metadata or pipeline errors. |
 | `ComponentsSucceeded` | `True` or `False` | | Compound Promises only. See [Compound Promises](#compound-promises). |
 
 An absent `Completed` condition means the run has not finished.
