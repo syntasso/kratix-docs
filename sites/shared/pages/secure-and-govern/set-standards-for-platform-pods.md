@@ -1,9 +1,9 @@
 ---
 title: "Set standards for platform pods"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## Labels
 

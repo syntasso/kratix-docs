@@ -1,9 +1,9 @@
 ---
 title: "Steps"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## Kinds of step
 

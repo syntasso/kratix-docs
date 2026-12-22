@@ -1,9 +1,9 @@
 ---
 title: "Build checks into workflows"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## Permission checks
 

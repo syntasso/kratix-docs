@@ -1,10 +1,10 @@
 ---
 title: "Monitor the platform"
-owner: null
-status: placeholder
 sources:
   - docs/main/03-reference/20-observability.md
 ---
+
+<!-- TODO -->
 
 ## Metrics
 
@@ -14,4 +14,6 @@ sources:
 
 <!-- SKE -->
 ## Usage and value metrics
+
+<!-- TODO -->
 <!-- /SKE -->

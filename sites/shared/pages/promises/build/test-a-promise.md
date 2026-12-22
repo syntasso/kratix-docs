@@ -1,11 +1,11 @@
 ---
 title: "Test a Promise"
-owner: null
-status: placeholder
 sources:
   - docs/ske/04-build-and-evolve-promises/01-overview.mdx
   - docs/main/03-reference/21-dry-run.md
 ---
+
+<!-- TODO -->
 
 ## Preview with dry runs
 
@@ -17,6 +17,8 @@ For example, suppose the Promise generates a PersistentVolumeClaim. Preview an i
 
 <!-- SKE -->
 ## Promise Testing Framework
+
+<!-- TODO -->
 
 Use the [kratix test CLI](../../reference/kratix-test-cli.md) to test the pipeline with the same request before you promote it.
 <!-- /SKE -->

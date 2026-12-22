@@ -1,9 +1,9 @@
 ---
 title: "Compose Promises"
-owner: null
-status: placeholder
 sources: [docs/main/04-guides/05-compound-promises.mdx]
 ---
+
+<!-- TODO -->
 
 ## Request child Promises
 

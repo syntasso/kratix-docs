@@ -1,9 +1,9 @@
 ---
 title: "Kratix vs SKE"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## Feature comparison
 

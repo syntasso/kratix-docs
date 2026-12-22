@@ -1,9 +1,9 @@
 ---
 title: "Add guardrails to self-service"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## Control what pipelines can do
 
@@ -11,6 +11,8 @@ sources: []
 
 <!-- SKE -->
 ## Approve with pull requests
+
+<!-- TODO -->
 <!-- /SKE -->
 
 ## Gate deletion

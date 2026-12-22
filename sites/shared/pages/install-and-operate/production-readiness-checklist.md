@@ -1,9 +1,9 @@
 ---
 title: "Production readiness checklist"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## Secure, resilient, observed, safe to change
 

@@ -1,9 +1,9 @@
 ---
 title: "Show progress and failures"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## Report status in the Promise
 

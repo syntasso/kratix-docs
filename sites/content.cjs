@@ -3,7 +3,7 @@ const path = require('node:path')
 const yaml = require('js-yaml')
 
 const products = ['kratix', 'ske']
-const statuses = ['placeholder', 'writing', 'review', 'ready']
+const todo = /^<!-- TODO -->\r?$/m
 
 function readPages() {
   const pages = []
@@ -15,12 +15,12 @@ function readPages() {
       const text = fs.readFileSync(path.join(dir, file), 'utf8')
       const header = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/)
       if (!header) throw Error('Missing front matter in ' + source)
-      const {title, owner, status, sources} = yaml.load(header[1])
-      if (!title || !statuses.includes(status) || !(owner === null || typeof owner === 'string')
-          || !Array.isArray(sources) || !sources.every(s => typeof s === 'string' && s.startsWith('docs/'))) {
-        throw Error('Check title, owner, status and sources in ' + source)
+      const {title, sources} = yaml.load(header[1])
+      if (!title || !Array.isArray(sources) || !sources.every(s => typeof s === 'string' && s.startsWith('docs/'))) {
+        throw Error('Check title and sources in ' + source)
       }
-      pages.push({scope, source, id: file.replace(/\.mdx?$/, ''), title, owner, status, sources})
+      const progress = writingProgress(text.slice(header[0].length), source)
+      pages.push({scope, source, id: file.replace(/\.mdx?$/, ''), title, sources, ...progress})
     }
   }
   return pages
@@ -53,19 +53,34 @@ function sidebar(product, pages = readPages()) {
   return {docs: items}
 }
 
-function resolveSections(text, product, file) {
+function mapSections(text, file, render) {
   const result = text.replace(/^<!-- SKE -->\r?\n([\s\S]*?)^<!-- \/SKE -->\r?$/gm,
-    (_, section) => product === 'ske' ? section : '')
+    (_, section) => render(section))
   if (/<!--\s*\/?SKE\s*-->/i.test(result)) throw Error('Unpaired SKE markers in ' + file)
   return result
+}
+
+function writingProgress(text, file) {
+  const sections = []
+  const page = mapSections(text, file, section => {
+    const title = section.match(/^## (.+)$/m)?.[1] || 'SKE section'
+    sections.push({title, todo: todo.test(section)})
+    return ''
+  })
+  return {todo: todo.test(page), sections}
+}
+
+function resolveSections(text, product, file) {
+  const page = mapSections(text, file, section => product === 'ske'
+    ? section.replace(todo, '> **Outline** · This SKE section is waiting for content.\n')
+    : '')
+  return page.replace(todo, '> **Outline** · This page is waiting for content.\n')
 }
 
 // Keep imports and images beside each page so docs:version copies the entire dependency tree.
 function compose(product) {
   if (!products.includes(product)) throw Error('Choose kratix or ske')
-  const pages = readPages()
-  sidebar(product, pages)
-  const status = new Map(pages.map(p => [p.source, p.status]))
+  sidebar(product)
   const output = path.join(__dirname, product, 'docs')
   const written = new Set()
   for (const scope of ['shared', product]) {
@@ -78,12 +93,7 @@ function compose(product) {
       const dest = path.join(output, file)
       let content = fs.readFileSync(src)
       if (/\.mdx?$/.test(file)) {
-        let text = resolveSections(content.toString(), product, src)
-        if (status.get(scope + '/pages/' + file) === 'placeholder') {
-          text = text.replace(/^(---\r?\n[\s\S]*?\r?\n---\r?\n)/,
-            '$1\n> **Outline** · This page is waiting for content.\n\n')
-        }
-        content = Buffer.from(text)
+        content = Buffer.from(resolveSections(content.toString(), product, src))
       }
       if (fs.existsSync(dest) && content.equals(fs.readFileSync(dest))) continue
       fs.mkdirSync(path.dirname(dest), {recursive: true})
@@ -96,4 +106,4 @@ function compose(product) {
   }
 }
 
-module.exports = {products, statuses, readPages, sidebar, resolveSections, compose}
+module.exports = {products, readPages, sidebar, resolveSections, writingProgress, compose}

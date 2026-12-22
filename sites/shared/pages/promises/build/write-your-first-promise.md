@@ -1,9 +1,9 @@
 ---
 title: "Write your first Promise"
-owner: null
-status: placeholder
 sources: [docs/main/04-guides/04-writing-a-promise.mdx]
 ---
+
+<!-- TODO -->
 
 ## Design the API
 

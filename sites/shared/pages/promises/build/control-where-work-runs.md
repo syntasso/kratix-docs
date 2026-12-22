@@ -1,9 +1,9 @@
 ---
 title: "Control where work runs"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## Destination selectors
 
@@ -11,4 +11,6 @@ sources: []
 
 <!-- SKE -->
 ## Terraform workspaces
+
+<!-- TODO -->
 <!-- /SKE -->

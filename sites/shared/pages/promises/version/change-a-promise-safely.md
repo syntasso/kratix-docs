@@ -1,9 +1,9 @@
 ---
 title: "Change a Promise safely"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## Keep existing requests working
 

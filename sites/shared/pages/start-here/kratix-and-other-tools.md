@@ -1,9 +1,9 @@
 ---
 title: "Kratix and other tools"
-owner: null
-status: placeholder
 sources: []
 ---
+
+<!-- TODO -->
 
 ## Terraform
 

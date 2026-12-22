@@ -1,10 +1,10 @@
 ---
 title: "Access and tenancy"
-owner: null
-status: placeholder
 sources:
   - docs/main/05-platform-concepts/06-multi-tenancy.mdx
 ---
+
+<!-- TODO -->
 
 ## Kubernetes authentication
 
