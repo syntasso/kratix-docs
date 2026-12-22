@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunk_kratix_docs_ske=globalThis.webpackChunk_kratix_docs_ske||[]).push([[5742],{7093(s){s.exports=JSON.parse('{"name":"docusaurus-plugin-content-docs","id":"default"}')}}]);
