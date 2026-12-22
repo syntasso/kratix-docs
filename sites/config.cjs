@@ -19,6 +19,8 @@ module.exports = function config(product) {
     onBrokenLinks: 'throw',
     onBrokenAnchors: 'throw',
     markdown: {hooks: {onBrokenMarkdownLinks: 'throw'}},
+    customFields: {product},
+    plugins: [[require.resolve('./export/plugin.cjs'), {product}]],
     presets: [['classic', {
       blog: false, pages: false, sitemap: false,
       docs: {

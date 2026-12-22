@@ -9,3 +9,11 @@ html[data-theme='dark'] {
 .markdown > blockquote:first-of-type {
   border-inline-start-color: var(--ifm-color-primary);
 }
+.docs-exports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-block: 1rem;
+  font-size: 0.9rem;
+}

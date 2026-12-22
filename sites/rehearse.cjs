@@ -1,5 +1,6 @@
 // Exercise snapshots in an isolated copy. Never edit a contributor's working pages or snapshots.
 const assert = require('node:assert/strict')
+const tar = require('tar')
 const {execFileSync} = require('node:child_process')
 const fs = require('node:fs')
 const os = require('node:os')
@@ -15,7 +16,7 @@ const run = (...args) => execFileSync(process.execPath, [path.join(copy, 'run.cj
 const read = file => fs.readFileSync(file, 'utf8')
 function setExample(value) {
   fs.writeFileSync(partial, 'Example ' + value + '\n')
-  fs.writeFileSync(asset, '<svg width="12" height="12" xmlns="http://www.w3.org/2000/svg"><title>' + value + '</title></svg>')
+  fs.writeFileSync(asset, '<svg width="12" height="12" xmlns="http://www.w3.org/2000/svg"><title>' + value + '</title><!--' + 'x'.repeat(12000) + '--></svg>')
 }
 function verify(product, version, expected) {
   const file = path.join(copy, product, 'build', version, topic, 'index.html')
@@ -24,6 +25,31 @@ function verify(product, version, expected) {
   assert.equal(html.includes('id="promise-testing-framework"'), product === 'ske')
   assert.ok(html.includes('href="/' + (version ? version + '/' : '') + 'promises/build/write-your-first-promise/'))
   assert.match(html, /name="robots" content="noindex/)
+  assert.match(html, /Copy as Markdown/)
+  const root = path.join(copy, product, 'build', version)
+  const md = read(path.join(root, topic + '.md'))
+  assert.ok(md.includes('Example ' + expected))
+  assert.equal(md.includes('Promise Testing Framework'), product === 'ske')
+  assert.match(md, /## Preview with dry runs/)
+  assert.doesNotMatch(md, /import Example|<Example|hash-link/)
+  assert.ok(read(path.join(root, 'llms.txt')).includes(topic + '.md'))
+  assert.ok(read(path.join(root, 'llms-full.txt')).includes(md))
+  assert.ok(!read(path.join(root, 'reference/llms.txt')).includes(topic + '.md'))
+  assert.ok(!fs.existsSync(path.join(root, 'start-here/quick-start.md')))
+  assert.ok(html.includes('type="text/markdown"'))
+  const unpacked = fs.mkdtempSync(path.join(temp, 'unpacked-'))
+  tar.x({cwd: unpacked, file: path.join(root, 'docs.tar.gz'), sync: true})
+  const local = read(path.join(unpacked, topic + '.md'))
+  assert.ok(local.includes('Example ' + expected))
+  assert.ok(local.includes('](write-your-first-promise.md)'))
+  assert.ok(read(path.join(unpacked, 'llms-full.txt')).includes('](promises/build/write-your-first-promise.md)'))
+  assert.ok(read(path.join(unpacked, 'schemas/promise-v1alpha1.md')).includes('](promise-v1alpha1.json)'))
+  assert.ok(fs.existsSync(path.join(unpacked, 'schemas/promise-v1alpha1.json')))
+  assert.equal(fs.existsSync(path.join(unpacked, 'schemas/upgradeplan-v1alpha1.json')), product === 'ske')
+  const image = read(path.join(unpacked, topic + '.md')).match(/!\[Example\]\(([^)]+)\)/)?.[1]
+  assert.ok(image && image.includes('assets/'), md.slice(-300))
+  const original = expected === 'corrected' ? 'first' : expected
+  assert.ok(read(path.resolve(unpacked, path.dirname(topic), image)).includes('<title>' + original + '</title>'))
 }
 
 try {
@@ -34,6 +60,8 @@ try {
     filter: file => !/^(ske|kratix)\/(build|docs|node_modules|\.docusaurus|versions\.json|versioned_docs|versioned_sidebars)$/
       .test(path.relative(__dirname, file)),
   })
+  const related = path.join(path.dirname(source), 'write-your-first-promise.md')
+  for (const file of [source, related]) fs.writeFileSync(file, read(file).replaceAll('<!-- TODO -->', ''))
   fs.appendFileSync(source, '\nimport Example from "./_example.mdx"\n\n<Example />\n\n![Example](./example.svg)\n')
   setExample('first')
   run('snapshot', 'ske', '0.0.1')

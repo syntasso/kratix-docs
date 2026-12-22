@@ -80,7 +80,10 @@ function resolveSections(text, product, file) {
 // Keep imports and images beside each page so docs:version copies the entire dependency tree.
 function compose(product) {
   if (!products.includes(product)) throw Error('Choose kratix or ske')
-  sidebar(product)
+  const pages = readPages()
+  sidebar(product, pages)
+  const outlines = new Set(pages.filter(p => p.todo ||
+    (product === 'ske' && p.sections.some(section => section.todo))).map(p => p.source))
   const output = path.join(__dirname, product, 'docs')
   const written = new Set()
   for (const scope of ['shared', product]) {
@@ -93,7 +96,11 @@ function compose(product) {
       const dest = path.join(output, file)
       let content = fs.readFileSync(src)
       if (/\.mdx?$/.test(file)) {
-        content = Buffer.from(resolveSections(content.toString(), product, src))
+        let text = resolveSections(content.toString(), product, src)
+        if (outlines.has(scope + '/pages/' + file)) {
+          text = text.replace(/^---\r?\n/, '---\npreviewOutline: true\n')
+        }
+        content = Buffer.from(text)
       }
       if (fs.existsSync(dest) && content.equals(fs.readFileSync(dest))) continue
       fs.mkdirSync(path.dirname(dest), {recursive: true})
