@@ -176,7 +176,7 @@ it to `spec.resource.spec`. Kratix no longer accepts the old format.
 
 Before upgrading, keep Dry Run enabled, delete the old `DryRun` objects and wait
 for Kratix to finish cleaning them up. **Do not delete the live Resource
-Requests.** After upgrading, recreate the previews using the new format.
+Requests.** After upgrading, recreate the `DryRun` objects using the new format.
 
 :::
 
@@ -279,13 +279,14 @@ Kratix also ignores proposed reconciliation controls such as `kratix.io/paused`,
 reserves its tracing and live request lookup annotations.
 
 To preview a metadata-only change, copy the live spec into `spec.resource.spec`
-and supply the proposed labels or annotations. The preview runs the configure
-workflow. On the live request, only a spec change triggers that run automatically.
-Changing ordinary labels or annotations alone does not. You can still
+and supply the proposed labels or annotations. The dry run executes the
+configure workflow. On the live request, only a spec change triggers that
+workflow automatically. Changing ordinary labels or annotations alone does
+not. You can still
 [request a manual run](/main/reference/resources/reconciliation-labels#manual-reconciliation).
 
-Editing a completed `DryRun` does not rerun it. Create a new `DryRun` for
-each preview.
+Editing a completed `DryRun` does not start another dry run. Create a new
+`DryRun` instead.
 
 ### Deleting a DryRun
 
@@ -359,7 +360,7 @@ previews.
 | Condition | Status | Reason | Meaning |
 | --- | --- | --- | --- |
 | `Completed` | `True` | `SummaryWritten` | The run finished and the summary was written. |
-| `Completed` | `False` | `PipelineFailed` | The preview failed. Check `message` for details, including invalid request metadata or pipeline errors. |
+| `Completed` | `False` | `PipelineFailed` | The dry run failed. Check `message` for details, including invalid request metadata or pipeline errors. |
 | `ComponentsSucceeded` | `True` or `False` | | Compound Promises only. See [Compound Promises](#compound-promises). |
 
 An absent `Completed` condition means the run has not finished.
@@ -395,7 +396,7 @@ previews the spec, labels and annotations the parent's workflow emitted for
 that component.
 
 If the parent's workflow emits different labels or annotations for the same
-component while the preview is running, Kratix cannot update the child's
+component during the dry run, Kratix cannot update the child's
 immutable metadata. The parent reports `Completed: False`. Create a new parent
 `DryRun` to preview the changed component.
 
@@ -421,7 +422,7 @@ pipeline crash-loops never reports a condition at all.
 
 ### Previewing a change to an existing Resource Request
 
-This preview changes the size of `my-redis` from `small` to `large` and passes
+This `DryRun` previews resizing `my-redis` from `small` to `large` and passes
 the pull request number and commit to the pipelines:
 
 ```yaml
