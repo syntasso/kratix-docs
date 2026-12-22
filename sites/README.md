@@ -81,11 +81,32 @@ Review `sites/ske/versions.json`, `versioned_docs/` and `versioned_sidebars/`. L
 
 ## How a merge reaches the LRE
 
-The preview workflow on main publishes images for affected products. Shared edits build both. Each preview has its own App request in the LRE. Renovate checks the tags every three hours and proposes patch updates for automatic merge after checks. Argo CD reconciles the new pins.
+A merge to `main` builds the affected sites. Shared changes build both. Each successful build publishes its static files under `public/` on an independent branch. The commit subject records the source commit. A late build cannot overwrite a newer publication.
 
-- [Kratix preview](https://kratix-docs.catstage.dev)
-- [SKE preview](https://ske-docs.catstage.dev)
+| Preview | Output branch |
+|---|---|
+| [Kratix](https://kratix-docs.catstage.dev) | `preview-kratix` |
+| [SKE](https://ske-docs.catstage.dev) | `preview-ske` |
 
-These addresses are public. Keep sensitive material out of the previews. Pages carry `noindex` and the preview workflow does not submit them to production search.
+Each LRE App runs nginx and git-sync. Every 30 seconds git-sync checks its public branch without credentials. It switches a symbolic link after a complete checkout. During a Git outage, nginx serves the last successful checkout. A new pod returns HTTP 503 until its first sync succeeds.
 
-For the initial deployment, publish the docs images first. Verify the worker can pull both GHCR packages and check the tags in the workflow summary against the App pins before merging the LRE change. Each tag uses `v0.1.<workflow run number>`. If a run fails or is skipped, use the first successful tags. A manual run on main rebuilds both images.
+The previews are public. Keep sensitive material out of them. Pages carry `noindex` and the preview workflow does not submit them to production search.
+
+### Check a missing update
+
+1. Check **Publish documentation previews** for the affected product. A manual run from main rebuilds both sites.
+2. Compare the latest output commit subject with the expected source revision. A product-specific change leaves the other branch alone.
+3. Allow one polling interval plus download time. If the branch is current but the page is stale, check the App logs for fetch errors.
+
+### Deploy the servers
+
+Only changes to the server or its build workflow require a new image. **Build documentation preview servers** tags each product image with the Git tree ID of `sites/server`. Before the initial LRE merge, check both output branches and confirm the App pins match the workflow summary and the worker can pull them.
+
+For a server change, update the App pins in the LRE after the image tests pass. Ordinary page edits need no image build, LRE PR or pod restart.
+
+To test publication, outage recovery and out-of-order builds with a disposable Git remote, run from the repository root with Docker running.
+
+```bash
+docker build --build-arg PRODUCT=kratix -t kratix-preview sites/server
+sites/server/test.sh kratix-preview kratix
+```

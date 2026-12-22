@@ -8,6 +8,7 @@ on:
     paths-ignore:
       - sites/**
       - .github/workflows/docs-previews.yml
+      - .github/workflows/docs-preview-server.yml
       - scripts/release-digest/**
       - .github/workflows/release-digest.yml
   workflow_dispatch:

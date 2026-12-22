@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - sites/**
+      - '!sites/server/**'
       - static/img/kratix-*-io.svg
       - static/img/favicon.ico
       - .github/workflows/docs-previews.yml
@@ -13,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   preview:
@@ -26,7 +27,6 @@ jobs:
         product: [kratix, ske]
     env:
       PRODUCT: ${{ matrix.product }}
-      IMAGE: ghcr.io/syntasso/${{ matrix.product }}-docs-preview:v0.1.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -38,30 +38,20 @@ jobs:
         run: |
           other=kratix
           if [[ "$PRODUCT" == kratix ]]; then other=ske; fi
-          if [[ -n "$BEFORE" ]] && git diff --quiet "$BEFORE" HEAD -- sites static/img package.json yarn.lock babel.config.js .github/workflows/docs-previews.yml ":(exclude)sites/$other"; then
+          if [[ -n "$BEFORE" ]] && git diff --quiet "$BEFORE" HEAD -- sites static/img package.json yarn.lock babel.config.js .github/workflows/docs-previews.yml ":(exclude)sites/$other" ":(exclude)sites/server"; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-node@v6
         if: steps.affected.outputs.skip != 'true'
         with:
           node-version: 22
-      - name: Build and smoke test the preview
+      - name: Build the preview
         if: steps.affected.outputs.skip != 'true'
         run: |
           corepack enable
           yarn install --immutable
           yarn preview:test
           yarn preview:docs build "$PRODUCT"
-          docker build -f sites/Dockerfile -t "$IMAGE" "sites/$PRODUCT/build"
-          id=$(docker run -d -p 127.0.0.1:8080:8080 "$IMAGE")
-          trap 'docker stop "$id"' EXIT
-          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/promises/build/test-a-promise/ -o /tmp/topic.html
-          grep -q 'name="robots" content="noindex' /tmp/topic.html
-      - name: Publish the tested image for the LRE
+      - name: Publish the static site to its preview branch
         if: steps.affected.outputs.skip != 'true'
-        env:
-          REGISTRY_TOKEN: ${{ secrets.REGISTRY_PUSH_TOKEN }}
-        run: |
-          echo "$REGISTRY_TOKEN" | docker login ghcr.io -u syntassodev --password-stdin
-          docker push "$IMAGE"
-          echo "Published $IMAGE from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+        run: sites/publish-preview.sh "$PRODUCT"
