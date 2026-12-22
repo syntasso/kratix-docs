@@ -254,8 +254,12 @@ new ones. Omitted keys keep their live values.
 the labels Kratix sets for the dry run.
 
 Labels and annotations on the `DryRun` itself are not inherited. Proposed
-metadata cannot override the `kratix.io/dry-run` or `kratix.io/dry-run-owner`
-labels or change which request Kratix looks up.
+metadata cannot change which request Kratix looks up or override these labels:
+
+- `kratix.io/promise-name`
+- `kratix.io/dry-run`
+- `kratix.io/dry-run-owner`
+- `kratix.io/dry-run-owner-namespace`
 
 To preview a metadata-only change, copy the live spec into `spec.resource.spec`
 and supply the proposed labels or annotations. The preview runs the configure
@@ -372,6 +376,11 @@ an ordinary workload in the pipeline's output. Kratix raises a child `DryRun` fo
 each labelled request and folds their summaries into the parent's. Each child
 previews the spec, labels and annotations the parent's workflow emitted for
 that component.
+
+If the parent's workflow emits different labels or annotations for the same
+component while the preview is running, Kratix cannot update the child's
+immutable metadata. The parent reports `Completed: False`. Create a new parent
+`DryRun` to preview the changed component.
 
 `status.components` reports one entry per component, each with `promise`,
 `request`, `namespace`, `dryRun`, `phase` (`Pending`, `Succeeded` or `Failed`)
