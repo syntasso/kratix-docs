@@ -29,8 +29,15 @@ function itemsIn(column: Column) {
 
 function newestFirst(a: RoadmapItem, b: RoadmapItem) {
   return (
-    b.completed.localeCompare(a.completed) || a.id.localeCompare(b.id)
+    (b.completed ?? "").localeCompare(a.completed ?? "") ||
+    a.id.localeCompare(b.id)
   );
+}
+
+// The data contract only allows http and https links. Checked here too, so a
+// bad link in the data can't become a javascript: link.
+function isWebLink(url: string | undefined) {
+  return /^https?:\/\//.test(url ?? "");
 }
 
 function Section({ heading, children }) {
@@ -43,14 +50,17 @@ function Section({ heading, children }) {
 }
 
 function Tags({ item }: { item: RoadmapItem }) {
-  const tags = [...(item.products ?? []), item.releaseLevel].filter(Boolean);
+  const tags = [
+    ...(item.products ?? []).map((product) => ["product", product]),
+    ...(item.releaseLevel ? [["level", item.releaseLevel]] : []),
+  ];
   if (tags.length === 0) {
     return null;
   }
   return (
     <ul className={styles.tags}>
-      {tags.map((tag) => (
-        <li key={tag} className={styles.tag}>
+      {tags.map(([kind, tag]) => (
+        <li key={`${kind}-${tag}`} className={styles.tag}>
           {tag}
         </li>
       ))}
@@ -89,12 +99,12 @@ function ItemDetails({ item }: { item: RoadmapItem }) {
             <p className={styles.text}>{item.summary}</p>
           </Section>
         )}
-        {item.announcement && (
+        {isWebLink(item.announcement) && (
           <Section heading="Announcement">
             <Link href={item.announcement}>Read the announcement</Link>
           </Section>
         )}
-        {item.docs ? (
+        {isWebLink(item.docs) ? (
           <Section heading="Technical docs">
             <Link href={item.docs}>Read the docs</Link>
           </Section>
@@ -155,7 +165,12 @@ function useOpenItemFromHash(shipped: RoadmapItem[], showAll: () => void) {
 
   useEffect(() => {
     const onHash = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
+      let id: string;
+      try {
+        id = decodeURIComponent(window.location.hash.slice(1));
+      } catch {
+        return;
+      }
       if (shipped.findIndex((item) => item.id === id) >= SHIPPED_SHOWN) {
         showAll();
       }
@@ -183,7 +198,7 @@ export default function RoadmapPage(): JSX.Element {
       element.open = true;
     }
     element.scrollIntoView();
-  }, [target, showAllShipped]);
+  }, [target]);
 
   const shownShipped = showAllShipped
     ? shipped

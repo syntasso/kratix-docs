@@ -21,6 +21,21 @@ test('the build uses roadmap.json when it exists, otherwise the sample', () => {
   assert.equal(roadmapDataPath(dir), path.join(dir, 'src/data/roadmap.json'));
 });
 
+test('a change of data file invalidates the webpack cache', () => {
+  const plugin = require('../plugins/roadmap-data.cjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'roadmap-'));
+  fs.mkdirSync(path.join(dir, 'src/data'), {recursive: true});
+  const version = () => {
+    const config = {cache: {type: 'filesystem', version: 'base'}};
+    plugin({siteDir: dir}).configureWebpack(config);
+    return config.cache.version;
+  };
+  const sampleVersion = version();
+  fs.writeFileSync(path.join(dir, 'src/data/roadmap.json'), '{}');
+  assert.notEqual(version(), sampleVersion);
+  assert.match(version(), /^base/);
+});
+
 test('the type-only file is not a route', () => {
   assert.match(read('docusaurus.config.js'), /exclude: \[[^\]]*"\*\*\/types\.ts"/);
 });

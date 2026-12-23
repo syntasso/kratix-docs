@@ -12,8 +12,14 @@ function roadmapDataPath(siteDir) {
 function roadmapData(context) {
   return {
     name: 'roadmap-data',
-    configureWebpack() {
-      return {resolve: {alias: {'@roadmap/data': roadmapDataPath(context.siteDir)}}};
+    configureWebpack(config) {
+      const data = roadmapDataPath(context.siteDir);
+      // Webpack's persistent cache does not notice an alias change, so a
+      // build after the real file appears could still show the sample.
+      if (config.cache && config.cache.version !== undefined) {
+        config.cache.version += '-' + path.basename(data);
+      }
+      return {resolve: {alias: {'@roadmap/data': data}}};
     },
   };
 }
