@@ -112,6 +112,7 @@ test('the built page shows the columns, counts and shipped items', {skip: !fs.ex
   assert.match(text, new RegExp(`${count('shipped')} epics, most recent first\\.`));
   assert.match(text, /Show all shipped/);
   assert.match(text, /Last updated \d{1,2} \w+ \d{4}/);
+  assert.match(html, /href="mailto:feedback@syntasso\.io"/);
   assert.doesNotMatch(html, /<a[^>]*href="\/roadmap"[^>]*>Roadmap<\/a>/, 'navbar link is hidden until approved');
   const shipped = sample.items.filter(i => i.column === 'shipped').sort((a, b) => b.completed.localeCompare(a.completed));
   const positions = shipped.slice(0, 6).map(i => html.indexOf(`id="${i.id}"`));
