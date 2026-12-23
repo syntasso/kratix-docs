@@ -98,7 +98,26 @@ test('data that fails the schema is not written and the log names only the item 
   assert.notEqual(result.code, 0);
   assert.ok(!fs.existsSync(result.out));
   assert.match(result.log, /\/items\/0\/column/);
-  assert.doesNotMatch(result.log, /someday|secret plan/);
+  assert.doesNotMatch(result.log, /someday|secret plan| must /);
+});
+
+test('a schema error path stops at the field, so a key inside a field is never logged', async () => {
+  const loose = structuredClone(schema);
+  loose.properties.items.items.properties.meta = { type: 'object', additionalProperties: { type: 'string' } };
+  const data = roadmap([{ id: 'item-1', title: 'Sample: plan', column: 'now', meta: { [BLOCKED]: 5 } }]);
+  const result = await run(files({ data, schemaFile: loose }));
+  assert.notEqual(result.code, 0);
+  assert.match(result.log, /\/items\/0\/meta /);
+  assert.doesNotMatch(result.log, /zorblax/i);
+});
+
+test('items the term check cannot read fail even when the schema allows them', async () => {
+  const data = roadmap([{ id: 'item-1', title: 'Sample: plan', column: 'now', meta: { [BLOCKED]: { note: BLOCKED } } }]);
+  const result = await run(files({ data, schemaFile: {} }));
+  assert.notEqual(result.code, 0);
+  assert.ok(!fs.existsSync(result.out));
+  assert.match(result.log, /\/items\/0 has a field that is not text/);
+  assert.doesNotMatch(result.log, /zorblax/i);
 });
 
 test('data with no items fails the schema at the top level', async () => {
@@ -111,12 +130,14 @@ test('a blocked term fails the check, names the item and field, and is never log
   const data = roadmap([
     { id: 'item-1', title: 'Sample: faster builds', column: 'now', summary: `Built with ZOR\u00ADBLAX-widgets in mind.` },
     { id: 'item-2', title: `Sample: ${BLOCKED} plan`, column: 'later' },
+    { id: 'item-3', title: 'Sample: costs', column: 'next', summary: 'For \uFF3A\uFF4F\uFF52\uFF42\uFF4C\uFF41\uFF58 Widgets.' },
   ]);
   const result = await run(files({ data }));
   assert.notEqual(result.code, 0);
   assert.ok(!fs.existsSync(result.out));
   assert.match(result.log, /"Sample: faster builds" \(item-1\), field summary/);
   assert.match(result.log, /item item-2, field title/);
+  assert.match(result.log, /\(item-3\), field summary/);
   assert.doesNotMatch(result.log, /zorblax|widgets|in mind/i);
 });
 
@@ -144,6 +165,25 @@ test('an unreachable API fails without writing data', async () => {
   assert.match(result.log, /Could not download .*: request failed/);
 });
 
+test('a download that never answers times out', async () => {
+  const server = http.createServer(() => {});
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'roadmap-')), 'roadmap.json');
+  const env = { ...process.env, ROADMAP_API_URL: `http://127.0.0.1:${server.address().port}`, ROADMAP_READ_TOKEN: 'test-token', ROADMAP_FETCH_TIMEOUT_MS: '200' };
+  const result = await new Promise(resolve => {
+    execFile(process.execPath, [script, out], { env, timeout: 10000 }, (error, stdout, stderr) => resolve({ error, log: stdout + stderr }));
+  });
+  server.closeAllConnections();
+  server.close();
+  assert.equal(result.error.code, 1, result.log);
+  assert.ok(!fs.existsSync(out));
+  assert.match(result.log, /Could not download .*: request failed/);
+});
+
+test('real data written by a local run is git-ignored', () => {
+  assert.match(fs.readFileSync(path.join(root, '.gitignore'), 'utf8'), /^\/src\/data\/roadmap\.json$/m);
+});
+
 test('a missing token fails without downloading', async () => {
   const result = await run(files(), { token: '' });
   assert.notEqual(result.code, 0);
@@ -152,7 +192,7 @@ test('a missing token fails without downloading', async () => {
 });
 
 test('data that is not JSON fails without logging it', async () => {
-  const result = await run(files({ data: '{"items": [{"title": "Zorblax' }));
+  const result = await run(files({ data: '{"title": Zorblax}' }));
   assert.notEqual(result.code, 0);
   assert.ok(!fs.existsSync(result.out));
   assert.match(result.log, /roadmap.json is not valid JSON/);
@@ -177,7 +217,7 @@ test('deploy.yml runs on roadmap-published and checks the approved data before d
   const deployStep = steps.findIndex(s => s.run && s.run.includes('yarn deploy'));
   assert.ok(fetch >= 0 && fetch < deployStep);
   assert.equal(steps[fetch].env.ROADMAP_READ_TOKEN, '${{ secrets.ROADMAP_READ_TOKEN }}');
-  assert.ok(!steps.slice(fetch + 1, deployStep + 1).some(s => s['continue-on-error'] || s.if));
+  assert.ok(!steps.slice(fetch, deployStep + 1).some(s => s['continue-on-error'] || s.if));
 });
 
 test('only the deploy gets the roadmap token, and no workflow here gets the Notion token', () => {

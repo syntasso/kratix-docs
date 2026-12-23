@@ -18,22 +18,25 @@ const REF = 'main';
 const DATA = 'public-roadmap/data/roadmap.json';
 const SCHEMA = 'public-roadmap/data/roadmap.schema.json';
 const TERMS = 'public-roadmap/blocked-terms.json';
+const TIMEOUT_MS = Number(process.env.ROADMAP_FETCH_TIMEOUT_MS) || 60000;
 
 async function download(apiUrl, token, file) {
-  let res;
+  let res, text;
   try {
+    // The timeout also covers reading the body, so a stalled download fails instead of hanging.
     res = await fetch(`${apiUrl}/repos/${REPO}/contents/${file}?ref=${REF}`, {
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: 'application/vnd.github.raw+json',
         'X-GitHub-Api-Version': '2022-11-28',
       },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
+    text = await res.text();
   } catch {
     throw new Error(`Could not download ${file}: request failed`);
   }
   if (!res.ok) throw new Error(`Could not download ${file}: HTTP ${res.status}`);
-  const text = await res.text();
   try {
     return JSON.parse(text);
   } catch {
@@ -45,7 +48,23 @@ async function download(apiUrl, token, file) {
 function schemaErrors(schema, data) {
   const validate = new Ajv({ allErrors: true }).compile(schema);
   if (validate(data)) return [];
-  return validate.errors.map(e => `${DATA} does not match the schema at ${e.instancePath || '/'} (${e.keyword})`);
+  // Paths stop at /items/<n>/<field>: anything deeper could be a key taken from the data.
+  return validate.errors.map(e => {
+    const where = e.instancePath.split('/').slice(0, 4).join('/') || '/';
+    return `${DATA} does not match the schema at ${where} (${e.keyword})`;
+  });
+}
+
+// The term check reads only strings and lists of strings, so anything else must not get past it,
+// whatever the schema allows.
+function unreadableFields(data) {
+  if (!Array.isArray(data.items)) return [`${DATA} has no list of items`];
+  return data.items.flatMap((item, i) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return [`/items/${i} is not an object`];
+    // Named by position only: the schema did not limit the field names, so they could hold a term.
+    const readable = Object.values(item).every(v => typeof v === 'string' || (Array.isArray(v) && v.every(t => typeof t === 'string')));
+    return readable ? [] : [`/items/${i} has a field that is not text the blocked-terms check can read`];
+  });
 }
 
 // Returns each term found as a whole word, ignoring case, in a string field of an item.
@@ -93,9 +112,10 @@ async function fetchAndCheck({ apiUrl, token, out }) {
   if (!Array.isArray(terms) || !terms.length || !terms.every(t => typeof t === 'string')) {
     return [`${TERMS} is not a non-empty list of terms`];
   }
-  // The schema rules out fields the term check would not look at, such as nested objects.
   const errors = schemaErrors(schema, data);
   if (errors.length) return errors;
+  const unreadable = unreadableFields(data);
+  if (unreadable.length) return unreadable;
   const blocked = describeMatches(findBlockedTerms(data.items, terms));
   if (blocked.length) return blocked;
   fs.mkdirSync(path.dirname(out), { recursive: true });
