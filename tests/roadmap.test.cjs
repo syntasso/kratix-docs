@@ -110,7 +110,7 @@ test('the built page shows the columns, counts and shipped items', {skip: !fs.ex
 // :root, so a :root default would win over the dark value.
 test('theme-dependent roadmap colours are not set on :root', {skip: !fs.existsSync(page) && 'run yarn build first'}, () => {
   const css = fs.readdirSync(path.join(root, 'build/assets/css')).map(f => fs.readFileSync(path.join(root, 'build/assets/css', f), 'utf8')).join('');
-  for (const rule of css.match(/[^{}]+\{[^{}]*--roadmap-item-bg[^{}]*\}/g)) {
+  for (const rule of css.match(/[^{}]+\{[^{}]*--roadmap-item-bg:[^{}]*\}/g)) {
     assert.match(rule.split('{')[0], /data-theme/, rule.slice(0, 80));
   }
 });
