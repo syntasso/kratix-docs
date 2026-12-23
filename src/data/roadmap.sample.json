@@ -1,0 +1,146 @@
+{
+  "syncedAt": "2026-11-30T07:00:12.000Z",
+  "items": [
+    {
+      "id": "0b6f1c2e-0000-4000-8000-000000000001",
+      "title": "Sample: Faster widget reconciliation",
+      "column": "now",
+      "products": ["Kratix", "SKE"],
+      "releaseLevel": "Beta",
+      "started": "2026-10-05",
+      "userStory": "As a platform engineer, I want widgets to reconcile in seconds, so that my users are not left waiting.",
+      "summary": "An invented item that shows every optional field a Now item can have.",
+      "docs": "https://example.com/docs/widget-reconciliation"
+    },
+    {
+      "id": "0b6f1c2e-0000-4000-8000-000000000002",
+      "title": "Sample: Gadget dashboard",
+      "column": "now",
+      "summary": "An invented item with no products, release level, start date, user story or docs."
+    },
+    {
+      "id": "0b6f1c2e-0000-4000-8000-000000000003",
+      "title": "Sample: Sprocket health checks",
+      "column": "next",
+      "products": ["SKE"],
+      "releaseLevel": "Alpha",
+      "userStory": "As a platform engineer, I want to see when a sprocket is unhealthy, so that I can fix it before my users notice.",
+      "summary": "An invented Next item with docs already published.",
+      "docs": "https://example.com/docs/sprocket-health"
+    },
+    {
+      "id": "0b6f1c2e-0000-4000-8000-000000000004",
+      "title": "Sample: Gizmo import wizard",
+      "column": "next",
+      "products": ["SKA"],
+      "userStory": "As an application developer, I want to import my gizmos in one step, so that I can start using the platform quickly."
+    },
+    {
+      "id": "0b6f1c2e-0000-4000-8000-000000000005",
+      "title": "Sample: Doohickey audit trail",
+      "column": "next",
+      "products": ["Kratix"],
+      "releaseLevel": "GA",
+      "summary": "An invented Next item with no user story and no docs."
+    },
+    { "id": "0b6f1c2e-0000-4000-8000-000000000006", "title": "Sample: Thingamajig templates", "column": "later" },
+    { "id": "0b6f1c2e-0000-4000-8000-000000000007", "title": "Sample: Whatsit cost reports", "column": "later" },
+    { "id": "0b6f1c2e-0000-4000-8000-000000000008", "title": "Sample: Contraption marketplace", "column": "later" },
+    { "id": "0b6f1c2e-0000-4000-8000-000000000009", "title": "Sample: Widget multi-region support", "column": "later" },
+    {
+      "id": "0b6f1c2e-0000-4000-8000-000000000010",
+      "title": "Sample: Widget pipeline retries",
+      "column": "shipped",
+      "products": ["Kratix", "SKE"],
+      "releaseLevel": "GA",
+      "completed": "2026-11-20",
+      "releasedIn": "Widget Operator v2.4.0, Gadget CLI v0.9.1",
+      "userStory": "As a platform engineer, I want failed widget pipelines to retry, so that a brief outage does not need me.",
+      "summary": "An invented shipped item that shows every optional field a shipped item can have.",
+      "announcement": "https://example.com/blog/widget-pipeline-retries",
+      "docs": "https://example.com/docs/widget-pipeline-retries"
+    },
+    {
+      "id": "0b6f1c2e-0000-4000-8000-000000000011",
+      "title": "Sample: Gadget status page",
+      "column": "shipped",
+      "completed": "2026-11-02",
+      "summary": "An invented shipped item with no products, release level, release, user story, announcement or docs."
+    },
+    {
+      "id": "0b6f1c2e-0000-4000-8000-000000000012",
+      "title": "Sample: Sprocket labels",
+      "column": "shipped",
+      "products": ["SKE"],
+      "releaseLevel": "Beta",
+      "completed": "2026-10-15",
+      "releasedIn": "Sprocket Manager v1.3",
+      "docs": "https://example.com/docs/sprocket-labels"
+    },
+    {
+      "id": "0b6f1c2e-0000-4000-8000-000000000013",
+      "title": "Sample: Gizmo single sign-on",
+      "column": "shipped",
+      "products": ["SKA"],
+      "completed": "2026-09-28",
+      "releasedIn": "Gizmo Gateway v0.4.2",
+      "userStory": "As an application developer, I want to sign in once, so that I do not have to manage another password.",
+      "announcement": "https://example.com/blog/gizmo-single-sign-on"
+    },
+    {
+      "id": "0b6f1c2e-0000-4000-8000-000000000014",
+      "title": "Sample: Doohickey export",
+      "column": "shipped",
+      "products": ["Kratix"],
+      "releaseLevel": "GA",
+      "completed": "2026-09-01",
+      "releasedIn": "Doohickey Service v3.0",
+      "summary": "An invented shipped item.",
+      "docs": "https://example.com/docs/doohickey-export"
+    },
+    {
+      "id": "0b6f1c2e-0000-4000-8000-000000000015",
+      "title": "Sample: Thingamajig quotas",
+      "column": "shipped",
+      "products": ["SKE"],
+      "completed": "2026-08-14",
+      "releasedIn": "Widget Operator v2.1",
+      "summary": "An invented shipped item.",
+      "announcement": "https://example.com/blog/thingamajig-quotas",
+      "docs": "https://example.com/docs/thingamajig-quotas"
+    },
+    {
+      "id": "0b6f1c2e-0000-4000-8000-000000000016",
+      "title": "Sample: Whatsit search",
+      "column": "shipped",
+      "products": ["Kratix", "SKE", "SKA"],
+      "releaseLevel": "Alpha",
+      "completed": "2026-07-03",
+      "releasedIn": "Whatsit Indexer v0.2",
+      "summary": "An invented shipped item, older than the six newest.",
+      "docs": "https://example.com/docs/whatsit-search"
+    },
+    {
+      "id": "0b6f1c2e-0000-4000-8000-000000000017",
+      "title": "Sample: Contraption dry runs",
+      "column": "shipped",
+      "products": ["SKE"],
+      "completed": "2026-06-19",
+      "releasedIn": "Contraption Runner v1.0",
+      "summary": "An invented shipped item, older than the six newest."
+    },
+    {
+      "id": "0b6f1c2e-0000-4000-8000-000000000018",
+      "title": "Sample: Widget dark mode",
+      "column": "shipped",
+      "products": ["SKA"],
+      "releaseLevel": "GA",
+      "completed": "2026-05-07",
+      "releasedIn": "Gadget CLI v0.7",
+      "userStory": "As an application developer, I want a dark theme, so that I can work comfortably at night.",
+      "summary": "The oldest invented shipped item.",
+      "announcement": "https://example.com/blog/widget-dark-mode",
+      "docs": "https://example.com/docs/widget-dark-mode"
+    }
+  ]
+}

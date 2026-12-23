@@ -50,6 +50,17 @@ const config = {
                     // remarkPlugins: [abbr],
                     routeBasePath: '/',
                 },
+                pages: {
+                    // The defaults, plus src/pages/roadmap/types.ts, which
+                    // holds only types and is not a page.
+                    exclude: [
+                        "**/_*.{js,jsx,ts,tsx,md,mdx}",
+                        "**/_*/**",
+                        "**/*.test.{js,jsx,ts,tsx}",
+                        "**/__tests__/**",
+                        "**/types.ts",
+                    ],
+                },
                 // uncomment to add the blog section to the website
                 blog: {
                     blogSidebarTitle: 'All posts',
@@ -71,6 +82,7 @@ const config = {
 
     plugins: [
         "docusaurus-plugin-sass",
+        require.resolve("./plugins/roadmap-data.cjs"),
         require.resolve("docusaurus-plugin-image-zoom"),
         [
             "@docusaurus/plugin-client-redirects",
@@ -246,6 +258,11 @@ const config = {
                     {
                         to: "ske",
                         label: "Enterprise",
+                        position: "left",
+                    },
+                    {
+                        to: "roadmap",
+                        label: "Roadmap",
                         position: "left",
                     },
                     {

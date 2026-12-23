@@ -44,3 +44,6 @@ lerna-debug.log*
 # "Build" is a writing section, including in SKE snapshots.
 !/sites/*/pages/promises/build/
 !/sites/ske/versioned_docs/*/promises/build/
+
+# Real roadmap data, fetched at deploy from the private roadmap repository
+/src/data/roadmap.json
