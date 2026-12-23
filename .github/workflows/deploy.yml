@@ -12,6 +12,9 @@ on:
       - scripts/release-digest/**
       - .github/workflows/release-digest.yml
   workflow_dispatch:
+  # Sent by syntasso/roadmap when an approved roadmap.json is merged to main.
+  repository_dispatch:
+    types: [roadmap-published]
 
 # The push to gh-pages is done with the deploy key, so the token only needs
 # read access for the initial checkout.
@@ -34,6 +37,13 @@ jobs:
       - run: |
           corepack enable
           yarn install
+      # The approved roadmap data lives in the private syntasso/roadmap repo
+      # and is never committed here. If it can't be downloaded, or fails the
+      # schema or blocked-terms check, this step fails and nothing deploys.
+      - name: Fetch and check the approved roadmap data
+        env:
+          ROADMAP_READ_TOKEN: ${{ secrets.ROADMAP_READ_TOKEN }}
+        run: node scripts/roadmap-data/fetch-roadmap-data.cjs src/data/roadmap.json
       - name: Set up gh-pages deploy key
         run: |
           mkdir -p ~/.ssh
