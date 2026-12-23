@@ -45,5 +45,5 @@ lerna-debug.log*
 !/sites/*/pages/promises/build/
 !/sites/ske/versioned_docs/*/promises/build/
 
-# Approved roadmap data, fetched at deploy time. Never commit it here.
+# Real roadmap data, fetched at deploy from the private roadmap repository
 /src/data/roadmap.json
