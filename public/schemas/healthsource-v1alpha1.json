@@ -1,0 +1,226 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "HealthSource (platform.syntasso.io/v1alpha1)",
+  "$comment": "Extracted from https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml (SHA-256 1a89dbd5c99cc18097397fb0bb6e2e557d2ac97d18936255d49ec6ebf233f8cd). Kubernetes admission rules still apply.",
+  "description": "HealthSource is the Schema for the healthsources API. It names a place to read health\nrecords from: one bucket, one prefix, one credential. It is not a destination. A single\nsource may carry records written by many destinations, and destinations reporting on the\nsame resource stay distinct because their object keys differ.",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string",
+      "const": "platform.syntasso.io/v1alpha1"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string",
+      "const": "HealthSource"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "spec defines the desired state of HealthSource",
+      "properties": {
+        "bucket": {
+          "description": "bucket describes the object store health records are read from.",
+          "properties": {
+            "authMethod": {
+              "description": "authMethod selects how the reader authenticates against the object store.\naccessKey and sharedKey read credentials from secretRef; IAM uses the ambient\ninstance identity. sharedKey is azure's only method, and azure's only.\n\nNo schema default: omitted means accessKey under generic and sharedKey under\nazure, and a schema default cannot depend on another field.",
+              "enum": [
+                "accessKey",
+                "IAM",
+                "sharedKey"
+              ],
+              "type": "string"
+            },
+            "bucketName": {
+              "description": "bucketName is the bucket (for azure: the container) health records are read from.",
+              "type": "string"
+            },
+            "endpoint": {
+              "description": "endpoint is the address of the object store. Under generic it is a bare host,\nwithout a scheme. Under azure it is the storage-account URL\n(https://<account>.blob.core.windows.net, or Azurite's path-style\nhttp://host:port/<account>); a bare host gets https unless insecure is set.",
+              "type": "string"
+            },
+            "insecure": {
+              "description": "insecure connects over HTTP rather than HTTPS. Under azure it applies only when\nthe endpoint omits a scheme; an endpoint that spells one keeps it.",
+              "type": "boolean"
+            },
+            "provider": {
+              "default": "generic",
+              "description": "provider selects the object store dialect: generic for any S3-compatible store,\nazure for Azure Blob Storage.",
+              "enum": [
+                "generic",
+                "azure"
+              ],
+              "type": "string"
+            },
+            "secretRef": {
+              "description": "secretRef names the Secret holding the credentials for this source, with keys\naccessKeyID and secretAccessKey (accessKey) or accountKey (sharedKey). Required\nfor every authMethod except IAM, which ignores it.\n\nThe credential only needs permission to list and get objects under spec.path.",
+              "properties": {
+                "name": {
+                  "description": "name is unique within a namespace to reference a secret resource.",
+                  "type": "string"
+                },
+                "namespace": {
+                  "description": "namespace defines the space within which the secret name must be unique.",
+                  "type": "string"
+                }
+              },
+              "type": "object",
+              "x-kubernetes-map-type": "atomic"
+            },
+            "useDualStack": {
+              "description": "useDualStack opts in to Amazon's dual-stack endpoints. Off by default because they\nare unreachable from IPv4-only VPCs. No effect on non-Amazon endpoints.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "bucketName",
+            "endpoint"
+          ],
+          "type": "object",
+          "x-kubernetes-validations": [
+            {
+              "message": "secretRef is required when authMethod is accessKey or sharedKey",
+              "rule": "(has(self.authMethod) && self.authMethod == 'IAM') || has(self.secretRef)"
+            },
+            {
+              "message": "provider azure supports only authMethod sharedKey",
+              "rule": "self.provider != 'azure' || !has(self.authMethod) || self.authMethod == 'sharedKey'"
+            },
+            {
+              "message": "authMethod sharedKey requires provider azure",
+              "rule": "!has(self.authMethod) || self.authMethod != 'sharedKey' || self.provider == 'azure'"
+            },
+            {
+              "message": "useDualStack is not supported when provider is azure",
+              "rule": "self.provider != 'azure' || !has(self.useDualStack) || !self.useDualStack"
+            }
+          ]
+        },
+        "path": {
+          "description": "path is the prefix within the bucket to read, matching the path the health agents\nwriting here are configured with. Everything below it is read recursively, so the\nprefix may hold a directory per destination or health record files directly.\n\nKeep the prefix tight. The reader can only discover that a key is not a health\nrecord by fetching it, so a prefix that also covers unrelated objects costs a\nfetch per unrelated object each time one of them changes.",
+          "type": "string"
+        },
+        "pollInterval": {
+          "default": "10m",
+          "description": "pollInterval is how often the source is listed.\n\nA pointer because encoding/json ignores omitempty on a struct: a non-pointer\nserialises unset as \"0s\", which the floor below rejects, so the default could\nnever apply for a typed client.",
+          "type": "string",
+          "x-kubernetes-validations": [
+            {
+              "message": "pollInterval must be at least 1s",
+              "rule": "duration(self) >= duration('1s')"
+            }
+          ]
+        }
+      },
+      "required": [
+        "bucket"
+      ],
+      "type": "object"
+    },
+    "status": {
+      "description": "status defines the observed state of HealthSource",
+      "properties": {
+        "conditions": {
+          "description": "conditions represent the current state of the HealthSource.\n\nReady is True once a poll has read the source and applied everything in it. False\ncarries a reason naming the thing at fault, so that the next place to look is the\nreason rather than the logs. A poll that works clears it.",
+          "items": {
+            "description": "Condition contains details for one aspect of the current state of this API Resource.",
+            "properties": {
+              "lastTransitionTime": {
+                "description": "lastTransitionTime is the last time the condition transitioned from one status to another.\nThis should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "message": {
+                "description": "message is a human readable message indicating details about the transition.\nThis may be an empty string.",
+                "maxLength": 32768,
+                "type": "string"
+              },
+              "observedGeneration": {
+                "description": "observedGeneration represents the .metadata.generation that the condition was set based upon.\nFor instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date\nwith respect to the current state of the instance.",
+                "format": "int64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reason": {
+                "description": "reason contains a programmatic identifier indicating the reason for the condition's last transition.\nProducers of specific condition types may define expected values and meanings for this field,\nand whether the values are considered a guaranteed API.\nThe value should be a CamelCase string.\nThis field may not be empty.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "pattern": "^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$",
+                "type": "string"
+              },
+              "status": {
+                "description": "status of the condition, one of True, False, Unknown.",
+                "enum": [
+                  "True",
+                  "False",
+                  "Unknown"
+                ],
+                "type": "string"
+              },
+              "type": {
+                "description": "type of condition in CamelCase or in foo.example.com/CamelCase.",
+                "maxLength": 316,
+                "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "lastTransitionTime",
+              "message",
+              "reason",
+              "status",
+              "type"
+            ],
+            "type": "object"
+          },
+          "type": "array",
+          "x-kubernetes-list-map-keys": [
+            "type"
+          ],
+          "x-kubernetes-list-type": "map"
+        },
+        "lastPollTime": {
+          "description": "lastPollTime is when the source was last listed, successfully or not.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "lastSuccessfulPollTime": {
+          "description": "lastSuccessfulPollTime is when a poll last read the source and applied what it read.\nUnlike lastPollTime it does not move when a poll fails, so the gap between the two\nis how long the records from this source have been stale.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "observedGeneration": {
+          "description": "observedGeneration is the generation of the spec the last poll acted on.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "recordsApplied": {
+          "description": "recordsApplied is the number of records the last poll applied. Only records whose\nobject revision changed are fetched and applied, so a steady state polls to zero.",
+          "type": "integer"
+        },
+        "recordsFailed": {
+          "description": "recordsFailed is the number of keys the last poll could not read or parse.",
+          "type": "integer"
+        },
+        "recordsObserved": {
+          "description": "recordsObserved is the number of keys the last successful listing returned. Counts\nrather than lists, so that status does not grow with the size of the fleet.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "spec"
+  ],
+  "type": "object",
+  "x-kubernetes-validations": [
+    {
+      "message": "metadata.name must be at most 63 characters: it labels every record this source applies",
+      "rule": "size(self.metadata.name) <= 63"
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+[
+  {
+    "kind": "BucketStateStore",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml",
+    "sha256": "1a89dbd5c99cc18097397fb0bb6e2e557d2ac97d18936255d49ec6ebf233f8cd",
+    "file": "bucketstatestore-v1alpha1.json"
+  },
+  {
+    "kind": "Destination",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml",
+    "sha256": "1a89dbd5c99cc18097397fb0bb6e2e557d2ac97d18936255d49ec6ebf233f8cd",
+    "file": "destination-v1alpha1.json"
+  },
+  {
+    "kind": "DryRun",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml",
+    "sha256": "1a89dbd5c99cc18097397fb0bb6e2e557d2ac97d18936255d49ec6ebf233f8cd",
+    "file": "dryrun-v1alpha1.json"
+  },
+  {
+    "kind": "GitStateStore",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml",
+    "sha256": "1a89dbd5c99cc18097397fb0bb6e2e557d2ac97d18936255d49ec6ebf233f8cd",
+    "file": "gitstatestore-v1alpha1.json"
+  },
+  {
+    "kind": "HealthDefinition",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/k8s-health-agent/v0.16.12/k8s-health-agent.yaml",
+    "sha256": "8661c9b19ea03fed1e5ecc12b9ae85324cf939b6c4d9cd5a31a382c57ce50b15",
+    "file": "healthdefinition-v1alpha1.json"
+  },
+  {
+    "kind": "HealthRecord",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml",
+    "sha256": "1a89dbd5c99cc18097397fb0bb6e2e557d2ac97d18936255d49ec6ebf233f8cd",
+    "file": "healthrecord-v1alpha1.json"
+  },
+  {
+    "kind": "HealthSource",
+    "apiVersion": "platform.syntasso.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml",
+    "sha256": "1a89dbd5c99cc18097397fb0bb6e2e557d2ac97d18936255d49ec6ebf233f8cd",
+    "file": "healthsource-v1alpha1.json"
+  },
+  {
+    "kind": "HealthState",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/k8s-health-agent/v0.16.12/k8s-health-agent.yaml",
+    "sha256": "8661c9b19ea03fed1e5ecc12b9ae85324cf939b6c4d9cd5a31a382c57ce50b15",
+    "file": "healthstate-v1alpha1.json"
+  },
+  {
+    "kind": "Kratix",
+    "apiVersion": "platform.syntasso.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske-operator/v0.41.0/ske-operator-distribution.yaml",
+    "sha256": "162b052b0d772a6de3c34ee53370639cf349d4608ab11fde78e19ff46d21183f",
+    "file": "kratix-v1alpha1.json"
+  },
+  {
+    "kind": "PortalCustomization",
+    "apiVersion": "platform.syntasso.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske-portal-controller/v0.18.4/ske-portal-controller.yaml",
+    "sha256": "9326c9aed94215194385e106fb08c6fe06c591c8c7c8762db3a537063862c5f9",
+    "file": "portalcustomization-v1alpha1.json"
+  },
+  {
+    "kind": "Promise",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml",
+    "sha256": "1a89dbd5c99cc18097397fb0bb6e2e557d2ac97d18936255d49ec6ebf233f8cd",
+    "file": "promise-v1alpha1.json"
+  },
+  {
+    "kind": "PromiseRelease",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml",
+    "sha256": "1a89dbd5c99cc18097397fb0bb6e2e557d2ac97d18936255d49ec6ebf233f8cd",
+    "file": "promiserelease-v1alpha1.json"
+  },
+  {
+    "kind": "PromiseRevision",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml",
+    "sha256": "1a89dbd5c99cc18097397fb0bb6e2e557d2ac97d18936255d49ec6ebf233f8cd",
+    "file": "promiserevision-v1alpha1.json"
+  },
+  {
+    "kind": "ResourceBinding",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml",
+    "sha256": "1a89dbd5c99cc18097397fb0bb6e2e557d2ac97d18936255d49ec6ebf233f8cd",
+    "file": "resourcebinding-v1alpha1.json"
+  },
+  {
+    "kind": "SKEIntegration",
+    "apiVersion": "platform.syntasso.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske-operator/v0.41.0/ske-operator-distribution.yaml",
+    "sha256": "162b052b0d772a6de3c34ee53370639cf349d4608ab11fde78e19ff46d21183f",
+    "file": "skeintegration-v1alpha1.json"
+  },
+  {
+    "kind": "UpgradePlan",
+    "apiVersion": "platform.syntasso.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml",
+    "sha256": "1a89dbd5c99cc18097397fb0bb6e2e557d2ac97d18936255d49ec6ebf233f8cd",
+    "file": "upgradeplan-v1alpha1.json"
+  },
+  {
+    "kind": "UpgradeRun",
+    "apiVersion": "platform.syntasso.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml",
+    "sha256": "1a89dbd5c99cc18097397fb0bb6e2e557d2ac97d18936255d49ec6ebf233f8cd",
+    "file": "upgraderun-v1alpha1.json"
+  },
+  {
+    "kind": "Work",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml",
+    "sha256": "1a89dbd5c99cc18097397fb0bb6e2e557d2ac97d18936255d49ec6ebf233f8cd",
+    "file": "work-v1alpha1.json"
+  },
+  {
+    "kind": "WorkPlacement",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml",
+    "sha256": "1a89dbd5c99cc18097397fb0bb6e2e557d2ac97d18936255d49ec6ebf233f8cd",
+    "file": "workplacement-v1alpha1.json"
+  }
+]

@@ -1,0 +1,29 @@
+# SKE · Next (unreleased)
+
+> This index contains completed pages and field summaries for served API versions.
+
+[Combined text](/llms-full.txt)
+
+## Released API schemas
+
+[Schema catalogue and release sources](/schemas/index.json)
+
+- [BucketStateStore (platform.kratix.io/v1alpha1)](/schemas/bucketstatestore-v1alpha1.md)
+- [Destination (platform.kratix.io/v1alpha1)](/schemas/destination-v1alpha1.md)
+- [DryRun (platform.kratix.io/v1alpha1)](/schemas/dryrun-v1alpha1.md)
+- [GitStateStore (platform.kratix.io/v1alpha1)](/schemas/gitstatestore-v1alpha1.md)
+- [HealthDefinition (platform.kratix.io/v1alpha1)](/schemas/healthdefinition-v1alpha1.md)
+- [HealthRecord (platform.kratix.io/v1alpha1)](/schemas/healthrecord-v1alpha1.md)
+- [HealthSource (platform.syntasso.io/v1alpha1)](/schemas/healthsource-v1alpha1.md)
+- [HealthState (platform.kratix.io/v1alpha1)](/schemas/healthstate-v1alpha1.md)
+- [Kratix (platform.syntasso.io/v1alpha1)](/schemas/kratix-v1alpha1.md)
+- [PortalCustomization (platform.syntasso.io/v1alpha1)](/schemas/portalcustomization-v1alpha1.md)
+- [Promise (platform.kratix.io/v1alpha1)](/schemas/promise-v1alpha1.md)
+- [PromiseRelease (platform.kratix.io/v1alpha1)](/schemas/promiserelease-v1alpha1.md)
+- [PromiseRevision (platform.kratix.io/v1alpha1)](/schemas/promiserevision-v1alpha1.md)
+- [ResourceBinding (platform.kratix.io/v1alpha1)](/schemas/resourcebinding-v1alpha1.md)
+- [SKEIntegration (platform.syntasso.io/v1alpha1)](/schemas/skeintegration-v1alpha1.md)
+- [UpgradePlan (platform.syntasso.io/v1alpha1)](/schemas/upgradeplan-v1alpha1.md)
+- [UpgradeRun (platform.syntasso.io/v1alpha1)](/schemas/upgraderun-v1alpha1.md)
+- [Work (platform.kratix.io/v1alpha1)](/schemas/work-v1alpha1.md)
+- [WorkPlacement (platform.kratix.io/v1alpha1)](/schemas/workplacement-v1alpha1.md)

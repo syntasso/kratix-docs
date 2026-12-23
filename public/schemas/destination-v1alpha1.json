@@ -1,0 +1,175 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Destination (platform.kratix.io/v1alpha1)",
+  "$comment": "Extracted from https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml (SHA-256 1a89dbd5c99cc18097397fb0bb6e2e557d2ac97d18936255d49ec6ebf233f8cd). Kubernetes admission rules still apply.",
+  "description": "Destination is the Schema for the Destinations API",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string",
+      "const": "platform.kratix.io/v1alpha1"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string",
+      "const": "Destination"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "DestinationSpec defines the desired state of Destination.",
+      "properties": {
+        "cleanup": {
+          "default": "none",
+          "description": "cleanup can be set to either:\n- none (default): no cleanup after removing the destination\n- all: workplacements and statestore contents will be removed after removing the destination",
+          "enum": [
+            "none",
+            "all"
+          ],
+          "type": "string"
+        },
+        "filepath": {
+          "default": {
+            "mode": "nestedByMetadata"
+          },
+          "description": "The filepath mode to use when writing files to the destination.",
+          "properties": {
+            "filename": {
+              "description": "If filepath.mode is set to aggregatedYAML, this field can be set to\nspecify the filename of the aggregated YAML file.  Defaults to\n\"aggregated.yaml\"",
+              "type": "string"
+            },
+            "mode": {
+              "description": "filepath.mode can be set to either:\n- nestedByMetadata (default): files from the pipeline will be placed in a nested directory structure\n- aggregatedYAML: all files from all pipelines will be aggregated into a single YAML file\n- none: file from the pipeline will be placed in a flat directory structure\nfilepath.mode is immutable",
+              "enum": [
+                "nestedByMetadata",
+                "aggregatedYAML",
+                "none"
+              ],
+              "type": "string",
+              "x-kubernetes-validations": [
+                {
+                  "message": "filepath.mode is immutable",
+                  "rule": "self == oldSelf"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "initWorkloads": {
+          "default": {},
+          "description": "InitWorkloads controls whether Kratix writes initial placeholder files to the StateStore for this Destination",
+          "properties": {
+            "enabled": {
+              "default": true,
+              "description": "When true, Kratix will write initial directory structure to the StateStore on Destination creation",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "path": {
+          "description": "Path within StateStore to write documents, this will be appended to any\nspecficed Spec.Path provided in the referenced StateStore.\nThe Path structure will be:\n  <StateStore.Spec.Path>/<Destination.Spec.Path>/\nKratix may create other subdirectories, depending on the Filepath.mode you select.\nTo write to the root of the StateStore.Spec.Path, set Path to \".\" or \"/\".\nDefaults to the Destination name",
+          "type": "string"
+        },
+        "stateStoreRef": {
+          "description": "Reference to the StateStore (GitStateStore or BucketStateStore) used to persist resources for this Destination",
+          "properties": {
+            "kind": {
+              "description": "Kind of the StateStore resource. Must be either BucketStateStore or GitStateStore",
+              "enum": [
+                "BucketStateStore",
+                "GitStateStore"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "description": "Name of the StateStore resource",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "type": "object"
+        },
+        "strictMatchLabels": {
+          "description": "By default, Kratix will schedule works without labels to all destinations\n(for promise dependencies) or to a random destination (for resource\nrequests). If StrictMatchLabels is true, Kratix will only schedule works\nto this destination if it can be selected by the Promise's\ndestinationSelectors. An empty label set on the work won't be scheduled\nto this destination, unless the destination label set is also empty",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "status": {
+      "description": "DestinationStatus defines the observed state of Destination",
+      "properties": {
+        "conditions": {
+          "description": "Current conditions of the Destination. Includes a Ready condition indicating whether the StateStore is accessible",
+          "items": {
+            "description": "Condition contains details for one aspect of the current state of this API Resource.",
+            "properties": {
+              "lastTransitionTime": {
+                "description": "lastTransitionTime is the last time the condition transitioned from one status to another.\nThis should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "message": {
+                "description": "message is a human readable message indicating details about the transition.\nThis may be an empty string.",
+                "maxLength": 32768,
+                "type": "string"
+              },
+              "observedGeneration": {
+                "description": "observedGeneration represents the .metadata.generation that the condition was set based upon.\nFor instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date\nwith respect to the current state of the instance.",
+                "format": "int64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reason": {
+                "description": "reason contains a programmatic identifier indicating the reason for the condition's last transition.\nProducers of specific condition types may define expected values and meanings for this field,\nand whether the values are considered a guaranteed API.\nThe value should be a CamelCase string.\nThis field may not be empty.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "pattern": "^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$",
+                "type": "string"
+              },
+              "status": {
+                "description": "status of the condition, one of True, False, Unknown.",
+                "enum": [
+                  "True",
+                  "False",
+                  "Unknown"
+                ],
+                "type": "string"
+              },
+              "type": {
+                "description": "type of condition in CamelCase or in foo.example.com/CamelCase.",
+                "maxLength": 316,
+                "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "lastTransitionTime",
+              "message",
+              "reason",
+              "status",
+              "type"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind"
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "HealthDefinition (platform.kratix.io/v1alpha1)",
+  "$comment": "Extracted from https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/k8s-health-agent/v0.16.12/k8s-health-agent.yaml (SHA-256 8661c9b19ea03fed1e5ecc12b9ae85324cf939b6c4d9cd5a31a382c57ce50b15). Kubernetes admission rules still apply.",
+  "description": "HealthDefinition is the Schema for the healthdefinitions API.",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string",
+      "const": "platform.kratix.io/v1alpha1"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string",
+      "const": "HealthDefinition"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "HealthDefinitionSpec defines the desired state of HealthDefinition.",
+      "properties": {
+        "input": {
+          "type": "string"
+        },
+        "promiseRef": {
+          "description": "Name of the promise",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "promiseVersion": {
+          "description": "Version of the Promise this HealthDefinition checks.",
+          "type": "string"
+        },
+        "resourceRef": {
+          "properties": {
+            "generation": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            },
+            "namespace": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "namespace"
+          ],
+          "type": "object"
+        },
+        "schedule": {
+          "default": "0 */6 * * *",
+          "type": "string"
+        },
+        "workflow": {
+          "type": "object",
+          "x-kubernetes-preserve-unknown-fields": true
+        }
+      },
+      "required": [
+        "promiseRef",
+        "schedule"
+      ],
+      "type": "object"
+    },
+    "status": {
+      "description": "HealthDefinitionStatus defines the observed state of HealthDefinition.",
+      "type": "object"
+    }
+  },
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind"
+  ]
+}

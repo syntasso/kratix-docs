@@ -1,1 +1,0 @@
-"use strict";(globalThis.webpackChunk_kratix_docs_ske=globalThis.webpackChunk_kratix_docs_ske||[]).push([[9647],{3531(s,e,r){r.r(e),r.d(e,{default:()=>l});r(4041);var a=r(3640),c=r(7473),t=r(8582),u=r(8150),i=r(6270),k=r(1085);function l(s){return(0,k.jsx)(t.e3,{className:(0,a.A)(c.G.wrapper.docsPages),children:(0,k.jsx)(i.A,{children:(0,u.v)(s.route.routes)})})}}}]);

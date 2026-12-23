@@ -1,0 +1,317 @@
+# SKE · Next (unreleased)
+
+> This index contains completed pages and field summaries for served API versions.
+
+# BucketStateStore
+
+SKE · Next (unreleased) · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/bucketstatestore-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.authMethod` (string) Authentication method used to access the StateStore. Default to accessKey; options are accessKey and IAM.
+- `spec.bucketName` (string, required) Name of the bucket; required field.
+- `spec.delivery` (object) Delivery selects how documents reach this StateStore.
+- `spec.endpoint` (string, required) Endpoint to access the bucket. Required field.
+- `spec.insecure` (boolean) Toggle to turn off or on SSL verification when connecting to the bucket.
+- `spec.path` (string) Path within the StateStore to write documents. This path should be allocated to Kratix as it will create, update, and delete files within this path. Path structure begins with provided path and ends with namespaced destination name: <StateStore.Spec.Path>/<Destination.Spec.Path>/<Destination.Metadata.Namespace>/<Destination.Metadata.Name>/
+- `spec.secretRef` (object) SecretRef specifies the Secret containing authentication credentials
+- `spec.useDualStack` (boolean) Toggle to use AWS S3 dual-stack (IPv4/IPv6) endpoints. Only has an effect on Amazon S3 endpoints; ignored by other S3-compatible providers. Defaults to false, meaning the endpoint is used exactly as configured.
+
+
+# Destination
+
+SKE · Next (unreleased) · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/destination-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.cleanup` (string) cleanup can be set to either: - none (default): no cleanup after removing the destination - all: workplacements and statestore contents will be removed after removing the destination
+- `spec.filepath` (object) The filepath mode to use when writing files to the destination.
+- `spec.initWorkloads` (object) InitWorkloads controls whether Kratix writes initial placeholder files to the StateStore for this Destination
+- `spec.path` (string, required) Path within StateStore to write documents, this will be appended to any specficed Spec.Path provided in the referenced StateStore. The Path structure will be: <StateStore.Spec.Path>/<Destination.Spec.Path>/ Kratix may create other subdirectories, depending on the Filepath.mode you select. To write to the root of the StateStore.Spec.Path, set Path to "." or "/". Defaults to the Destination name
+- `spec.stateStoreRef` (object) Reference to the StateStore (GitStateStore or BucketStateStore) used to persist resources for this Destination
+- `spec.strictMatchLabels` (boolean) By default, Kratix will schedule works without labels to all destinations (for promise dependencies) or to a random destination (for resource requests). If StrictMatchLabels is true, Kratix will only schedule works to this destination if it can be selected by the Promise's destinationSelectors. An empty label set on the work won't be scheduled to this destination, unless the destination label set is also empty
+
+
+# DryRun
+
+SKE · Next (unreleased) · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/dryrun-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.promiseRef` (object, required) PromiseRef is the name of the Promise.
+- `spec.resource` (object, required) Resource is the spec to dry-run, in the shape expected by the Promise's resource API.
+- `spec.resourceRequestRef` (object, required) ResourceRequestRef identifies the live ResourceRequest to diff against. When the referenced object is not found, the diff treats the request as new (all files added).
+
+
+# GitStateStore
+
+SKE · Next (unreleased) · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/gitstatestore-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.authMethod` (string) Authentication method used to access the StateStore. Default to basicAuth; options are basicAuth, ssh, and githubApp.
+- `spec.branch` (string) Branch of the git repository; default to main.
+- `spec.delivery` (object) Delivery selects how documents reach this StateStore.
+- `spec.gitAuthor` (object) Git author name and email used to commit this git state store; name defaults to 'kratix'
+- `spec.insecure` (boolean) Toggle to turn off or on TLS verification when connecting to the repository. Only applies to HTTPS connections. Defaults to true when unset.
+- `spec.path` (string) Path within the StateStore to write documents. This path should be allocated to Kratix as it will create, update, and delete files within this path. Path structure begins with provided path and ends with namespaced destination name: <StateStore.Spec.Path>/<Destination.Spec.Path>/<Destination.Metadata.Namespace>/<Destination.Metadata.Name>/
+- `spec.secretRef` (object) SecretRef specifies the Secret containing authentication credentials
+- `spec.url` (string) URL of the git repository.
+
+
+# HealthDefinition
+
+SKE · Next (unreleased) · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/healthdefinition-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/k8s-health-agent/v0.16.12/k8s-health-agent.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.input` (string) 
+- `spec.promiseRef` (object, required) Name of the promise
+- `spec.promiseVersion` (string) Version of the Promise this HealthDefinition checks.
+- `spec.resourceRef` (object) 
+- `spec.schedule` (string, required) 
+- `spec.workflow` (object) 
+
+
+# HealthRecord
+
+SKE · Next (unreleased) · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/healthrecord-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level fields
+
+- `apiVersion` (string) APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+- `data` (object) HealthRecordData defines the desired state of HealthRecord
+- `kind` (string) Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+- `metadata` (object) 
+
+
+# HealthSource
+
+SKE · Next (unreleased) · `platform.syntasso.io/v1alpha1`
+
+[JSON Schema](/schemas/healthsource-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.bucket` (object, required) bucket describes the object store health records are read from.
+- `spec.path` (string) path is the prefix within the bucket to read, matching the path the health agents writing here are configured with. Everything below it is read recursively, so the prefix may hold a directory per destination or health record files directly. Keep the prefix tight. The reader can only discover that a key is not a health record by fetching it, so a prefix that also covers unrelated objects costs a fetch per unrelated object each time one of them changes.
+- `spec.pollInterval` (string) pollInterval is how often the source is listed. A pointer because encoding/json ignores omitempty on a struct: a non-pointer serialises unset as "0s", which the floor below rejects, so the default could never apply for a typed client.
+
+
+# HealthState
+
+SKE · Next (unreleased) · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/healthstate-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/k8s-health-agent/v0.16.12/k8s-health-agent.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level fields
+
+- `apiVersion` (string) APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+- `data` (object) 
+- `kind` (string) Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+- `metadata` (object) 
+
+
+# Kratix
+
+SKE · Next (unreleased) · `platform.syntasso.io/v1alpha1`
+
+[JSON Schema](/schemas/kratix-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske-operator/v0.41.0/ske-operator-distribution.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.attribution` (object) Attribution configures how SKE records who made changes on the platform.
+- `spec.deploymentConfig` (object) DeploymentConfig is the deployment configuration for Kratix.
+- `spec.featureFlags` (object) FeatureFlags opts in to Kratix features that are off by default.
+- `spec.platformManagerDeploymentConfig` (object) PlatformManagerDeploymentConfig is the deployment configuration for the SKE Platform Manager.
+- `spec.tlsConfig` (object) TLSConfig is the configuration for TLS on the deployed SKE
+- `spec.version` (string) Version is the version of the Kratix platform to deploy, and corresponds to the version in the object path in the S3 bucket.
+- `spec.webhookConfig` (object) WebhookConfig is the configuration for the Kratix platform webhooks
+
+
+# PortalCustomization
+
+SKE · Next (unreleased) · `platform.syntasso.io/v1alpha1`
+
+[JSON Schema](/schemas/portalcustomization-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske-portal-controller/v0.18.4/ske-portal-controller.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.portalType` (string, required) portalType is the portal *type* these customizations apply to (e.g. "backstage"). It names a type only, never a specific connection/instance; the connection is resolved from the SKEIntegration. A Promise may opt in with the kratix.io/portal-customization label alone, in which case the portal type is taken from this field.
+- `spec.promise` (object) promise configures promise-level entities: its configure pipeline runs, in order, between the generate and writer stages of the promise-level pipeline.
+- `spec.resource` (object) resource configures each resource-instance entity of a bound Promise: its configure pipeline runs, in order, between generate and writer of the resource-level pipeline.
+
+
+# Promise
+
+SKE · Next (unreleased) · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/promise-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.api` (object) API an application developers will use to request a Resource from this Promise. Must be a valid kubernetes custom resource definition.
+- `spec.dependencies` (array) A collection of prerequisites that enable the creation of a Resource.
+- `spec.destinationSelectors` (array) A list of key and value pairs (labels) used for scheduling.
+- `spec.requiredPromises` (array) A list of Promises that are required by this Promise. All required Promises must be present and available for this promise to be made available.
+- `spec.workflows` (object) A list of pipelines to be executed at different stages of the Promise lifecycle.
+
+
+# PromiseRelease
+
+SKE · Next (unreleased) · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/promiserelease-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.sourceRef` (object, required) Reference to the source from which the Promise will be fetched
+- `spec.version` (string) Version of the Promise to install
+
+
+# PromiseRevision
+
+SKE · Next (unreleased) · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/promiserevision-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.promiseRef` (object, required) PromiseRef is the reference to the Promise this revision is based on.
+- `spec.promiseSpec` (object, required) PromiseSpec is the Spec of the Promise this revision is based on.
+- `spec.version` (string, required) Version is the version of the Promise this revision is based on.
+
+
+# ResourceBinding
+
+SKE · Next (unreleased) · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/resourcebinding-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.promiseRef` (object, required) Reference to the Promise that this binding tracks
+- `spec.resourceRef` (object, required) Reference to the Resource Request that this binding tracks
+- `spec.version` (string, required) Version is the version of the Promise that this ResourceRequest was last reconciled with.
+
+
+# SKEIntegration
+
+SKE · Next (unreleased) · `platform.syntasso.io/v1alpha1`
+
+[JSON Schema](/schemas/skeintegration-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske-operator/v0.41.0/ske-operator-distribution.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.cortex` (object) cortex configures the cortex integration.
+- `spec.deploymentConfig` (object) 
+- `spec.gui` (object) gui configures the SKE GUI, for type: gui. An unset field keeps the GUI's default.
+- `spec.portals` (array) Portals declares the portal connections this integration exposes, for type: portal-controller.
+- `spec.type` (string, required) The type of integration to deploy.
+- `spec.version` (string, required) The version of the integration to deploy.
+
+
+# UpgradePlan
+
+SKE · Next (unreleased) · `platform.syntasso.io/v1alpha1`
+
+[JSON Schema](/schemas/upgradeplan-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.promiseRef` (object, required) promiseRef references the Promise whose resources will be upgraded.
+- `spec.rolloutGroups` (array, required) rolloutGroups define ordered groups of resources to upgrade. Groups are processed sequentially; each group must complete before the next begins.
+- `spec.upgradeExecutionPolicy` (object) upgradeExecutionPolicy controls when the upgrade executes. When omitted, no UpgradeRun is created automatically.
+- `spec.upgradePath` (object, required) upgradePath defines the version transition this plan covers.
+
+
+# UpgradeRun
+
+SKE · Next (unreleased) · `platform.syntasso.io/v1alpha1`
+
+[JSON Schema](/schemas/upgraderun-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.suspend` (boolean) suspend pauses execution of this UpgradeRun when set to true. Defaults to false. Can be toggled to pause/resume an in-progress run. The controller also sets it when superseding this run with a newer one. Clearing it then does not resume the run: it is terminal, and status.supersededBy names what took over.
+- `spec.upgradePlanRef` (object, required) upgradePlanRef references the UpgradePlan this run is executing. It is immutable after the UpgradeRun is created.
+
+
+# Work
+
+SKE · Next (unreleased) · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/work-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.lastExecutionTimestamp` (string) Timestamp of the creation of this work
+- `spec.promiseName` (string) Name of the Promise that generated this Work
+- `spec.resourceName` (string) Name of the Resource Request that generated this Work. Empty for Promise-level dependencies
+- `spec.workloadGroups` (array) Groups of workloads to be scheduled to Destinations. Each group can target different Destinations via label selectors
+
+
+# WorkPlacement
+
+SKE · Next (unreleased) · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/workplacement-v1alpha1.json) · [Release manifest](https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/ske/v0.69.0/ske-distribution.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.generation` (integer) Generation of the parent Work
+- `spec.id` (string) Unique identifier for the workload group this WorkPlacement represents
+- `spec.promiseName` (string) Name of the Promise that generated the parent Work
+- `spec.resourceName` (string) Name of the Resource Request that generated the parent Work. Empty for Promise-level dependencies
+- `spec.targetDestinationName` (string) Name of the Destination this WorkPlacement is assigned to
+- `spec.workloads` (array) List of workloads to be written to the target Destination's StateStore

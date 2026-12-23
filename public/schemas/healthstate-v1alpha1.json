@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "HealthState (platform.kratix.io/v1alpha1)",
+  "$comment": "Extracted from https://s3.eu-west-2.amazonaws.com/syntasso-enterprise-releases/k8s-health-agent/v0.16.12/k8s-health-agent.yaml (SHA-256 8661c9b19ea03fed1e5ecc12b9ae85324cf939b6c4d9cd5a31a382c57ce50b15). Kubernetes admission rules still apply.",
+  "description": "HealthState is the Schema for the healthstates API.",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string",
+      "const": "platform.kratix.io/v1alpha1"
+    },
+    "data": {
+      "properties": {
+        "details": {
+          "type": "object",
+          "x-kubernetes-preserve-unknown-fields": true
+        },
+        "healthDefinitionName": {
+          "description": "Name of the HealthDefinition that produced this state",
+          "type": "string"
+        },
+        "lastRun": {
+          "description": "Timestamp of the last healthcheck run",
+          "format": "int64",
+          "type": "integer"
+        },
+        "promiseRef": {
+          "description": "Name of the Promise; required",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "promiseVersion": {
+          "description": "Promise version the check run that produced this state was built for.",
+          "type": "string"
+        },
+        "resourceRef": {
+          "description": "Reference to the resource request; required value if HealthData is for a resource request",
+          "properties": {
+            "generation": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            },
+            "namespace": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "namespace"
+          ],
+          "type": "object"
+        },
+        "state": {
+          "enum": [
+            "unknown",
+            "ready",
+            "unhealthy",
+            "healthy",
+            "degraded"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "promiseRef",
+        "state"
+      ],
+      "type": "object"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string",
+      "const": "HealthState"
+    },
+    "metadata": {
+      "type": "object"
+    }
+  },
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind"
+  ]
+}
