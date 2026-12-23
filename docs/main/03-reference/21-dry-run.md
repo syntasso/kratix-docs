@@ -169,17 +169,6 @@ pipelines see the live request's metadata.
 
 ## API
 
-:::warning Breaking change to `spec.resource`
-
-If your manifests put the request's spec directly under `spec.resource`, move
-it to `spec.resource.spec`. Kratix no longer accepts the old format.
-
-Before upgrading, keep Dry Run enabled, delete the old `DryRun` objects and wait
-for Kratix to finish cleaning them up. **Do not delete the live Resource
-Requests.** After upgrading, recreate the `DryRun` objects using the new format.
-
-:::
-
 ```yaml
 apiVersion: platform.kratix.io/v1alpha1
 kind: DryRun
@@ -203,18 +192,13 @@ spec:
 | `spec.promiseRef.version` | No | The Promise version to run. Defaults to `latest`. See [Choosing a Promise version](#choosing-a-promise-version). |
 | `spec.resourceRequestRef.name` | Yes | The live Resource Request to diff against. It does not have to exist; see [Previewing a Resource Request that does not exist yet](#previewing-a-resource-request-that-does-not-exist-yet). |
 | `spec.resourceRequestRef.namespace` | No | Namespace of the live Resource Request. Defaults to the `DryRun`'s own namespace. |
-| `spec.resource` | Yes | The proposed Resource Request. Include only `spec` and, optionally, `metadata`. |
 | `spec.resource.spec` | Yes | The complete proposed spec, in the shape expected by the Promise's Resource API. |
-| `spec.resource.metadata` | No | Only `labels` and `annotations` are supported. Set the request's name and namespace in `spec.resourceRequestRef`. |
-| `spec.resource.metadata.labels` | No | Request labels to add or replace, as a map of strings to strings. |
-| `spec.resource.metadata.annotations` | No | Request annotations to add or replace, as a map of strings to strings. |
+| `spec.resource.metadata` | No | Proposed `labels` and `annotations` only. Kratix does not copy metadata from the `DryRun` itself. |
 
-`spec.promiseRef` and `spec.resource.metadata` cannot be changed after the
-`DryRun` is created. Create a new `DryRun` to preview different metadata.
+`spec.promiseRef` and `spec.resource.metadata` cannot be changed after the `DryRun` is created.
 
-Kratix puts the proposed labels and annotations directly on the temporary
-Resource Request. They must be valid Kubernetes labels and annotations.
-The live request is unchanged.
+A dry run can preview a metadata-only change, but changing labels or annotations
+alone does not automatically trigger the live configure workflow. Only a spec change does.
 
 ## Behaviour
 
@@ -223,13 +207,17 @@ When you create a `DryRun`, Kratix:
 1. Picks the Promise version to run and records it in `status.promiseVersion`.
 2. Creates a Resource Binding that pins the dry run's Resource Request to that
 version, then creates an ephemeral Resource Request named
-`kratix-dry-run-<dry-run-name>-<hash>`, carrying `spec.resource.spec` as its spec and
-labelled `kratix.io/dry-run: "true"` and `kratix.io/dry-run-owner: <dry-run-name>`.
-Both are created in the
+`kratix-dry-run-<dry-run-name>-<hash>` with the proposed spec, labels and annotations.
+Kratix's own labels, including `kratix.io/dry-run: "true"` and
+`kratix.io/dry-run-owner: <dry-run-name>`, take precedence.
+Kratix creates the binding and request in the
 [dry-run pipeline namespace](#choose-where-dry-run-pipelines-run-optional). The
 request appears in `kubectl get` output alongside real requests for that Promise.
 3. Runs the Promise's Resource Workflows for that request in the dry-run pipeline
-namespace, with `KRATIX_DRY_RUN=true` set in every pipeline container.
+namespace, with `KRATIX_DRY_RUN=true` set in every pipeline container. Pipelines
+see the name and namespace from `spec.resourceRequestRef` and the proposed spec.
+For an existing request, proposed labels and annotations override matching live
+keys and leave the rest unchanged.
 4. Labels the resulting Work `kratix.io/dry-run: "true"` and schedules it to the
 dry-run Destination.
 5. Compares the dry-run output against the live Resource Request's current Work,
@@ -239,54 +227,6 @@ pipeline by pipeline, and writes the summary to the dry-run Destination as
 
 The ephemeral Resource Request is not reconciled onto any real Destination, and
 Kratix will not update the statuses of the real Resource Request.
-
-### Inspect the temporary request
-
-For the Redis example above, run the following in the dry-run pipeline
-namespace. Replace `redis` with the resource type exposed by your Promise.
-
-```bash
-kubectl get redis -l kratix.io/dry-run-owner=preview-my-redis,kratix.io/dry-run-owner-namespace=default -o yaml
-```
-
-Look under `metadata.labels` and `metadata.annotations` on the temporary
-request. It contains the proposed values and Kratix's own metadata.
-Kratix merges in any other live labels and annotations only when preparing
-the pipeline input.
-
-### What pipelines see
-
-In `/kratix/input/object.yaml`, pipelines see the name and namespace from
-`spec.resourceRequestRef` and the complete spec from `spec.resource.spec`.
-Kratix replaces the spec rather than merging it with the live spec.
-
-- **Existing request:** Kratix starts with the live request's labels and
-annotations. Keys in `spec.resource.metadata` override matching keys and add
-new ones. Omitted keys keep their live values.
-- **New request:** Pipelines see the proposed labels and annotations alongside
-the labels Kratix sets for the dry run.
-
-Labels and annotations on the `DryRun` itself are not inherited. Proposed
-metadata cannot change which request Kratix looks up or override these labels:
-
-- `kratix.io/promise-name`
-- `kratix.io/dry-run`
-- `kratix.io/dry-run-owner`
-- `kratix.io/dry-run-owner-namespace`
-
-Kratix also ignores proposed reconciliation controls such as `kratix.io/paused`,
-`kratix.io/manual-reconciliation` and `kratix.io/workflow-suspended`, and
-reserves its tracing and live request lookup annotations.
-
-To preview a metadata-only change, copy the live spec into `spec.resource.spec`
-and supply the proposed labels or annotations. The dry run executes the
-configure workflow. On the live request, only a spec change triggers that
-workflow automatically. Changing ordinary labels or annotations alone does
-not. You can still
-[request a manual run](/main/reference/resources/reconciliation-labels#manual-reconciliation).
-
-Editing a completed `DryRun` does not start another dry run. Create a new
-`DryRun` instead.
 
 ### Deleting a DryRun
 
@@ -360,7 +300,7 @@ previews.
 | Condition | Status | Reason | Meaning |
 | --- | --- | --- | --- |
 | `Completed` | `True` | `SummaryWritten` | The run finished and the summary was written. |
-| `Completed` | `False` | `PipelineFailed` | The dry run failed. Check `message` for details, including invalid request metadata or pipeline errors. |
+| `Completed` | `False` | `PipelineFailed` | A pipeline failed. `message` carries the detail. |
 | `ComponentsSucceeded` | `True` or `False` | | Compound Promises only. See [Compound Promises](#compound-promises). |
 
 An absent `Completed` condition means the run has not finished.
@@ -391,14 +331,7 @@ For Kratix to follow the chain, the parent's workflow must label each component
 request it emits with `kratix.io/parent-resource-name`. That label is the whole
 contract: Kratix has no other way to tell a component Resource Request apart from
 an ordinary workload in the pipeline's output. Kratix raises a child `DryRun` for
-each labelled request and folds their summaries into the parent's. Each child
-previews the spec, labels and annotations the parent's workflow emitted for
-that component.
-
-If the parent's workflow emits different labels or annotations for the same
-component during the dry run, Kratix cannot update the child's
-immutable metadata. The parent reports `Completed: False`. Create a new parent
-`DryRun` to preview the changed component.
+each labelled request and folds their summaries into the parent's.
 
 `status.components` reports one entry per component, each with `promise`,
 `request`, `namespace`, `dryRun`, `phase` (`Pending`, `Succeeded` or `Failed`)
@@ -465,9 +398,6 @@ spec:
     name: not-created-yet
     namespace: default
   resource:
-    metadata:
-      labels:
-        team: payments
     spec:
       size: small
 ```
