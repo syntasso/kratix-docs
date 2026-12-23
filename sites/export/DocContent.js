@@ -5,7 +5,7 @@ import {useDoc, useVersions} from '@docusaurus/plugin-content-docs/client'
 import Content from '@theme-original/DocItem/Content'
 
 export default function DocContent(props) {
-  const {siteConfig: {url, customFields: {schemaLinks}}} = useDocusaurusContext()
+  const {siteConfig: {customFields: {schemaLinks}}} = useDocusaurusContext()
   const {metadata, frontMatter} = useDoc()
   const version = useVersions().find(v => v.name === metadata.version)
   const base = version.path.replace(/\/$/, '') + '/'
@@ -16,9 +16,9 @@ export default function DocContent(props) {
   return <>
     {process.env.NODE_ENV === 'production' && !metadata.unlisted &&
       <Head>
-        {!frontMatter.previewOutline && <link rel="alternate" type="text/markdown" href={url + md} />}
+        {!frontMatter.previewOutline && <link rel="alternate" type="text/markdown" href={md} />}
         {schemas.map(file => <link key={file} rel="describedby" type="application/schema+json"
-          href={url + base + 'schemas/' + file} />)}
+          href={base + 'schemas/' + file} />)}
       </Head>}
     <Content {...props} />
   </>

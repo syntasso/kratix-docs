@@ -12,6 +12,38 @@ function write(dir, file, content) {
   fs.writeFileSync(dest, content)
 }
 
+function schemaDirectory(name, catalog) {
+  const doc = createDocument(`<!doctype html><html lang="en-GB"><head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <style>
+      :root {color-scheme: light dark}
+      body {max-width: 56rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.6 system-ui}
+      a {color: light-dark(#5836bb, #c5b5ff)}
+      ul {list-style: none; padding: 0}
+      li {display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem;
+          border-top: 1px solid #8886; padding: .75rem 0}
+      code {margin-right: auto; font-size: .875rem}
+    </style></head><body><main>
+    <a href="../">Documentation</a>
+    <h1>JSON schemas</h1><p></p>
+    <a href="index.json">Machine-readable catalogue and release sources</a>
+    <ul></ul></main></body></html>`)
+  doc.title = 'JSON schemas | ' + name
+  doc.querySelector('p').textContent = name
+  const list = doc.querySelector('ul')
+  for (const {kind, apiVersion, file} of catalog) {
+    const row = doc.createElement('li')
+    row.innerHTML = '<strong></strong><code></code><a>JSON</a><a>Markdown</a>'
+    row.children[0].textContent = kind
+    row.children[1].textContent = apiVersion
+    row.children[2].setAttribute('href', file)
+    row.children[3].setAttribute('href', file.replace(/\.json$/, '.md'))
+    list.appendChild(row)
+  }
+  return '<!doctype html>\n' + doc.documentElement.outerHTML
+}
+
 function renderVersion({outDir, origin, product, version, offline}) {
   const {versionName, contentPath} = version
   const base = version.path.replace(/\/$/, '') + '/'
@@ -58,15 +90,16 @@ function renderVersion({outDir, origin, product, version, offline}) {
     const json = JSON.stringify(jsonSchema(entry), null, 2) + '\n'
     for (const dir of [root, offline]) {
       write(dir, file, json)
-      const schemaLink = dir === root ? origin + base + file : filename(entry)
+      const schemaLink = dir === root ? base + file : filename(entry)
       write(dir, file.replace(/\.json$/, '.md'), fieldSummary(entry, name, schemaLink))
     }
     return {kind, apiVersion, source: url, sha256, file: filename(entry)}
   })
+  write(root, 'schemas/index.html', schemaDirectory(name, catalog))
   for (const dir of [root, offline]) {
     write(dir, 'schemas/index.json', JSON.stringify(catalog, null, 2) + '\n')
     for (const folder of ['', 'reference/']) {
-      const prefix = dir === root ? origin + base : folder ? '../' : ''
+      const prefix = dir === root ? base : folder ? '../' : ''
       const selected = pages.filter(p => p.file.startsWith(folder))
       const intro = '# ' + name + (folder ? ' reference' : '') +
         '\n\n> This index contains completed pages and field summaries for served API versions.'
@@ -76,7 +109,8 @@ function renderVersion({outDir, origin, product, version, offline}) {
           prefix + 'schemas/' + c.file.replace(/\.json$/, '.md') + ')')]
       const links = selected.map(p => '- [' + p.doc.title + '](' + prefix + p.file + ')')
       const topics = links.length ? ['## Documentation', '', ...links, ''] : []
-      write(dir, folder + 'llms.txt', [intro, '', ...topics, ...api, ''].join('\n'))
+      const full = '[Combined text](' + prefix + folder + 'llms-full.txt)'
+      write(dir, folder + 'llms.txt', [intro, '', full, '', ...topics, ...api, ''].join('\n'))
       const articles = selected.map(p => dir === root ? p.text : folder ? p.reference : p.combined)
       const fields = schemas.map(entry => fieldSummary(entry, name, prefix + 'schemas/' + filename(entry)))
       write(dir, folder + 'llms-full.txt', [intro, ...articles, ...fields].join('\n\n'))

@@ -117,7 +117,7 @@ sites/server/test.sh kratix-preview kratix
 
 ## Download documentation and schemas
 
-The **Developer resources** footer links to the current version’s archive, schema catalogue and indexes. Completed pages link to Markdown in the HTML head using `rel="alternate"`. Applicable reference pages also link to their served JSON schemas using `rel="describedby"`.
+The **Developer resources** footer links to the current version’s archive, schema catalogue and Markdown index. Completed pages link to Markdown in the HTML head using `rel="alternate"`. Applicable reference pages also link to their served JSON schemas using `rel="describedby"`.
 
 The footer and discovery links appear in static builds. The development server does not generate downloads.
 
@@ -126,13 +126,14 @@ yarn preview:docs build ske
 yarn preview:docs serve ske --port 3201
 ```
 
-Open [the local SKE index](http://localhost:3201/llms.txt). Use `kratix` and port `3200` for the other site. Index links point to the configured site origin. To inspect a local file, use the same path on localhost.
+Open [the local SKE index](http://localhost:3201/llms.txt). Use `kratix` and port `3200` for the other site. The index links to the combined text and resolves schema links on the same host.
 
 | Path relative to the product or version root | Contents |
 |---|---|
 | `llms.txt` and `llms-full.txt` | Page index and combined text, including generated API field summaries |
 | `reference/llms.txt` and `reference/llms-full.txt` | Reference pages and API summaries only |
 | `index.md` or `<topic>.md` | Completed home page or topic, with the trailing slash replaced by `.md` |
+| `schemas/` | Browse JSON schemas and Markdown field summaries by resource and API version |
 | `schemas/index.json` | Available schemas, API versions, source manifests and their SHA-256 digests |
 | `schemas/promise-v1alpha1.json` and `schemas/promise-v1alpha1.md` | Example schema and generated field summary |
 | `docs.tar.gz` | Offline copy of the indexes, Markdown, linked local assets and JSON schemas |

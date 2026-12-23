@@ -4,9 +4,8 @@ import LinkItem from '@theme/Footer/LinkItem'
 
 const resources = [
   ['Download docs', 'docs.tar.gz'],
-  ['JSON schemas', 'schemas/index.json'],
+  ['JSON schemas', 'schemas/'],
   ['llms.txt', 'llms.txt'],
-  ['llms-full.txt', 'llms-full.txt'],
 ]
 
 export default function VersionedFooterLinks({links}) {

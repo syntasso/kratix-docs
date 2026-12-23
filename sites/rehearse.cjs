@@ -32,13 +32,22 @@ function verify(product, version, expected) {
   }
   assert.doesNotMatch(footer, /scarf\.sh/)
   const prefix = '/' + (version ? version + '/' : '')
-  for (const resource of ['docs.tar.gz', 'schemas/index.json', 'llms.txt', 'llms-full.txt']) {
+  for (const resource of ['docs.tar.gz', 'schemas/', 'llms.txt']) {
     assert.ok(footer?.includes('href="' + prefix + resource + '"'), resource)
   }
   const root = path.join(copy, product, 'build', version)
+  assert.doesNotMatch(footer, /llms-full/)
+  const directory = read(path.join(root, 'schemas/index.html'))
+  assert.match(directory, /href="promise-v1alpha1.json"/)
+  assert.equal(directory.includes('href="upgradeplan-v1alpha1.json"'), product === 'ske')
+  for (const folder of ['', 'reference/']) {
+    const index = read(path.join(root, folder, 'llms.txt'))
+    assert.ok(index.includes('](' + prefix + folder + 'llms-full.txt)'))
+    assert.ok(index.includes('](' + prefix + 'schemas/promise-v1alpha1.md)'))
+  }
   const reference = read(path.join(root, 'reference/kratix-api/state-stores/index.html'))
   for (const kind of ['gitstatestore', 'bucketstatestore']) {
-    assert.ok(reference.includes(prefix + 'schemas/' + kind + '-v1alpha1.json'), kind)
+    assert.ok(reference.includes('href="' + prefix + 'schemas/' + kind + '-v1alpha1.json'), kind)
   }
   assert.match(reference, /rel="describedby"/)
   assert.doesNotMatch(reference, /type="text\/markdown"/)
