@@ -260,11 +260,13 @@ const config = {
                         label: "Enterprise",
                         position: "left",
                     },
-                    {
-                        to: "roadmap",
-                        label: "Roadmap",
-                        position: "left",
-                    },
+                    // Roadmap link hidden until the roadmap is approved for
+                    // launch. The page is still built at /roadmap.
+                    // {
+                    //     to: "roadmap",
+                    //     label: "Roadmap",
+                    //     position: "left",
+                    // },
                     {
                         href: "https://github.com/syntasso/kratix",
                         position: "right",

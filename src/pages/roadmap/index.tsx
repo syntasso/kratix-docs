@@ -14,7 +14,7 @@ const SHIPPED_SHOWN = 6;
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
-  month: "long",
+  month: "short",
   year: "numeric",
   timeZone: "UTC",
 });
@@ -38,6 +38,44 @@ function newestFirst(a: RoadmapItem, b: RoadmapItem) {
 // bad link in the data can't become a javascript: link.
 function isWebLink(url: string | undefined) {
   return /^https?:\/\//.test(url ?? "");
+}
+
+function ToggleIcon() {
+  return (
+    <svg
+      className={styles.toggle}
+      viewBox="0 0 16 16"
+      width="18"
+      height="18"
+      aria-hidden="true"
+    >
+      <path
+        d="M2.5 5.5 8 11l5.5-5.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+    </svg>
+  );
+}
+
+function InfoIcon({ text }: { text: string }) {
+  return (
+    <span className={styles.info} title={text} role="img" aria-label={text}>
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" />
+        <path d="M8 7v4.5M8 4.5v1" stroke="currentColor" strokeWidth="1.4" />
+      </svg>
+    </span>
+  );
+}
+
+function Meta({ label, children }) {
+  return (
+    <span className={styles.metaPart}>
+      {label} <strong>{children}</strong>
+    </span>
+  );
 }
 
 function Section({ heading, children }) {
@@ -73,29 +111,37 @@ function ItemDetails({ item }: { item: RoadmapItem }) {
   return (
     <details id={item.id} className={clsx(styles.item, styles[item.column])}>
       <summary className={styles.itemSummary}>
-        <span className={styles.itemTitle}>{item.title}</span>
-        {shipped && (
-          <span className={styles.itemMeta}>
-            Completed {formatDate(item.completed)}
-            {" · "}
-            {item.releasedIn ?? (
-              <Link to="/ske/releases/">See release notes</Link>
-            )}
-          </span>
-        )}
+        <span className={styles.itemHeading}>
+          <span className={styles.itemTitle}>{item.title}</span>
+          {item.started && (
+            <span className={styles.itemMeta}>
+              <Meta label="Started">{formatDate(item.started)}</Meta>
+            </span>
+          )}
+          {shipped && (
+            <span className={styles.itemMeta}>
+              <Meta label="Completed">{formatDate(item.completed)}</Meta>
+              <Meta label="Released in">
+                {item.releasedIn ?? (
+                  <Link to="/ske/releases/">See release notes</Link>
+                )}
+              </Meta>
+            </span>
+          )}
+        </span>
+        <ToggleIcon />
       </summary>
       <div className={styles.itemBody}>
         <Tags item={item} />
-        {item.started && (
-          <p className={styles.itemMeta}>Started {formatDate(item.started)}</p>
-        )}
         {item.userStory && (
           <Section heading="User story">
-            <p className={styles.text}>{item.userStory}</p>
+            <blockquote className={styles.userStory}>
+              {item.userStory}
+            </blockquote>
           </Section>
         )}
         {item.summary && (
-          <Section heading="Summary">
+          <Section heading={shipped ? "Summary" : "The problem"}>
             <p className={styles.text}>{item.summary}</p>
           </Section>
         )}
@@ -112,7 +158,7 @@ function ItemDetails({ item }: { item: RoadmapItem }) {
           !shipped && (
             <Section heading="Technical docs">
               <p className={styles.text}>
-                Docs will be published with the release.
+                Technical docs will be published with the release.
               </p>
             </Section>
           )
@@ -129,7 +175,7 @@ function RoadmapColumn({
 }: {
   column: Column;
   label: string;
-  note?: string;
+  note: string;
 }) {
   const items = itemsIn(column);
   return (
@@ -138,10 +184,11 @@ function RoadmapColumn({
       aria-labelledby={`roadmap-${column}`}
     >
       <h2 id={`roadmap-${column}`} className={styles.chevron}>
-        {label} <span className={styles.count}>{items.length}</span>
+        <span className={styles.chevronLabel}>{label}</span>
+        <InfoIcon text={note} />
+        <span className={styles.count}>{items.length}</span>
       </h2>
-      {note && <p className={styles.note}>{note}</p>}
-      <ul className={styles.items}>
+      <ul className={styles.columnItems}>
         {items.map((item) =>
           column === "later" ? (
             <li key={item.id} id={item.id} className={styles.laterItem}>
@@ -210,32 +257,42 @@ export default function RoadmapPage(): JSX.Element {
       description="What we have shipped, are building and are planning next for Syntasso Kratix Enterprise."
     >
       <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <h1 className={styles.headerTitle}>Roadmap</h1>
-          <p className={styles.headerText}>
-            What we have shipped, are building and are planning next for
-            Syntasso Kratix Enterprise.
-          </p>
+        <div className={styles.inner}>
+          <h1 className={styles.headerTitle}>
+            Syntasso Kratix Enterprise roadmap
+          </h1>
         </div>
       </header>
-      <main className={styles.main}>
-        <p className={styles.updated}>
-          Last updated {formatDate(roadmap.syncedAt)}
-        </p>
+      <main className={clsx(styles.inner, styles.main)}>
         <div className={styles.columns}>
-          <RoadmapColumn column="now" label="Now" />
-          <RoadmapColumn column="next" label="Next" />
+          <RoadmapColumn
+            column="now"
+            label="Now"
+            note="What we are building now."
+          />
+          <RoadmapColumn
+            column="next"
+            label="Next"
+            note="What we plan to build next."
+          />
           <RoadmapColumn
             column="later"
             label="Later"
             note="Ideas we are exploring. These are not commitments."
           />
         </div>
-        <section className={styles.shippedSection} aria-labelledby="roadmap-shipped">
+        <hr className={styles.divider} />
+        <section
+          className={styles.shippedSection}
+          aria-labelledby="roadmap-shipped"
+        >
           <h2 id="roadmap-shipped" className={styles.shippedHeading}>
             Recently shipped
           </h2>
-          <ul className={styles.items}>
+          <p className={styles.shippedNote}>
+            {shipped.length} epics, most recent first.
+          </p>
+          <ul className={styles.shippedItems}>
             {shownShipped.map((item) => (
               <li key={item.id}>
                 <ItemDetails item={item} />
@@ -245,7 +302,7 @@ export default function RoadmapPage(): JSX.Element {
           {shipped.length > SHIPPED_SHOWN && (
             <button
               type="button"
-              className="button button--secondary"
+              className={styles.showAll}
               onClick={() => setShowAllShipped(!showAllShipped)}
             >
               {showAllShipped ? "Show fewer" : "Show all shipped"}
@@ -253,6 +310,27 @@ export default function RoadmapPage(): JSX.Element {
           )}
         </section>
       </main>
+      <footer className={styles.disclaimer}>
+        <div className={clsx(styles.inner, styles.disclaimerInner)}>
+          <div className={styles.disclaimerText}>
+            <p className={styles.disclaimerNote}>
+              The dates shown are indicative based on today's prioritisation. The
+              features and planned dates will likely change. Questions or
+              feedback? Email feedback@syntasso.io
+            </p>
+            <p className={styles.updated}>
+              Last updated {formatDate(roadmap.syncedAt)}
+            </p>
+          </div>
+          <p className={styles.disclaimerLinks}>
+            <Link to="/ske">SKE documentation</Link>
+            {" · "}
+            <Link to="/ske/releases/">Release notes</Link>
+            {" · "}
+            <Link href="https://www.syntasso.io">syntasso.io</Link>
+          </p>
+        </div>
+      </footer>
     </Layout>
   );
 }

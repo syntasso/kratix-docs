@@ -103,13 +103,16 @@ test('the built page shows the columns, counts and shipped items', {skip: !fs.ex
   const html = fs.readFileSync(page, 'utf8');
   const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   const count = column => sample.items.filter(i => i.column === column).length;
+  assert.match(text, /Syntasso Kratix Enterprise roadmap/);
   assert.match(text, new RegExp(`Now ${count('now')} `));
   assert.match(text, new RegExp(`Next ${count('next')} `));
   assert.match(text, new RegExp(`Later ${count('later')} `));
-  assert.match(text, /Ideas we are exploring\. These are not commitments\./);
+  assert.match(html, /aria-label="Ideas we are exploring\. These are not commitments\."/);
   assert.match(text, /Recently shipped/);
+  assert.match(text, new RegExp(`${count('shipped')} epics, most recent first\\.`));
   assert.match(text, /Show all shipped/);
-  assert.match(html, /<a[^>]*href="\/roadmap"[^>]*>Roadmap<\/a>/);
+  assert.match(text, /Last updated \d{1,2} \w+ \d{4}/);
+  assert.doesNotMatch(html, /<a[^>]*href="\/roadmap"[^>]*>Roadmap<\/a>/, 'navbar link is hidden until approved');
   const shipped = sample.items.filter(i => i.column === 'shipped').sort((a, b) => b.completed.localeCompare(a.completed));
   const positions = shipped.slice(0, 6).map(i => html.indexOf(`id="${i.id}"`));
   assert.ok(positions.every(p => p > 0), 'six newest shipped items rendered');
