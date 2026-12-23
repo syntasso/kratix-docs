@@ -392,6 +392,10 @@
     {
       "id": "tfstate-finder@0.15.1",
       "digestEmailId": "532723693761"
+    },
+    {
+      "id": "ske-portal-controller@0.18.6",
+      "digestEmailId": "532723693761"
     }
   ],
   "digests": {
@@ -408,8 +412,8 @@
     "532723693761": {
       "slackChannel": "C04BZJ7DB09",
       "slackMessageTs": "1796606787.805499",
-      "slackScheduledMessageId": "Q0CUYL7GAH1",
-      "holdEndsAt": "2026-12-23T14:59:06Z"
+      "slackScheduledMessageId": "Q0CV38NNVDL",
+      "holdEndsAt": "2026-12-23T15:45:55Z"
     }
   }
 }
