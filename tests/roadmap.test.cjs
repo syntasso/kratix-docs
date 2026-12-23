@@ -82,7 +82,7 @@ test('the sample uses only invented names', () => {
   }
 });
 
-const page = path.join(root, 'build/roadmap/index.html');
+const page = path.join(root, 'build/roadmap.html');
 
 test('the built page shows the columns, counts and shipped items', {skip: !fs.existsSync(page) && 'run yarn build first'}, () => {
   const html = fs.readFileSync(page, 'utf8');
@@ -104,4 +104,13 @@ test('the built page shows the columns, counts and shipped items', {skip: !fs.ex
     assert.match(html, new RegExp(`<li[^>]*id="${item.id}"`), 'later items are not details');
   }
   assert.doesNotMatch(html, /dangerouslySetInnerHTML/);
+});
+
+// The minifier can merge a [data-theme=dark] rule into an earlier one, before
+// :root, so a :root default would win over the dark value.
+test('theme-dependent roadmap colours are not set on :root', {skip: !fs.existsSync(page) && 'run yarn build first'}, () => {
+  const css = fs.readdirSync(path.join(root, 'build/assets/css')).map(f => fs.readFileSync(path.join(root, 'build/assets/css', f), 'utf8')).join('');
+  for (const rule of css.match(/[^{}]+\{[^{}]*--roadmap-item-bg[^{}]*\}/g)) {
+    assert.match(rule.split('{')[0], /data-theme/, rule.slice(0, 80));
+  }
 });
