@@ -1,10 +1,35 @@
 const fs = require('node:fs')
 const path = require('node:path')
 
+const {filename} = require('./export/schemas.cjs')
+
+function referenceLinks(file) {
+  const entries = JSON.parse(fs.readFileSync(file, 'utf8'))
+  const topics = {
+    'kratix-api/promise': ['Promise'],
+    'kratix-api/destination': ['Destination'],
+    'kratix-api/healthrecord': ['HealthRecord'],
+    'kratix-api/state-stores': ['BucketStateStore', 'GitStateStore'],
+    'kratix-api/work-and-workplacement': ['Work', 'WorkPlacement'],
+    'ske-api/ske-operator': ['Kratix', 'SKEIntegration'],
+    'ske-api/healthdefinition-and-healthsource': ['HealthDefinition', 'HealthSource'],
+    'ske-api/upgradeplan-and-upgraderun': ['UpgradePlan', 'UpgradeRun'],
+    'ske-api/portal-controller': ['PortalCustomization'],
+  }
+  return Object.fromEntries(Object.entries(topics).map(([topic, kinds]) =>
+    ['reference/' + topic, entries.filter(e => kinds.includes(e.kind)).map(filename)]))
+}
+
 module.exports = function config(product) {
   const ske = product === 'ske'
   const dir = path.join(__dirname, product)
   const versioned = ske && fs.existsSync(path.join(dir, 'versions.json'))
+  const schemaLinks = {current: referenceLinks(path.join(dir, 'pages/_crds.json'))}
+  if (versioned) {
+    for (const version of JSON.parse(fs.readFileSync(path.join(dir, 'versions.json'), 'utf8'))) {
+      schemaLinks[version] = referenceLinks(path.join(dir, 'versioned_docs', 'version-' + version, '_crds.json'))
+    }
+  }
   const title = ske ? 'Syntasso Kratix Enterprise' : 'Kratix'
   const otherSite = process.env.NODE_ENV === 'development'
     ? 'http://127.0.0.1:' + (ske ? '3100' : '3101')
@@ -19,7 +44,7 @@ module.exports = function config(product) {
     onBrokenLinks: 'throw',
     onBrokenAnchors: 'throw',
     markdown: {hooks: {onBrokenMarkdownLinks: 'throw'}},
-    customFields: {product},
+    customFields: {schemaLinks},
     plugins: [[require.resolve('./export/plugin.cjs'), {product}]],
     presets: [['classic', {
       blog: false, pages: false, sitemap: false,
@@ -36,6 +61,7 @@ module.exports = function config(product) {
       theme: {customCss: path.join(__dirname, 'preview.css')},
     }]],
     themeConfig: {
+      footer: require('../footer.cjs'),
       metadata: [{name: 'robots', content: 'noindex, nofollow'}],
       announcementBar: {
         id: 'preview', content: 'Work in progress · <a href="https://docs.kratix.io/">Read the published documentation</a>',

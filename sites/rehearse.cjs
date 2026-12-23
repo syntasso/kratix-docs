@@ -25,8 +25,24 @@ function verify(product, version, expected) {
   assert.equal(html.includes('id="promise-testing-framework"'), product === 'ske')
   assert.ok(html.includes('href="/' + (version ? version + '/' : '') + 'promises/build/write-your-first-promise/'))
   assert.match(html, /name="robots" content="noindex/)
-  assert.match(html, /Copy as Markdown/)
+  assert.doesNotMatch(html, /Copy as Markdown/)
+  const footer = html.match(/<footer class="[^"]*footer--dark[^"]*">.*?<\/footer>/s)?.[0]
+  for (const text of ['Getting Started', 'GitHub', 'Privacy Policy', 'Developer resources', 'Syntasso Limited']) {
+    assert.ok(footer?.includes(text), text)
+  }
+  assert.doesNotMatch(footer, /scarf\.sh/)
+  const prefix = '/' + (version ? version + '/' : '')
+  for (const resource of ['docs.tar.gz', 'schemas/index.json', 'llms.txt', 'llms-full.txt']) {
+    assert.ok(footer?.includes('href="' + prefix + resource + '"'), resource)
+  }
   const root = path.join(copy, product, 'build', version)
+  const reference = read(path.join(root, 'reference/kratix-api/state-stores/index.html'))
+  for (const kind of ['gitstatestore', 'bucketstatestore']) {
+    assert.ok(reference.includes(prefix + 'schemas/' + kind + '-v1alpha1.json'), kind)
+  }
+  assert.match(reference, /rel="describedby"/)
+  assert.doesNotMatch(reference, /type="text\/markdown"/)
+  assert.doesNotMatch(html, /rel="describedby"/)
   const md = read(path.join(root, topic + '.md'))
   assert.ok(md.includes('Example ' + expected))
   assert.equal(md.includes('Promise Testing Framework'), product === 'ske')
@@ -54,7 +70,9 @@ function verify(product, version, expected) {
 
 try {
   fs.symlinkSync(path.resolve(__dirname, '../node_modules'), path.join(temp, 'node_modules'), 'dir')
-  fs.copyFileSync(path.resolve(__dirname, '../babel.config.js'), path.join(temp, 'babel.config.js'))
+  for (const file of ['babel.config.js', 'footer.cjs']) {
+    fs.copyFileSync(path.resolve(__dirname, '..', file), path.join(temp, file))
+  }
   fs.cpSync(__dirname, copy, {
     recursive: true, dereference: true,
     filter: file => !/^(ske|kratix)\/(build|docs|node_modules|\.docusaurus|versions\.json|versioned_docs|versioned_sidebars)$/

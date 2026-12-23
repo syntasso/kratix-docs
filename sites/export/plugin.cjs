@@ -69,13 +69,12 @@ function renderVersion({outDir, origin, product, version, offline}) {
       const prefix = dir === root ? origin + base : folder ? '../' : ''
       const selected = pages.filter(p => p.file.startsWith(folder))
       const intro = '# ' + name + (folder ? ' reference' : '') +
-        '\n\n> Only completed pages are included. Check schema versions before using examples.'
+        '\n\n> This index contains completed pages and field summaries for served API versions.'
       const api = ['## Released API schemas', '',
-        'Check the [release sources](' + prefix + 'schemas/index.json) before choosing a schema. Kubernetes admission rules still apply.',
+        '[Schema catalogue and release sources](' + prefix + 'schemas/index.json)',
         '', ...catalog.map(c => '- [' + c.kind + ' (' + c.apiVersion + ')](' +
           prefix + 'schemas/' + c.file.replace(/\.json$/, '.md') + ')')]
-      const links = selected.map(p => '- [' + p.doc.title + '](' + prefix + p.file + ')' +
-        (p.doc.frontMatter.description ? ': ' + p.doc.frontMatter.description : ''))
+      const links = selected.map(p => '- [' + p.doc.title + '](' + prefix + p.file + ')')
       const topics = links.length ? ['## Documentation', '', ...links, ''] : []
       write(dir, folder + 'llms.txt', [intro, '', ...topics, ...api, ''].join('\n'))
       const articles = selected.map(p => dir === root ? p.text : folder ? p.reference : p.combined)

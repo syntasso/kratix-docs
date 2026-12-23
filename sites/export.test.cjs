@@ -66,3 +66,27 @@ for (const product of ['kratix', 'ske']) {
     }
   })
 }
+
+test('exports omit hidden content but include material a reader can expand or select', () => {
+  const article = createDocument(`<article>
+    <span hidden>hidden attribute</span>
+    <div aria-hidden="true"><p>hidden subtree</p></div>
+    <span style="DISPLAY: None !important">hidden display</span>
+    <div style="visibility: hidden">hidden visibility</div>
+    <div style="opacity: 0">hidden opacity</div>
+    <span style="content-visibility: hidden">hidden contents</span>
+    <div role="tabpanel" hidden>hidden orphan panel</div>
+    <!-- hidden comment -->
+    <script>hidden script</script><style>hidden style</style>
+    <details><summary>More</summary><p>Extra detail</p></details>
+    <ul role="tablist"><li role="tab">One</li><li role="tab">Two<span hidden>hidden label</span></li></ul>
+    <div><div role="tabpanel">First</div>
+      <div role="tabpanel" hidden>Second<span hidden>hidden detail</span></div></div>
+    <code>&lt;span hidden&gt;</code>
+  </article>`).querySelector('article')
+  const text = markdown(article, {title: 'Topic', product: 'kratix', url: 'https://example.org/'})
+  assert.doesNotMatch(text, /hidden [a-z]/)
+  for (const value of ['Extra detail', 'First', 'Second', '**Two**', '<span hidden>']) {
+    assert.ok(text.includes(value), text)
+  }
+})

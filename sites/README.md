@@ -115,11 +115,11 @@ docker build --build-arg PRODUCT=kratix -t kratix-preview sites/server
 sites/server/test.sh kratix-preview kratix
 ```
 
-## Read, copy or download documentation
+## Download documentation and schemas
 
-**Copy as Markdown** copies the current article, including its product, version and source URL. If clipboard access is unavailable, select the text in the fallback box. A copied outline keeps its warning.
+The **Developer resources** footer links to the current version’s archive, schema catalogue and indexes. Completed pages link to Markdown in the HTML head using `rel="alternate"`. Applicable reference pages also link to their served JSON schemas using `rel="describedby"`.
 
-Run a static build to generate the downloadable files. The development server supports copying but does not run the export step.
+The footer and discovery links appear in static builds. The development server does not generate downloads.
 
 ```bash
 yarn preview:docs build ske
@@ -140,6 +140,8 @@ Open [the local SKE index](http://localhost:3201/llms.txt). Use `kratix` and por
 Each SKE version has its own files. For example, after the first release, `/next/llms.txt` lists upcoming material separately from `/llms.txt`. Kratix has one set of files at the root.
 
 A TODO in the rendered product excludes the page from generated Markdown, indexes and archives. A TODO inside an SKE-only block therefore holds back only the SKE copy. Unlisted pages are also excluded. The generated schema summaries remain available while the guides are outlines.
+
+Keep documentation visible to readers. The exporter omits explicitly hidden HTML and common inline hiding styles, and preserves labelled tabs and expandable details. It cannot evaluate external CSS or determine the intent of prose. Review generated content alongside the page.
 
 Use relative Markdown links and local assets. Links to included articles work offline. External links and source citations need network access. Provide text for diagrams and avoid lazy tabs because the export reads the pre-rendered article, including every tab panel.
 
