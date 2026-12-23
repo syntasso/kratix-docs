@@ -1,0 +1,186 @@
+# Kratix · latest reference
+
+> This index contains completed pages and field summaries for served API versions.
+
+# BucketStateStore
+
+Kratix · latest · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/bucketstatestore-v1alpha1.json) · [Release manifest](https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.authMethod` (string) Authentication method used to access the StateStore. Default to accessKey; options are accessKey and IAM.
+- `spec.bucketName` (string, required) Name of the bucket; required field.
+- `spec.delivery` (object) Delivery selects how documents reach this StateStore.
+- `spec.endpoint` (string, required) Endpoint to access the bucket. Required field.
+- `spec.insecure` (boolean) Toggle to turn off or on SSL verification when connecting to the bucket.
+- `spec.path` (string) Path within the StateStore to write documents. This path should be allocated to Kratix as it will create, update, and delete files within this path. Path structure begins with provided path and ends with namespaced destination name: <StateStore.Spec.Path>/<Destination.Spec.Path>/<Destination.Metadata.Namespace>/<Destination.Metadata.Name>/
+- `spec.secretRef` (object) SecretRef specifies the Secret containing authentication credentials
+- `spec.useDualStack` (boolean) Toggle to use AWS S3 dual-stack (IPv4/IPv6) endpoints. Only has an effect on Amazon S3 endpoints; ignored by other S3-compatible providers. Defaults to false, meaning the endpoint is used exactly as configured.
+
+
+# Destination
+
+Kratix · latest · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/destination-v1alpha1.json) · [Release manifest](https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.cleanup` (string) cleanup can be set to either: - none (default): no cleanup after removing the destination - all: workplacements and statestore contents will be removed after removing the destination
+- `spec.filepath` (object) The filepath mode to use when writing files to the destination.
+- `spec.initWorkloads` (object) InitWorkloads controls whether Kratix writes initial placeholder files to the StateStore for this Destination
+- `spec.path` (string, required) Path within StateStore to write documents, this will be appended to any specficed Spec.Path provided in the referenced StateStore. The Path structure will be: <StateStore.Spec.Path>/<Destination.Spec.Path>/ Kratix may create other subdirectories, depending on the Filepath.mode you select. To write to the root of the StateStore.Spec.Path, set Path to "." or "/". Defaults to the Destination name
+- `spec.stateStoreRef` (object) Reference to the StateStore (GitStateStore or BucketStateStore) used to persist resources for this Destination
+- `spec.strictMatchLabels` (boolean) By default, Kratix will schedule works without labels to all destinations (for promise dependencies) or to a random destination (for resource requests). If StrictMatchLabels is true, Kratix will only schedule works to this destination if it can be selected by the Promise's destinationSelectors. An empty label set on the work won't be scheduled to this destination, unless the destination label set is also empty
+
+
+# DryRun
+
+Kratix · latest · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/dryrun-v1alpha1.json) · [Release manifest](https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.promiseRef` (object, required) PromiseRef is the name of the Promise.
+- `spec.resource` (object, required) Resource is the spec to dry-run, in the shape expected by the Promise's resource API.
+- `spec.resourceRequestRef` (object, required) ResourceRequestRef identifies the live ResourceRequest to diff against. When the referenced object is not found, the diff treats the request as new (all files added).
+
+
+# GitStateStore
+
+Kratix · latest · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/gitstatestore-v1alpha1.json) · [Release manifest](https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.authMethod` (string) Authentication method used to access the StateStore. Default to basicAuth; options are basicAuth, ssh, and githubApp.
+- `spec.branch` (string) Branch of the git repository; default to main.
+- `spec.delivery` (object) Delivery selects how documents reach this StateStore.
+- `spec.gitAuthor` (object) Git author name and email used to commit this git state store; name defaults to 'kratix'
+- `spec.insecure` (boolean) Toggle to turn off or on TLS verification when connecting to the repository. Only applies to HTTPS connections. Defaults to true when unset.
+- `spec.path` (string) Path within the StateStore to write documents. This path should be allocated to Kratix as it will create, update, and delete files within this path. Path structure begins with provided path and ends with namespaced destination name: <StateStore.Spec.Path>/<Destination.Spec.Path>/<Destination.Metadata.Namespace>/<Destination.Metadata.Name>/
+- `spec.secretRef` (object) SecretRef specifies the Secret containing authentication credentials
+- `spec.url` (string) URL of the git repository.
+
+
+# HealthRecord
+
+Kratix · latest · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/healthrecord-v1alpha1.json) · [Release manifest](https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level fields
+
+- `apiVersion` (string) APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+- `data` (object) HealthRecordData defines the desired state of HealthRecord
+- `kind` (string) Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+- `metadata` (object) 
+
+
+# Promise
+
+Kratix · latest · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/promise-v1alpha1.json) · [Release manifest](https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.api` (object) API an application developers will use to request a Resource from this Promise. Must be a valid kubernetes custom resource definition.
+- `spec.dependencies` (array) A collection of prerequisites that enable the creation of a Resource.
+- `spec.destinationSelectors` (array) A list of key and value pairs (labels) used for scheduling.
+- `spec.requiredPromises` (array) A list of Promises that are required by this Promise. All required Promises must be present and available for this promise to be made available.
+- `spec.workflows` (object) A list of pipelines to be executed at different stages of the Promise lifecycle.
+
+
+# PromiseRelease
+
+Kratix · latest · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/promiserelease-v1alpha1.json) · [Release manifest](https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.sourceRef` (object, required) Reference to the source from which the Promise will be fetched
+- `spec.version` (string) Version of the Promise to install
+
+
+# PromiseRevision
+
+Kratix · latest · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/promiserevision-v1alpha1.json) · [Release manifest](https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.promiseRef` (object, required) PromiseRef is the reference to the Promise this revision is based on.
+- `spec.promiseSpec` (object, required) PromiseSpec is the Spec of the Promise this revision is based on.
+- `spec.version` (string, required) Version is the version of the Promise this revision is based on.
+
+
+# ResourceBinding
+
+Kratix · latest · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/resourcebinding-v1alpha1.json) · [Release manifest](https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.promiseRef` (object, required) Reference to the Promise that this binding tracks
+- `spec.resourceRef` (object, required) Reference to the Resource Request that this binding tracks
+- `spec.version` (string, required) Version is the version of the Promise that this ResourceRequest was last reconciled with.
+
+
+# Work
+
+Kratix · latest · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/work-v1alpha1.json) · [Release manifest](https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.lastExecutionTimestamp` (string) Timestamp of the creation of this work
+- `spec.promiseName` (string) Name of the Promise that generated this Work
+- `spec.resourceName` (string) Name of the Resource Request that generated this Work. Empty for Promise-level dependencies
+- `spec.workloadGroups` (array) Groups of workloads to be scheduled to Destinations. Each group can target different Destinations via label selectors
+
+
+# WorkPlacement
+
+Kratix · latest · `platform.kratix.io/v1alpha1`
+
+[JSON Schema](/schemas/workplacement-v1alpha1.json) · [Release manifest](https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml)
+
+Generated from the served CRD. Kubernetes admission rules still apply.
+
+## Top-level spec fields
+
+- `spec.generation` (integer) Generation of the parent Work
+- `spec.id` (string) Unique identifier for the workload group this WorkPlacement represents
+- `spec.promiseName` (string) Name of the Promise that generated the parent Work
+- `spec.resourceName` (string) Name of the Resource Request that generated the parent Work. Empty for Promise-level dependencies
+- `spec.targetDestinationName` (string) Name of the Destination this WorkPlacement is assigned to
+- `spec.workloads` (array) List of workloads to be written to the target Destination's StateStore

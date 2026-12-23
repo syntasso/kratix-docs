@@ -1,0 +1,212 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Work (platform.kratix.io/v1alpha1)",
+  "$comment": "Extracted from https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml (SHA-256 056bb81328da202981c99000f9fd406d51e482ca9a45db10506711a127663ee8). Kubernetes admission rules still apply.",
+  "description": "Work is the Schema for the works API",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string",
+      "const": "platform.kratix.io/v1alpha1"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string",
+      "const": "Work"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "WorkSpec defines the desired state of Work",
+      "properties": {
+        "lastExecutionTimestamp": {
+          "description": "Timestamp of the creation of this work",
+          "format": "date-time",
+          "type": "string"
+        },
+        "promiseName": {
+          "description": "Name of the Promise that generated this Work",
+          "type": "string"
+        },
+        "resourceName": {
+          "description": "Name of the Resource Request that generated this Work. Empty for Promise-level dependencies",
+          "type": "string"
+        },
+        "workloadGroups": {
+          "description": "Groups of workloads to be scheduled to Destinations. Each group can target different Destinations via label selectors",
+          "items": {
+            "description": "WorkloadGroup represents a set of workloads in a particular directory that should\nbe scheduled to a Destination.",
+            "properties": {
+              "destinationSelectors": {
+                "description": "Label selectors used to determine which Destinations should receive this workload group",
+                "items": {
+                  "description": "WorkloadGroupScheduling defines label-based scheduling for a workload group",
+                  "properties": {
+                    "matchLabels": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "description": "Labels that a Destination must match to receive this workload group",
+                      "type": "object"
+                    },
+                    "source": {
+                      "description": "Origin of these selectors (e.g. \"promise\" or \"resource\")",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "directory": {
+                "description": "Directory within the pipeline output where these workloads originated",
+                "type": "string"
+              },
+              "id": {
+                "description": "Unique identifier for this workload group, derived from a hash of the directory",
+                "type": "string"
+              },
+              "workloads": {
+                "description": "List of workloads to be written to the Destination StateStore",
+                "items": {
+                  "description": "Workload represents a single manifest file to be written to a Destination StateStore",
+                  "properties": {
+                    "content": {
+                      "description": "Content of the workload manifest, base64 encoded and gzip compressed",
+                      "type": "string"
+                    },
+                    "filepath": {
+                      "description": "Path of the file relative to the workload group directory",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "status": {
+      "description": "WorkStatus defines the observed state of Work",
+      "properties": {
+        "conditions": {
+          "description": "Current conditions of the Work. Includes a Ready condition indicating all WorkPlacements are written successfully",
+          "items": {
+            "description": "Condition contains details for one aspect of the current state of this API Resource.",
+            "properties": {
+              "lastTransitionTime": {
+                "description": "lastTransitionTime is the last time the condition transitioned from one status to another.\nThis should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "message": {
+                "description": "message is a human readable message indicating details about the transition.\nThis may be an empty string.",
+                "maxLength": 32768,
+                "type": "string"
+              },
+              "observedGeneration": {
+                "description": "observedGeneration represents the .metadata.generation that the condition was set based upon.\nFor instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date\nwith respect to the current state of the instance.",
+                "format": "int64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reason": {
+                "description": "reason contains a programmatic identifier indicating the reason for the condition's last transition.\nProducers of specific condition types may define expected values and meanings for this field,\nand whether the values are considered a guaranteed API.\nThe value should be a CamelCase string.\nThis field may not be empty.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "pattern": "^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$",
+                "type": "string"
+              },
+              "status": {
+                "description": "status of the condition, one of True, False, Unknown.",
+                "enum": [
+                  "True",
+                  "False",
+                  "Unknown"
+                ],
+                "type": "string"
+              },
+              "type": {
+                "description": "type of condition in CamelCase or in foo.example.com/CamelCase.",
+                "maxLength": 316,
+                "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "lastTransitionTime",
+              "message",
+              "reason",
+              "status",
+              "type"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "workPlacementStatuses": {
+          "description": "Write state of each WorkPlacement of this Work, sorted by WorkPlacement name.\nWorkPlacements that are being deleted are not listed.",
+          "items": {
+            "description": "WorkPlacementWriteStatus is the write state of one WorkPlacement of a Work.",
+            "properties": {
+              "deliveryURL": {
+                "description": "Link to the latest delivery of the WorkPlacement's workloads, such as a pull request.\nEmpty when the Destination's StateStore has no delivery mode.",
+                "type": "string"
+              },
+              "destination": {
+                "description": "Name of the Destination the WorkPlacement writes to",
+                "type": "string"
+              },
+              "message": {
+                "description": "Message of the WorkPlacement's WriteSucceeded condition",
+                "type": "string"
+              },
+              "name": {
+                "description": "Name of the WorkPlacement",
+                "type": "string"
+              },
+              "reason": {
+                "description": "Reason of the WorkPlacement's WriteSucceeded condition",
+                "type": "string"
+              },
+              "status": {
+                "description": "Status of the WorkPlacement's WriteSucceeded condition: True, False or Unknown.\nEmpty when the WorkPlacement has not been written yet.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "destination",
+              "message",
+              "name",
+              "reason",
+              "status"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "workPlacements": {
+          "description": "Number of WorkPlacements currently scheduled for this Work",
+          "type": "integer"
+        },
+        "workPlacementsCreated": {
+          "description": "Total number of WorkPlacements that have been created for this Work",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind"
+  ]
+}

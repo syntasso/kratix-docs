@@ -1,0 +1,79 @@
+[
+  {
+    "kind": "BucketStateStore",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml",
+    "sha256": "056bb81328da202981c99000f9fd406d51e482ca9a45db10506711a127663ee8",
+    "file": "bucketstatestore-v1alpha1.json"
+  },
+  {
+    "kind": "Destination",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml",
+    "sha256": "056bb81328da202981c99000f9fd406d51e482ca9a45db10506711a127663ee8",
+    "file": "destination-v1alpha1.json"
+  },
+  {
+    "kind": "DryRun",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml",
+    "sha256": "056bb81328da202981c99000f9fd406d51e482ca9a45db10506711a127663ee8",
+    "file": "dryrun-v1alpha1.json"
+  },
+  {
+    "kind": "GitStateStore",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml",
+    "sha256": "056bb81328da202981c99000f9fd406d51e482ca9a45db10506711a127663ee8",
+    "file": "gitstatestore-v1alpha1.json"
+  },
+  {
+    "kind": "HealthRecord",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml",
+    "sha256": "056bb81328da202981c99000f9fd406d51e482ca9a45db10506711a127663ee8",
+    "file": "healthrecord-v1alpha1.json"
+  },
+  {
+    "kind": "Promise",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml",
+    "sha256": "056bb81328da202981c99000f9fd406d51e482ca9a45db10506711a127663ee8",
+    "file": "promise-v1alpha1.json"
+  },
+  {
+    "kind": "PromiseRelease",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml",
+    "sha256": "056bb81328da202981c99000f9fd406d51e482ca9a45db10506711a127663ee8",
+    "file": "promiserelease-v1alpha1.json"
+  },
+  {
+    "kind": "PromiseRevision",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml",
+    "sha256": "056bb81328da202981c99000f9fd406d51e482ca9a45db10506711a127663ee8",
+    "file": "promiserevision-v1alpha1.json"
+  },
+  {
+    "kind": "ResourceBinding",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml",
+    "sha256": "056bb81328da202981c99000f9fd406d51e482ca9a45db10506711a127663ee8",
+    "file": "resourcebinding-v1alpha1.json"
+  },
+  {
+    "kind": "Work",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml",
+    "sha256": "056bb81328da202981c99000f9fd406d51e482ca9a45db10506711a127663ee8",
+    "file": "work-v1alpha1.json"
+  },
+  {
+    "kind": "WorkPlacement",
+    "apiVersion": "platform.kratix.io/v1alpha1",
+    "source": "https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml",
+    "sha256": "056bb81328da202981c99000f9fd406d51e482ca9a45db10506711a127663ee8",
+    "file": "workplacement-v1alpha1.json"
+  }
+]

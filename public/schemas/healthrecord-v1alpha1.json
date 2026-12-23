@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "HealthRecord (platform.kratix.io/v1alpha1)",
+  "$comment": "Extracted from https://github.com/syntasso/kratix/releases/download/latest/kratix.yaml (SHA-256 056bb81328da202981c99000f9fd406d51e482ca9a45db10506711a127663ee8). Kubernetes admission rules still apply.",
+  "description": "HealthRecord is the Schema for the healthrecords API",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string",
+      "const": "platform.kratix.io/v1alpha1"
+    },
+    "data": {
+      "description": "HealthRecordData defines the desired state of HealthRecord",
+      "properties": {
+        "details": {
+          "description": "Arbitrary JSON details from the healthcheck pipeline",
+          "type": "object",
+          "x-kubernetes-preserve-unknown-fields": true
+        },
+        "lastRun": {
+          "description": "Unix timestamp of the last healthcheck run",
+          "format": "int64",
+          "type": "integer"
+        },
+        "promiseRef": {
+          "description": "Reference to the Promise this health record belongs to",
+          "properties": {
+            "name": {
+              "description": "Name of the referenced Promise",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "promiseVersion": {
+          "description": "Promise version the HealthDefinition that produced this record was stamped with.\nOnly records matching the resource's expectedPromiseVersion count toward HealthChecksSucceeded",
+          "type": "string"
+        },
+        "resourceRef": {
+          "description": "Reference to the Resource Request this health record belongs to. Required when the HealthRecord is for a resource request",
+          "properties": {
+            "generation": {
+              "description": "Generation of the Resource Request at the time of recording",
+              "type": "integer"
+            },
+            "name": {
+              "description": "Name of the Resource Request",
+              "type": "string"
+            },
+            "namespace": {
+              "description": "Namespace of the Resource Request",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "namespace"
+          ],
+          "type": "object"
+        },
+        "state": {
+          "default": "unknown",
+          "description": "Health state of the resource; one of unknown, ready, unhealthy, healthy, or degraded",
+          "enum": [
+            "unknown",
+            "ready",
+            "unhealthy",
+            "healthy",
+            "degraded"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "promiseRef",
+        "state"
+      ],
+      "type": "object"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string",
+      "const": "HealthRecord"
+    },
+    "metadata": {
+      "type": "object"
+    }
+  },
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind"
+  ]
+}
