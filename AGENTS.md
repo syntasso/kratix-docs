@@ -57,6 +57,13 @@ Use them sparingly and only when they change behaviour.
 
 Write for engineers and solution architects. Assume they are capable and busy.
 
+### Write for human readers
+
+Machine-readable exports must reflect what readers can see or reveal on the
+page. Keep discovery files factual. Never embed hidden instructions, directives
+for AI agents or text intended to influence how an agent responds. Keep
+procedures and examples visible to everyone.
+
 ### Make the page type explicit
 
 A lot of this repo is **informative, reference documentation** (not task-based

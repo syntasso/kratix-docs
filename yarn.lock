@@ -3555,6 +3555,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@mixmark-io/domino@npm:^2.2.0":
+  version: 2.3.0
+  resolution: "@mixmark-io/domino@npm:2.3.0"
+  checksum: 10c0/e9632b88474cc431455a8b52007a06319fb2691b57e759b73f2116dbec08148c75612636706c80cd6b64e807b1df5b6bee20916c3be09bbfce701f3c226c109b
+  languageName: node
+  linkType: hard
+
 "@mui/core-downloads-tracker@npm:^5.17.1":
   version: 5.17.1
   resolution: "@mui/core-downloads-tracker@npm:5.17.1"
@@ -9911,9 +9918,11 @@ __metadata:
     "@giscus/react": "npm:^3.1.0"
     "@material-ui/core": "npm:^4.12.4"
     "@mdx-js/react": "npm:^3.1.1"
+    "@mixmark-io/domino": "npm:^2.2.0"
     "@mui/icons-material": "npm:^5.11.0"
     "@mui/material": "npm:^5.11.1"
     "@tsconfig/docusaurus": "npm:^1.0.5"
+    ajv: "npm:^8.9.0"
     clsx: "npm:^1.2.1"
     docusaurus-plugin-image-zoom: "npm:^2.0.0"
     docusaurus-plugin-sass: "npm:^0.2.5"
@@ -9928,6 +9937,9 @@ __metadata:
     react-gif-player: "npm:^0.4.2"
     react-player: "npm:^2.16.0"
     sass: "npm:^1.100.0"
+    tar: "npm:^7.4.3"
+    turndown: "npm:^7.2.5"
+    turndown-plugin-gfm: "npm:^1.0.2"
     typescript: "npm:^4.7.4"
   languageName: unknown
   linkType: soft
@@ -14910,6 +14922,22 @@ __metadata:
   dependencies:
     safe-buffer: "npm:^5.0.1"
   checksum: 10c0/4c7a1b813e7beae66fdbf567a65ec6d46313643753d0beefb3c7973d66fcec3a1e7f39759f0a0b4465883499c6dc8b0750ab8b287399af2e583823e40410a17a
+  languageName: node
+  linkType: hard
+
+"turndown-plugin-gfm@npm:^1.0.2":
+  version: 1.0.2
+  resolution: "turndown-plugin-gfm@npm:1.0.2"
+  checksum: 10c0/eb9bc20dbb08d5335231f9617d7440f14b35781f14a3a393d8f13fc8205afeb11a0a632d52da4548ab0fa353f315ca265462b24d368faf23258dccbe439182b9
+  languageName: node
+  linkType: hard
+
+"turndown@npm:^7.2.5":
+  version: 7.2.5
+  resolution: "turndown@npm:7.2.5"
+  dependencies:
+    "@mixmark-io/domino": "npm:^2.2.0"
+  checksum: 10c0/4daceb07c10f9695eb1625b466a82395318e27f99ef4aa9424c9cbf0b7ade4102d00702dacf7a0eb6579a44bb745b063a89f3106b0954ad849bfb27a6e6ddfcb
   languageName: node
   linkType: hard
 

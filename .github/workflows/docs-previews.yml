@@ -11,6 +11,7 @@ on:
       - package.json
       - yarn.lock
       - babel.config.js
+      - footer.cjs
   workflow_dispatch:
 
 permissions:
@@ -38,7 +39,7 @@ jobs:
         run: |
           other=kratix
           if [[ "$PRODUCT" == kratix ]]; then other=ske; fi
-          if [[ -n "$BEFORE" ]] && git diff --quiet "$BEFORE" HEAD -- sites static/img package.json yarn.lock babel.config.js .github/workflows/docs-previews.yml ":(exclude)sites/$other" ":(exclude)sites/server"; then
+          if [[ -n "$BEFORE" ]] && git diff --quiet "$BEFORE" HEAD -- sites static/img package.json yarn.lock babel.config.js footer.cjs .github/workflows/docs-previews.yml ":(exclude)sites/$other" ":(exclude)sites/server"; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-node@v6

@@ -114,3 +114,44 @@ To test publication, outage recovery and out-of-order builds with a disposable G
 docker build --build-arg PRODUCT=kratix -t kratix-preview sites/server
 sites/server/test.sh kratix-preview kratix
 ```
+
+## Download documentation and schemas
+
+The **Developer resources** footer links to the current version’s archive, schema catalogue and Markdown index. Completed pages link to Markdown in the HTML head using `rel="alternate"`. Applicable reference pages also link to their served JSON schemas using `rel="describedby"`.
+
+The footer and discovery links appear in static builds. The development server does not generate downloads.
+
+```bash
+yarn preview:docs build ske
+yarn preview:docs serve ske --port 3201
+```
+
+Open [the local SKE index](http://localhost:3201/llms.txt). Use `kratix` and port `3200` for the other site. The index links to the combined text and resolves schema links on the same host.
+
+| Path relative to the product or version root | Contents |
+|---|---|
+| `llms.txt` and `llms-full.txt` | Page index and combined text, including generated API field summaries |
+| `reference/llms.txt` and `reference/llms-full.txt` | Reference pages and API summaries only |
+| `index.md` or `<topic>.md` | Completed home page or topic, with the trailing slash replaced by `.md` |
+| `schemas/` | Browse JSON schemas and Markdown field summaries by resource and API version |
+| `schemas/index.json` | Available schemas, API versions, source manifests and their SHA-256 digests |
+| `schemas/promise-v1alpha1.json` and `schemas/promise-v1alpha1.md` | Example schema and generated field summary |
+| `docs.tar.gz` | Offline copy of the indexes, Markdown, linked local assets and JSON schemas |
+
+Each SKE version has its own files. For example, after the first release, `/next/llms.txt` lists upcoming material separately from `/llms.txt`. Kratix has one set of files at the root.
+
+A TODO in the rendered product excludes the page from generated Markdown, indexes and archives. A TODO inside an SKE-only block therefore holds back only the SKE copy. Unlisted pages are also excluded. The generated schema summaries remain available while the guides are outlines.
+
+Keep documentation visible to readers. The exporter omits explicitly hidden HTML and common inline hiding styles, and preserves labelled tabs and expandable details. It cannot evaluate external CSS or determine the intent of prose. Review generated content alongside the page.
+
+Use relative Markdown links and local assets. Links to included articles work offline. External links and source citations need network access. Provide text for diagrams and avoid lazy tabs because the export reads the pre-rendered article, including every tab panel.
+
+## Refresh API schemas
+
+The builds use the reviewed `pages/_crds.json` inputs stored with each product. Docusaurus copies them into each SKE snapshot. Normal builds work without network access to the release servers.
+
+1. Choose the published distribution and component versions in [schemas.cjs](export/schemas.cjs). Kratix tracks its public latest release. Each refresh records the exact manifest digest.
+2. Run `yarn preview:schemas` from the repository root. It reads public manifests and keeps only served CRD versions.
+3. Review the schema changes, run `yarn preview:test` and rebuild both sites. Include updated inputs in the release PR before cutting a snapshot. Check the release sources in each generated catalogue.
+
+JSON Schema covers the published structural fields and checks `apiVersion` and `kind`. Kubernetes admission, CEL rules, defaulting and controller behaviour still require verification against the relevant installation.
