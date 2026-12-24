@@ -26,6 +26,33 @@ To see which version of the helm chart corresponds to which version of the SKE-O
 
 ## Release Notes
 
+### [v0.42.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator/v0.42.0/) (2026-12-22)
+
+Released in Helm Chart version [0.157.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator-helm-chart/0.157.0/)
+
+:::warning Breaking changes: choose a resource pipeline namespace
+
+- **Helm chart:** from Helm Chart version 0.157.0, `helm install` and `helm upgrade` fail unless `skeDeployment.workflows.resourcePipelineNamespace` is set.
+- **SKE Operator:** installs of, and upgrades to, SKE v0.70.0-rc2 or later do not start until a resource pipeline namespace is chosen. Without the Helm chart, set `spec.workflows.resourcePipelineNamespace` in the Kratix CR.
+
+**Recommended:** set it to a namespace you have created that only platform admins can use. It is adopted from SKE v0.70.0-rc2, and has no effect on earlier versions. If you pin SKE to a version before v0.70.0-rc2, a namespace is refused: set `""` until then, and set the namespace in the upgrade that takes SKE to v0.70.0-rc2 or later. `""` keeps running resource workflows in each request's namespace, with a warning. See [Plan an upgrade](/ske/releases/compatibility#plan-an-upgrade) and [Securing SKE](/ske/operations/security#recommended-configuration).
+
+:::
+
+#### Features
+
+* The Kratix CR has a new `spec.workflows.resourcePipelineNamespace` field. It sets the namespace Kratix runs resource workflows in, unless a Promise sets its own (see [`resourcePipelineNamespace`](/main/reference/kratix-config/config#resourcepipelinenamespace)). `""` runs them in each request's namespace, as before, with a warning. It needs SKE v0.70.0-rc2 or later. ([23741bf](https://github.com/syntasso/kratix/commit/23741bfe52d3338ddfe08019e720b551605191dc))
+* The Kratix CR's `ResourcePipelineNamespace` condition says whether an install or upgrade is waiting for a resource pipeline namespace.
+
+#### Upgrade Notes
+
+* If you set `workflows.resourcePipelineNamespace` in the `kratix` ConfigMap by hand, set the same value in the Kratix CR. The Kratix CR's value replaces the ConfigMap's, and `""` removes it.
+* Upgrade the SKE Operator while no SKE upgrade is in progress.
+
+#### Maintenance
+
+* Bump dependencies.
+
 ### [v0.41.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator/v0.41.0/) (2026-12-21)
 
 Released in Helm Chart version [0.154.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske-operator-helm-chart/0.154.0/)
