@@ -46,7 +46,6 @@ Kratix changes: [f6f7b93...0c4361a](https://github.com/syntasso/kratix/compare/f
 #### Known issues
 
 - When resource workflows run in a configured pipeline namespace, requests for the same Promise that have the same name in different namespaces share a directory at Destinations that use the `nestedByMetadata` file path mode (the default). They can overwrite each other's files, and deleting one can remove the other's. Until this is fixed, give each request for a Promise a name that is unique across namespaces before you configure a pipeline namespace. See [kratix#1089](https://github.com/syntasso/kratix/issues/1089).
-- [Dry run](/main/reference/dry-run) summaries can be empty or incorrect when resource workflows run in a configured pipeline namespace. See [kratix#1067](https://github.com/syntasso/kratix/issues/1067).
 
 ### [v0.69.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.69.0/) (2026-12-14)
 
