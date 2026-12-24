@@ -18,7 +18,7 @@
 
 
 <script src="https://app.termly.io/resource-blocker/6f1bb777-b1e3-40d9-a340-e80f132710f0?autoBlock=on"></script><link rel="stylesheet" href="/assets/css/styles.3828f343.css">
-<script src="/assets/js/runtime~main.cea0df51.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.0edbe73d.js" defer="defer"></script>
 <script src="/assets/js/main.a82d347f.js" defer="defer"></script>
 </head>
 <body>
@@ -46,6 +46,16 @@ each, require SKE <code>v0.60.0</code> or later. Upgrade SKE first.</p></div></d
 <div class="theme-admonition theme-admonition-warning admonition_xJq3 alert alert--warning"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"></path></svg></span>Upgrading to Portal Controller v0.9.0</div><div class="admonitionContent_BuS1"><p>Portal Controller <code>v0.9.0</code> and later require SKE <code>v0.64.0</code> or later. With an older SKE, portal
 sync Jobs fail in the <code>work-writer</code> container with <code>Error: unknown flag: --workloads-directory</code>.
 Upgrade SKE first, or stay on Portal Controller <code>v0.8.0</code> until you can.</p></div></div>
+<div class="theme-admonition theme-admonition-warning admonition_xJq3 alert alert--warning"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"></path></svg></span>Upgrading to SKE Operator v0.42.0</div><div class="admonitionContent_BuS1"><p>From SKE Operator <code>v0.42.0</code>, you must choose the namespace resource workflows run in. With the
+Helm chart, <code>helm install</code> and <code>helm upgrade</code> fail until
+<code>skeDeployment.workflows.resourcePipelineNamespace</code> is set. Without the Helm chart, installs of
+and upgrades to SKE <code>v0.70.0-rc2</code> or later wait until <code>spec.workflows.resourcePipelineNamespace</code>
+is set in the Kratix CR.</p><p>We recommend a namespace you have created that only platform admins can use. It is adopted from
+SKE <code>v0.70.0-rc2</code>, and has no effect on earlier versions. If you pin SKE to a version before
+<code>v0.70.0-rc2</code>, a namespace is refused: set <code>&quot;&quot;</code> until then, and set the namespace in the upgrade
+that takes SKE to <code>v0.70.0-rc2</code> or later. <code>&quot;&quot;</code> keeps running resource workflows in each request&#x27;s
+namespace, with a warning. See the <a class="" href="/ske/releases/ske-operator">SKE Operator release notes</a> and
+<a class="" href="/ske/operations/security#recommended-configuration">Securing SKE</a>.</p></div></div>
 <ol>
 <li class="">Record installed component and chart versions, configuration, enabled features and customisations.
 Review <a class="" href="/ske/installing-ske/backup-and-restore">backup and restore</a> before changing the platform.</li>
