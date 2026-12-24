@@ -26,19 +26,27 @@ Want to get updated each time there is a SKE release? Sign up to our [release em
 
 ## Release Notes
 
-### [v0.70.0-rc3](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.70.0-rc3/) — release candidate (pre-release) (2026-12-18)
+### [v0.70.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.70.0/) (2026-12-24)
 
 Kratix changes: [f6f7b93...0c4361a](https://github.com/syntasso/kratix/compare/f6f7b93c97f05a9061090fe9ff76b6828dff6e78...0c4361a1b77b91501ac61df186f6bf20870b7480)
 
-This is a **release candidate**, published to the enterprise channel ahead of general availability (GA) so the changes below are available early. It has not yet been promoted to GA: it is completing soak testing first. Install it where you are comfortable running a pre-release build; a GA release will follow once soak testing is complete. It was published ahead of the normal GA cadence to make the security fix below available as early as possible.
-
-#### Security
+#### Security Fixes
 
 - Fixes [GHSA-wfmr-pcj7-whv9](https://github.com/syntasso/kratix/security/advisories/GHSA-wfmr-pcj7-whv9) (Critical). On a multi-tenant platform, a namespace tenant could obtain the resource-pipeline ServiceAccount's token and forge a `Work` — escalating to cluster-admin where the platform cluster is its own Destination — and a `Work`'s file paths could be written outside the Destination. The configurable resource-pipeline namespace below closes the escalation by running pipelines where tenants cannot reach them. See the advisory for the full impact, how to tell whether you are affected, the required configuration, and the workarounds.
 
 #### Features
 
 - Resource workflows can now run in a dedicated namespace platform-wide, set via `workflows.resourcePipelineNamespace` in the Kratix Config, instead of in each resource request's own namespace. It is opt-in: left unset, behaviour is unchanged. A Promise can still override it per-Promise with `resource.pipelineNamespace`. The namespace must already exist; if it is missing, Kratix holds the run and records a `PipelineNamespaceMissing` warning event until it is created. For more information, see the [Kratix Config](/main/reference/kratix-config/config) documentation.
+- Resource requests and Promises now report `Ready`, `Reconciling` and `Stalled` conditions. Pipelines that write these conditions, or `observedGeneration`, now fail.
+
+#### Maintenance
+
+- Base image updates and package maintenance.
+
+#### Known issues
+
+- When resource workflows run in a configured pipeline namespace, requests for the same Promise that have the same name in different namespaces share a directory at Destinations that use the `nestedByMetadata` file path mode (the default). They can overwrite each other's files, and deleting one can remove the other's. Until this is fixed, give each request for a Promise a name that is unique across namespaces before you configure a pipeline namespace. See [kratix#1089](https://github.com/syntasso/kratix/issues/1089).
+- [Dry run](/main/reference/dry-run) summaries can be empty or incorrect when resource workflows run in a configured pipeline namespace. See [kratix#1067](https://github.com/syntasso/kratix/issues/1067).
 
 ### [v0.69.0](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.69.0/) (2026-12-14)
 
