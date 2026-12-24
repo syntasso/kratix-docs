@@ -18,7 +18,7 @@
 
 
 <script src="https://app.termly.io/resource-blocker/6f1bb777-b1e3-40d9-a340-e80f132710f0?autoBlock=on"></script><link rel="stylesheet" href="/assets/css/styles.3828f343.css">
-<script src="/assets/js/runtime~main.1c17c19c.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.d81fc608.js" defer="defer"></script>
 <script src="/assets/js/main.a82d347f.js" defer="defer"></script>
 </head>
 <body>
@@ -35,26 +35,35 @@
 <p>Check the release notes below for information on each available version.</p>
 <div class="theme-admonition theme-admonition-tip admonition_xJq3 alert alert--success"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 12 16"><path fill-rule="evenodd" d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 1.22 0 2.36.42 3.22 1.19C10.55 2.94 11 3.94 11 5c0 .66-.44 1.78-.86 2.48zM4 14h5c-.23 1.14-1.3 2-2.5 2s-2.27-.86-2.5-2z"></path></svg></span>tip</div><div class="admonitionContent_BuS1"><p>Want to get updated each time there is a SKE release? Sign up to our <a href="https://2dgh2s.share-eu1.hsforms.com/27B5cAv1WTg6RJjHc-HX2QQ" target="_blank" rel="noopener noreferrer" class="">release emails here.</a></p></div></div>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="release-notes">Release Notes<a href="#release-notes" class="hash-link" aria-label="Direct link to Release Notes" title="Direct link to Release Notes" translate="no">​</a></h2>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="v0700-rc3--release-candidate-pre-release-2026-12-18"><a href="http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.70.0-rc3/" target="_blank" rel="noopener noreferrer" class="">v0.70.0-rc3</a> — release candidate (pre-release) (2026-12-18)<a href="#v0700-rc3--release-candidate-pre-release-2026-12-18" class="hash-link" aria-label="Direct link to v0700-rc3--release-candidate-pre-release-2026-12-18" title="Direct link to v0700-rc3--release-candidate-pre-release-2026-12-18" translate="no">​</a></h3>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="v0700-2026-12-24"><a href="http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.70.0/" target="_blank" rel="noopener noreferrer" class="">v0.70.0</a> (2026-12-24)<a href="#v0700-2026-12-24" class="hash-link" aria-label="Direct link to v0700-2026-12-24" title="Direct link to v0700-2026-12-24" translate="no">​</a></h3>
 <p>Kratix changes: <a href="https://github.com/syntasso/kratix/compare/f6f7b93c97f05a9061090fe9ff76b6828dff6e78...0c4361a1b77b91501ac61df186f6bf20870b7480" target="_blank" rel="noopener noreferrer" class="">f6f7b93...0c4361a</a></p>
-<p>This is a <strong>release candidate</strong>, published to the enterprise channel ahead of general availability (GA) so the changes below are available early. It has not yet been promoted to GA: it is completing soak testing first. Install it where you are comfortable running a pre-release build; a GA release will follow once soak testing is complete. It was published ahead of the normal GA cadence to make the security fix below available as early as possible.</p>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security">Security<a href="#security" class="hash-link" aria-label="Direct link to Security" title="Direct link to Security" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes">Security Fixes<a href="#security-fixes" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Fixes <a href="https://github.com/syntasso/kratix/security/advisories/GHSA-wfmr-pcj7-whv9" target="_blank" rel="noopener noreferrer" class="">GHSA-wfmr-pcj7-whv9</a> (Critical). On a multi-tenant platform, a namespace tenant could obtain the resource-pipeline ServiceAccount&#x27;s token and forge a <code>Work</code> — escalating to cluster-admin where the platform cluster is its own Destination — and a <code>Work</code>&#x27;s file paths could be written outside the Destination. The configurable resource-pipeline namespace below closes the escalation by running pipelines where tenants cannot reach them. See the advisory for the full impact, how to tell whether you are affected, the required configuration, and the workarounds.</li>
 </ul>
 <h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="features">Features<a href="#features" class="hash-link" aria-label="Direct link to Features" title="Direct link to Features" translate="no">​</a></h4>
 <ul>
 <li class="">Resource workflows can now run in a dedicated namespace platform-wide, set via <code>workflows.resourcePipelineNamespace</code> in the Kratix Config, instead of in each resource request&#x27;s own namespace. It is opt-in: left unset, behaviour is unchanged. A Promise can still override it per-Promise with <code>resource.pipelineNamespace</code>. The namespace must already exist; if it is missing, Kratix holds the run and records a <code>PipelineNamespaceMissing</code> warning event until it is created. For more information, see the <a class="" href="/main/reference/kratix-config/config">Kratix Config</a> documentation.</li>
+<li class="">Resource requests and Promises now report <code>Ready</code>, <code>Reconciling</code> and <code>Stalled</code> conditions. Pipelines that write these conditions, or <code>observedGeneration</code>, now fail.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance">Maintenance<a href="#maintenance" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<ul>
+<li class="">Base image updates and package maintenance.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="known-issues">Known issues<a href="#known-issues" class="hash-link" aria-label="Direct link to Known issues" title="Direct link to Known issues" translate="no">​</a></h4>
+<ul>
+<li class="">When resource workflows run in a configured pipeline namespace, requests for the same Promise that have the same name in different namespaces share a directory at Destinations that use the <code>nestedByMetadata</code> file path mode (the default). They can overwrite each other&#x27;s files, and deleting one can remove the other&#x27;s. Until this is fixed, give each request for a Promise a name that is unique across namespaces before you configure a pipeline namespace. See <a href="https://github.com/syntasso/kratix/issues/1089" target="_blank" rel="noopener noreferrer" class="">kratix#1089</a>.</li>
+<li class=""><a class="" href="/main/reference/dry-run">Dry run</a> summaries can be empty or incorrect when resource workflows run in a configured pipeline namespace. See <a href="https://github.com/syntasso/kratix/issues/1067" target="_blank" rel="noopener noreferrer" class="">kratix#1067</a>.</li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="v0690-2026-12-14"><a href="http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.69.0/" target="_blank" rel="noopener noreferrer" class="">v0.69.0</a> (2026-12-14)<a href="#v0690-2026-12-14" class="hash-link" aria-label="Direct link to v0690-2026-12-14" title="Direct link to v0690-2026-12-14" translate="no">​</a></h3>
 <p>Kratix changes: <a href="https://github.com/syntasso/kratix/compare/cac6d36f8304530ebec870830c876e632a6cd8f2...f6f7b93c97f05a9061090fe9ff76b6828dff6e78" target="_blank" rel="noopener noreferrer" class="">cac6d36...f6f7b93</a></p>
 <p>You can upgrade to this release from v0.67.0 or from v0.68.0. If you are on v0.67.0, upgrade
 straight to v0.69.0 and skip v0.68.0.</p>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes">Security Fixes<a href="#security-fixes" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-1">Security Fixes<a href="#security-fixes-1" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Security fixes in dependencies.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance">Maintenance<a href="#maintenance" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-1">Maintenance<a href="#maintenance-1" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -95,7 +104,7 @@ several health records, the event could disagree with <code>status.healthStatus.
 <li class="">The SKE Platform Manager now logs when <code>userInfoField</code> has no value for a user and it records
 the username instead.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-1">Maintenance<a href="#maintenance-1" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-2">Maintenance<a href="#maintenance-2" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -118,7 +127,7 @@ deletes made by GitOps tools. Before, reapplies and dry runs from GitOps tools w
 against the request&#x27;s last user, and GitOps deletes were not recorded. For more information, see
 the <a class="" href="/ske/operations/audit/requester">Recording who changed a request</a> documentation.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-2">Maintenance<a href="#maintenance-2" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-3">Maintenance<a href="#maintenance-3" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -137,7 +146,7 @@ with no further retry.</li>
 <li class="">A recreated ResourceBinding now keeps the Promise version its request last used, so a failed
 upgrade can fall back to it. Before, deleting the request or its Promise could get stuck.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-3">Maintenance<a href="#maintenance-3" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-4">Maintenance<a href="#maintenance-4" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -162,12 +171,12 @@ supports dry runs. For more information, see the <a class="" href="/main/referen
 <li class="">A pipeline that pauses itself to retry later is now always retried. Before, if Kratix updated the
 request at the same moment, the pipeline could run twice or never be retried.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-1">Security Fixes<a href="#security-fixes-1" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-2">Security Fixes<a href="#security-fixes-2" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated Go to 1.27.4 to fix GO-2026-6859 (CVE-2026-97054).</li>
 <li class="">Updated to include latest security updates.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-4">Maintenance<a href="#maintenance-4" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-5">Maintenance<a href="#maintenance-5" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -187,19 +196,19 @@ it is done.</li>
 <li class="">A dry run now waits for its Works to be written before failing.</li>
 <li class="">A resource or Promise whose configure workflow was suspended can now be deleted.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-2">Security Fixes<a href="#security-fixes-2" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-3">Security Fixes<a href="#security-fixes-3" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated <code>golang.org/x/net</code> to v0.62.0 to fix GO-2026-6860 and GO-2026-6866, and
 <code>github.com/klauspost/compress</code> to v1.20.3 to fix GHSA-fpmh-frq8-7rj8.</li>
 <li class="">Updated to include latest security updates.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="known-issues">Known issues<a href="#known-issues" class="hash-link" aria-label="Direct link to Known issues" title="Direct link to Known issues" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="known-issues-1">Known issues<a href="#known-issues-1" class="hash-link" aria-label="Direct link to Known issues" title="Direct link to Known issues" translate="no">​</a></h4>
 <ul>
 <li class="">This release is built with Go 1.27.3, so image scanners report GO-2026-6859 (CVE-2026-97054)
 in the Go standard library&#x27;s <code>net/http</code>. We have checked SKE&#x27;s code paths and the vulnerability
 cannot be exploited in SKE. The fix, Go 1.27.4, is in <a href="#v0650-2026-11-25" class="">v0.65.0</a>.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-5">Maintenance<a href="#maintenance-5" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-6">Maintenance<a href="#maintenance-6" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class=""><code>git-lfs</code> is no longer installed in the SKE image.</li>
 <li class="">Base image updates and package maintenance.</li>
@@ -224,11 +233,11 @@ until no resource uses the version, then goes.</li>
 once and waits for a manual reconciliation or a pipeline change.</li>
 <li class="">Health records in another namespace no longer affect a resource&#x27;s <code>state</code>.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-3">Security Fixes<a href="#security-fixes-3" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-4">Security Fixes<a href="#security-fixes-4" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated to include latest security updates.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-6">Maintenance<a href="#maintenance-6" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-7">Maintenance<a href="#maintenance-7" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -252,12 +261,12 @@ ConfigMap. Before, a workflow of one version could schedule its Work with anothe
 <li class="">Upgrading a Promise that renames a resource configure pipeline no longer breaks the workflow
 Job that is already running. The renamed pipeline starts once that Job finishes.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-4">Security Fixes<a href="#security-fixes-4" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-5">Security Fixes<a href="#security-fixes-5" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated <code>golang.org/x/net</code> to v0.60.0 to fix five Go security advisories (GO-2026-6603,
 GO-2026-6610, GO-2026-6611, GO-2026-6612 and GO-2026-6617).</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-7">Maintenance<a href="#maintenance-7" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-8">Maintenance<a href="#maintenance-8" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -273,7 +282,7 @@ Roles and bindings. Before, workflows from different versions could revoke each 
 permissions when they ran at the same time. For more information, see the
 <a class="" href="/main/reference/workflows#role-based-access-control-rbac">Workflows</a> documentation.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-8">Maintenance<a href="#maintenance-8" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-9">Maintenance<a href="#maintenance-9" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -295,7 +304,7 @@ so existing State Stores are unchanged. For more information, see the
 <li class="">The manual reconciliation label is now removed from Promises and resources that have no
 configure workflow.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-9">Maintenance<a href="#maintenance-9" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-10">Maintenance<a href="#maintenance-10" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Promise and resource events are now published only when a status condition changes, and the
 <code>ReconcileStarted</code> event has been removed.</li>
@@ -326,7 +335,7 @@ with the same name in the same namespace.</li>
 <li class="">Two health records deleted at the same time no longer block each other from finishing,
 leaving both stuck <code>Terminating</code>.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-10">Maintenance<a href="#maintenance-10" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-11">Maintenance<a href="#maintenance-11" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -345,7 +354,7 @@ instead of on every reconcile.</li>
 the first write, so a WorkPlacement deleted before writing anything was stuck and could never
 be removed.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-5">Security Fixes<a href="#security-fixes-5" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-6">Security Fixes<a href="#security-fixes-6" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated to include latest security updates.</li>
 </ul>
@@ -354,7 +363,7 @@ be removed.</li>
 <ul>
 <li class="">Promise authors can now override the reconciliation interval for a single Promise Revision without publishing a new version. For more information, see the <a class="" href="/main/reference/promises/promise-upgrade/promise-revisions#overriding-the-reconciliation-interval">Promise Revisions</a> documentation.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-11">Maintenance<a href="#maintenance-11" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-12">Maintenance<a href="#maintenance-12" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -363,7 +372,7 @@ be removed.</li>
 <ul>
 <li class="">Kratix now re-runs promise and resource workflows after a failure, ensuring they always converge rather than remaining in a failed state.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-12">Maintenance<a href="#maintenance-12" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-13">Maintenance<a href="#maintenance-13" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -372,7 +381,7 @@ be removed.</li>
 <ul>
 <li class="">A new <code>workPlacementRewriteInterval</code> option in the Kratix Config controls how often WorkPlacements re-write their files to the state store to correct drift, independently of workflow runs. Set to <code>0</code> to disable the periodic drift-correction re-writes. WorkPlacements will still be updated when workflows run. For more information, see the <a class="" href="/main/reference/kratix-config/config#workplacementrewriteinterval-default-10h">Kratix Config</a> documentation.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-13">Maintenance<a href="#maintenance-13" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-14">Maintenance<a href="#maintenance-14" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -386,7 +395,7 @@ be removed.</li>
 <ul>
 <li class="">Kratix now recovers when a Git State Store is changed outside of Kratix (for example a manual commit, or a Flux or Argo prune). Before each write, Kratix resets its cached clone to the latest remote state instead of rebasing, so writes always start from the true remote state. A new <code>git.minimumFetchInterval</code> <a href="https://docs.kratix.io/main/reference/kratix-config/config#git" target="_blank" rel="noopener noreferrer" class="">Kratix Config</a> option (default <code>5s</code>) bounds how often the remote is fetched.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-14">Maintenance<a href="#maintenance-14" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-15">Maintenance<a href="#maintenance-15" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -397,7 +406,7 @@ be removed.</li>
 <li class="">Delete workflows can now pause execution using the <code>wait</code> step, giving platform teams control over deletion ordering and dependencies. See <a href="https://docs.kratix.io/main/guides/gating-deletion-with-workflow-control" target="_blank" rel="noopener noreferrer" class="">Gating Deletion with Workflow Control</a>.</li>
 <li class="">Upgrade Plan rollout group selectors now support <code>matchAll: true</code> to select all Resource Bindings that belong to the referenced Promise and match <code>upgradePath.from</code>.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-15">Maintenance<a href="#maintenance-15" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-16">Maintenance<a href="#maintenance-16" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -407,7 +416,7 @@ be removed.</li>
 <li class="">Introduces the SKE Platform Manager, a new component that manages SKE upgrade plans and runs. The Platform Manager runs its own webhook server; when using the SKE Operator with cert-manager disabled, a separate TLS certificate for the Platform Manager is now required. For information on configuring the required certificates, see the <a class="" href="/ske/installing-ske/install-with-operator#custom-certs">installation documentation</a>.</li>
 <li class="">Destinations now surface a warning when referencing a StateStore that does not exist.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-16">Maintenance<a href="#maintenance-16" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-17">Maintenance<a href="#maintenance-17" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -421,12 +430,12 @@ be removed.</li>
 <ul>
 <li class="">Promises now reconcile correctly when their associated Work resources change.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-17">Maintenance<a href="#maintenance-17" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-18">Maintenance<a href="#maintenance-18" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="v0500-2026-06-24"><a href="http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.50.0/" target="_blank" rel="noopener noreferrer" class="">v0.50.0</a> (2026-06-24)<a href="#v0500-2026-06-24" class="hash-link" aria-label="Direct link to v0500-2026-06-24" title="Direct link to v0500-2026-06-24" translate="no">​</a></h3>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-18">Maintenance<a href="#maintenance-18" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-19">Maintenance<a href="#maintenance-19" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -435,7 +444,7 @@ be removed.</li>
 <ul>
 <li class="">Fixed an intermittent crash in the <code>status-writer</code> pipeline sidecar when a parallel pipeline writes to the same Promise status concurrently, causing the Promise to become stuck in <code>PipelinesInProgress</code>.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-19">Maintenance<a href="#maintenance-19" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-20">Maintenance<a href="#maintenance-20" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -458,11 +467,11 @@ be removed.</li>
 <li class="">Fixed inconsistent upgrade status for Resource Bindings during promise upgrades.</li>
 <li class="">Improved error message when an SSH private key is missing from the configured Secret.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-6">Security Fixes<a href="#security-fixes-6" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-7">Security Fixes<a href="#security-fixes-7" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated <code>golang.org/x/crypto</code> and <code>golang.org/x/net</code> dependencies to address recent CVEs.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-20">Maintenance<a href="#maintenance-20" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-21">Maintenance<a href="#maintenance-21" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -477,7 +486,7 @@ be removed.</li>
 <li class="">Fix an issue where Resource Bindings would be left behind after deleting a Promise.</li>
 <li class="">Fix an issue where multiple Promise Revisions could be created for the same Promise version, causing failures on reconciliation.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-21">Maintenance<a href="#maintenance-21" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-22">Maintenance<a href="#maintenance-22" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Security: bump <code>golang.org/x/net</code> to v0.53.0.</li>
 <li class="">Base image updates and package maintenance.</li>
@@ -488,7 +497,7 @@ be removed.</li>
 <li class="">Ensure we are not throwing an error when listing resource requests if the CRD does not exist.</li>
 <li class="">Reset reconcile condition when running from suspended.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-22">Maintenance<a href="#maintenance-22" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-23">Maintenance<a href="#maintenance-23" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates and package maintenance.</li>
 </ul>
@@ -503,7 +512,7 @@ be removed.</li>
 <li class="">Ensure pipeline jobs are cleaned up when the workflow is Suspended and not Completed.</li>
 <li class="">Ensure we run the configure workflows when a resource request is unpaused.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-23">Maintenance<a href="#maintenance-23" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-24">Maintenance<a href="#maintenance-24" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates (Chainguard) and package maintenance.</li>
 </ul>
@@ -528,7 +537,7 @@ It will instead use a unique hash derived from the Promise version.</li>
 </li>
 <li class="">Promises are no longer set to Unavailable when all of their Resource Requests are reconciled</li>
 </ul>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-24">Maintenance<a href="#maintenance-24" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h3>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-25">Maintenance<a href="#maintenance-25" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h3>
 <ul>
 <li class="">Bump base images and dependencies</li>
 </ul>
@@ -545,7 +554,7 @@ the images and the kratix-controller-manager pod will fail to start.</p></div></
 <li class="">Update descriptions for Kratix CRDs</li>
 <li class="">Cleanup healthrecords even if parent promise is deleted</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-25">Maintenance<a href="#maintenance-25" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-26">Maintenance<a href="#maintenance-26" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates (Chainguard) and package maintenance.</li>
 </ul>
@@ -554,7 +563,7 @@ the images and the kratix-controller-manager pod will fail to start.</p></div></
 <ul>
 <li class="">OpenTelemetry dependency updates.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-26">Maintenance<a href="#maintenance-26" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance-27">Maintenance<a href="#maintenance-27" class="hash-link" aria-label="Direct link to Maintenance" title="Direct link to Maintenance" translate="no">​</a></h4>
 <ul>
 <li class="">Base image updates (Chainguard) and package maintenance.</li>
 </ul>
@@ -584,7 +593,7 @@ the images and the kratix-controller-manager pod will fail to start.</p></div></
 <li class="">Improve the OpenTelemetry tracing to detail the <code>kratix.action</code> within the trace attributes.</li>
 <li class="">Update WorkPlacements to ensure they are not re-reconciled unnecessarily.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-7">Security Fixes<a href="#security-fixes-7" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-8">Security Fixes<a href="#security-fixes-8" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated to include latest security updates including the previously mentioned <a href="https://security.snyk.io/vuln/SNYK-GOLANG-GOLANGORGXCRYPTOSSHAGENT-12668891" target="_blank" rel="noopener noreferrer" class="">vulnerability</a> associated with an indirect dependency of SKE core.</li>
 </ul>
@@ -596,7 +605,7 @@ the images and the kratix-controller-manager pod will fail to start.</p></div></
 <li class="">Structured logs and log levels can now be configured via the Kratix Config. See the <a class="" href="/main/reference/kratix-config/config">Kratix Config</a> for more information.</li>
 <li class="">Kratix can now emit traces via <a href="https://opentelemetry.io/" target="_blank" rel="noopener noreferrer" class="">OpenTelemetry</a>. See the <a class="" href="/main/reference/kratix-config/config">Kratix Config</a> for more information.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="known-issues-1">Known issues<a href="#known-issues-1" class="hash-link" aria-label="Direct link to Known issues" title="Direct link to Known issues" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="known-issues-2">Known issues<a href="#known-issues-2" class="hash-link" aria-label="Direct link to Known issues" title="Direct link to Known issues" translate="no">​</a></h4>
 <ul>
 <li class="">There is a known <a href="https://security.snyk.io/vuln/SNYK-GOLANG-GOLANGORGXCRYPTOSSHAGENT-12668891" target="_blank" rel="noopener noreferrer" class="">security vulnerability</a> associated with an indirect dependency of SKE core. SKE is not impacted by the vulnerability. We are waiting for an upstream dependency release to update in the next version.</li>
 </ul>
@@ -623,7 +632,7 @@ the images and the kratix-controller-manager pod will fail to start.</p></div></
 <li class="">Fixed a bug where empty work status conditions would cause errors.</li>
 <li class="">Improved handling of VersionID cache to prevent status update failures.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-8">Security Fixes<a href="#security-fixes-8" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-9">Security Fixes<a href="#security-fixes-9" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated to include latest security updates.</li>
 </ul>
@@ -637,7 +646,7 @@ the images and the kratix-controller-manager pod will fail to start.</p></div></
 <ul>
 <li class="">Added support for multiple HealthRecords in a HealthStatus field, as documented <a class="" href="/main/guides/resource-health#the-health-status">here</a></li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-9">Security Fixes<a href="#security-fixes-9" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-10">Security Fixes<a href="#security-fixes-10" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated to include latest security updates.</li>
 </ul>
@@ -648,7 +657,7 @@ the images and the kratix-controller-manager pod will fail to start.</p></div></
 <li class="">Failing to clone a Git State Store will no longer trigger an error. Instead,
 the error will be logged and Kratix will try again after a short period.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-10">Security Fixes<a href="#security-fixes-10" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-11">Security Fixes<a href="#security-fixes-11" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated to include latest security updates.</li>
 </ul>
@@ -661,7 +670,7 @@ the error will be logged and Kratix will try again after a short period.</li>
 <ul>
 <li class="">Fix an issue where workgroupIDs were not being correctly interpolated into events.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-11">Security Fixes<a href="#security-fixes-11" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-12">Security Fixes<a href="#security-fixes-12" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated to include latest security updates</li>
 </ul>
@@ -679,7 +688,7 @@ For more details please refer to <a class="" href="/main/reference/promises/reco
 <li class="">Kratix will not write the <code>kratix-write-probe.txt</code> file when a State Store is registered.
 Permissions and connection to the State Store will be checked in other ways.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-12">Security Fixes<a href="#security-fixes-12" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-13">Security Fixes<a href="#security-fixes-13" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated to include the latest security updates</li>
 </ul>
@@ -691,7 +700,7 @@ Permissions and connection to the State Store will be checked in other ways.</li
 <li class="">Pipelines can now define node selectors and tolerations to control workload placement on specific nodes.</li>
 <li class="">GitStateStore now supports SSH access with users other than git.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-13">Security Fixes<a href="#security-fixes-13" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-14">Security Fixes<a href="#security-fixes-14" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated to include the latest security updates</li>
 </ul>
@@ -718,7 +727,7 @@ detailing the Kratix Controller&#x27;s performance as a whole. These can be coll
 <ul>
 <li class="">Resource Requests workflows will now retrigger every 10hrs.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-14">Security Fixes<a href="#security-fixes-14" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-15">Security Fixes<a href="#security-fixes-15" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated to include latest security updates</li>
 </ul>
@@ -745,7 +754,7 @@ detailing the Kratix Controller&#x27;s performance as a whole. These can be coll
 <ul>
 <li class="">Support manual reconciliation of a Promise or Resource Delete workflow.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-15">Security Fixes<a href="#security-fixes-15" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-16">Security Fixes<a href="#security-fixes-16" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated to include latest security updates</li>
 </ul>
@@ -768,7 +777,7 @@ that any specified fields are valid, you may be prevented from applying Promises
 apply.</li>
 <li class="">Support workload files being written to the root directory of a Destination. For a given Destination, when <code>spec.filepath.mode</code> is set to <code>none</code> and <code>spec.path</code> is not set, all Works scheduled will write to the root directory of this Destination.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="known-issues-2">Known issues<a href="#known-issues-2" class="hash-link" aria-label="Direct link to Known issues" title="Direct link to Known issues" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="known-issues-3">Known issues<a href="#known-issues-3" class="hash-link" aria-label="Direct link to Known issues" title="Direct link to Known issues" translate="no">​</a></h4>
 <p>There is a known <a href="https://pkg.go.dev/vuln/GO-2025-3487" target="_blank" rel="noopener noreferrer" class="">Golang CVE</a> associated with an indirect dependency of SKE core. SKE is not impacted by the vulnerability. We are waiting for an upstream dependency release to update in the next version.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="v0170-2025-01-29"><a href="http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.17.0/" target="_blank" rel="noopener noreferrer" class="">v0.17.0</a> (2025-01-29)<a href="#v0170-2025-01-29" class="hash-link" aria-label="Direct link to v0170-2025-01-29" title="Direct link to v0170-2025-01-29" translate="no">​</a></h3>
 <h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="features-42">Features<a href="#features-42" class="hash-link" aria-label="Direct link to Features" title="Direct link to Features" translate="no">​</a></h4>
@@ -780,7 +789,7 @@ Resources that can be used to monitor the health of a Resource. Check the <a cla
 <ul>
 <li class="">BucketStateStore can now delete files from GCS buckets.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-16">Security Fixes<a href="#security-fixes-16" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-17">Security Fixes<a href="#security-fixes-17" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated to include latest security updates</li>
 </ul>
@@ -804,12 +813,12 @@ to <code>all</code>, all files in the State Store for that Destination will be d
 when the Destination itself is deleted. <code>none</code> is the default behaviour, where
 no files are deleted.</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-17">Security Fixes<a href="#security-fixes-17" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-18">Security Fixes<a href="#security-fixes-18" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated to include latest security updates</li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="v0120-2024-12-12"><a href="http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.12.0/" target="_blank" rel="noopener noreferrer" class="">v0.12.0</a> (2024-12-12)<a href="#v0120-2024-12-12" class="hash-link" aria-label="Direct link to v0120-2024-12-12" title="Direct link to v0120-2024-12-12" translate="no">​</a></h3>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-18">Security Fixes<a href="#security-fixes-18" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-19">Security Fixes<a href="#security-fixes-19" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated to include latest security updates</li>
 </ul>
@@ -831,7 +840,7 @@ resource requests for that Promise</li>
 <li class="">Prevent the deletion of Destination Selectors configmaps is deleted while a resource request&#x27;s Job is still in flight</li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="v090-2024-11-12"><a href="http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.9.0/" target="_blank" rel="noopener noreferrer" class="">v0.9.0</a> (2024-11-12)<a href="#v090-2024-11-12" class="hash-link" aria-label="Direct link to v090-2024-11-12" title="Direct link to v090-2024-11-12" translate="no">​</a></h3>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-19">Security Fixes<a href="#security-fixes-19" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="security-fixes-20">Security Fixes<a href="#security-fixes-20" class="hash-link" aria-label="Direct link to Security Fixes" title="Direct link to Security Fixes" translate="no">​</a></h4>
 <ul>
 <li class="">Updated to include latest security updates</li>
 </ul>
@@ -893,6 +902,6 @@ Resource Requests.</li>
 <ul>
 <li class="">OSS Kratix features pulled in</li>
 <li class="">security updates</li>
-</ul></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href="https://github.com/syntasso/kratix-docs/tree/main/docs/ske/08-releases-and-support/02-ske.mdx" target="_blank" rel="noopener noreferrer" class="theme-edit-this-page"><svg fill="currentColor" height="20" width="20" viewBox="0 0 40 40" class="iconEdit_Z9Sw" aria-hidden="true"><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"></path></g></svg>Edit this page</a></div><div class="col lastUpdated_JAkA"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="/ske/releases/compatibility"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">Supported versions and compatibility</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/category/platform"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">Platform components</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#overview" class="table-of-contents__link toc-highlight">Overview</a></li><li><a href="#release-notes" class="table-of-contents__link toc-highlight">Release Notes</a><ul><li><a href="#v0700-rc3--release-candidate-pre-release-2026-12-18" class="table-of-contents__link toc-highlight">v0.70.0-rc3 — release candidate (pre-release) (2026-12-18)</a></li><li><a href="#v0690-2026-12-14" class="table-of-contents__link toc-highlight">v0.69.0 (2026-12-14)</a></li><li><a href="#v0680-2026-12-14" class="table-of-contents__link toc-highlight">v0.68.0 (2026-12-14)</a></li><li><a href="#v0670-2026-12-07" class="table-of-contents__link toc-highlight">v0.67.0 (2026-12-07)</a></li><li><a href="#v0660-2026-12-02" class="table-of-contents__link toc-highlight">v0.66.0 (2026-12-02)</a></li><li><a href="#v0650-2026-11-25" class="table-of-contents__link toc-highlight">v0.65.0 (2026-11-25)</a></li><li><a href="#v0640-2026-11-16" class="table-of-contents__link toc-highlight">v0.64.0 (2026-11-16)</a></li><li><a href="#v0630-2026-10-29" class="table-of-contents__link toc-highlight">v0.63.0 (2026-10-29)</a></li><li><a href="#v0620-2026-10-16" class="table-of-contents__link toc-highlight">v0.62.0 (2026-10-16)</a></li><li><a href="#v0610-2026-10-09" class="table-of-contents__link toc-highlight">v0.61.0 (2026-10-09)</a></li><li><a href="#v0600-2026-09-29" class="table-of-contents__link toc-highlight">v0.60.0 (2026-09-29)</a></li><li><a href="#v0590-2026-09-21" class="table-of-contents__link toc-highlight">v0.59.0 (2026-09-21)</a></li><li><a href="#v0580-2026-09-02" class="table-of-contents__link toc-highlight">v0.58.0 (2026-09-02)</a></li><li><a href="#v0570-2026-08-27" class="table-of-contents__link toc-highlight">v0.57.0 (2026-08-27)</a></li><li><a href="#v0560-2026-08-19" class="table-of-contents__link toc-highlight">v0.56.0 (2026-08-19)</a></li><li><a href="#v0550-2026-08-12" class="table-of-contents__link toc-highlight">v0.55.0 (2026-08-12)</a></li><li><a href="#v0540-2026-08-04" class="table-of-contents__link toc-highlight">v0.54.0 (2026-08-04)</a></li><li><a href="#v0530-2026-07-22" class="table-of-contents__link toc-highlight">v0.53.0 (2026-07-22)</a></li><li><a href="#v0520-2026-07-13" class="table-of-contents__link toc-highlight">v0.52.0 (2026-07-13)</a></li><li><a href="#v0510-2026-07-07" class="table-of-contents__link toc-highlight">v0.51.0 (2026-07-07)</a></li><li><a href="#v0500-2026-06-24" class="table-of-contents__link toc-highlight">v0.50.0 (2026-06-24)</a></li><li><a href="#v0490-2026-06-05" class="table-of-contents__link toc-highlight">v0.49.0 (2026-06-05)</a></li><li><a href="#v0480-2026-06-03" class="table-of-contents__link toc-highlight">v0.48.0 (2026-06-03)</a></li><li><a href="#v0470-2026-05-18" class="table-of-contents__link toc-highlight">v0.47.0 (2026-05-18)</a></li><li><a href="#v0460-2026-04-28" class="table-of-contents__link toc-highlight">v0.46.0 (2026-04-28)</a></li><li><a href="#v0450-2026-04-17" class="table-of-contents__link toc-highlight">v0.45.0 (2026-04-17)</a></li><li><a href="#v0440-2026-03-26" class="table-of-contents__link toc-highlight">v0.44.0 (2026-03-26)</a></li><li><a href="#maintenance-24" class="table-of-contents__link toc-highlight">Maintenance</a></li><li><a href="#v0430-2026-03-04" class="table-of-contents__link toc-highlight">v0.43.0 (2026-03-04)</a></li><li><a href="#v0420-2026-02-13" class="table-of-contents__link toc-highlight">v0.42.0 (2026-02-13)</a></li><li><a href="#v0410-2025-12-24" class="table-of-contents__link toc-highlight">v0.41.0 (2025-12-24)</a></li><li><a href="#v0400-2025-12-09" class="table-of-contents__link toc-highlight">v0.40.0 (2025-12-09)</a></li><li><a href="#v0390-2025-11-05" class="table-of-contents__link toc-highlight">v0.39.0 (2025-11-05)</a></li><li><a href="#v0380-2025-10-21" class="table-of-contents__link toc-highlight">v0.38.0 (2025-10-21)</a></li><li><a href="#v0370-2025-10-07" class="table-of-contents__link toc-highlight">v0.37.0 (2025-10-07)</a></li><li><a href="#v0360-2025-10-01" class="table-of-contents__link toc-highlight">v0.36.0 (2025-10-01)</a></li><li><a href="#v0350-2025-09-16" class="table-of-contents__link toc-highlight">v0.35.0 (2025-09-16)</a></li><li><a href="#v0340-2025-08-28" class="table-of-contents__link toc-highlight">v0.34.0 (2025-08-28)</a></li><li><a href="#v0330-2025-08-11" class="table-of-contents__link toc-highlight">v0.33.0 (2025-08-11)</a></li><li><a href="#v0320-2025-07-30" class="table-of-contents__link toc-highlight">v0.32.0 (2025-07-30)</a></li><li><a href="#v0310-2025-07-15" class="table-of-contents__link toc-highlight">v0.31.0 (2025-07-15)</a></li><li><a href="#v0300-2025-07-10" class="table-of-contents__link toc-highlight">v0.30.0 (2025-07-10)</a></li><li><a href="#v0290-2025-06-27" class="table-of-contents__link toc-highlight">v0.29.0 (2025-06-27)</a></li><li><a href="#v0280-2025-06-16" class="table-of-contents__link toc-highlight">v0.28.0 (2025-06-16)</a></li><li><a href="#v0270-2025-05-06" class="table-of-contents__link toc-highlight">v0.27.0 (2025-05-06)</a></li><li><a href="#v0260-2025-04-29" class="table-of-contents__link toc-highlight">v0.26.0 (2025-04-29)</a></li><li><a href="#v0250-2025-04-25" class="table-of-contents__link toc-highlight">v0.25.0 (2025-04-25)</a></li><li><a href="#v0240-2025-04-15" class="table-of-contents__link toc-highlight">v0.24.0 (2025-04-15)</a></li><li><a href="#v0230-2025-04-03" class="table-of-contents__link toc-highlight">v0.23.0 (2025-04-03)</a></li><li><a href="#v0220-2025-03-25" class="table-of-contents__link toc-highlight">v0.22.0 (2025-03-25)</a></li><li><a href="#v0210-2025-03-18" class="table-of-contents__link toc-highlight">v0.21.0 (2025-03-18)</a></li><li><a href="#v0200-2025-03-11" class="table-of-contents__link toc-highlight">v0.20.0 (2025-03-11)</a></li><li><a href="#v0190-2025-03-04" class="table-of-contents__link toc-highlight">v0.19.0 (2025-03-04)</a></li><li><a href="#v0180-2025-02-26" class="table-of-contents__link toc-highlight">v0.18.0 (2025-02-26)</a></li><li><a href="#v0170-2025-01-29" class="table-of-contents__link toc-highlight">v0.17.0 (2025-01-29)</a></li><li><a href="#v0160-2024-01-14" class="table-of-contents__link toc-highlight">v0.16.0 (2024-01-14)</a></li><li><a href="#v0150-2024-01-08" class="table-of-contents__link toc-highlight">v0.15.0 (2024-01-08)</a></li><li><a href="#v0140-2024-12-27" class="table-of-contents__link toc-highlight">v0.14.0 (2024-12-27)</a></li><li><a href="#v0130-2024-12-17" class="table-of-contents__link toc-highlight">v0.13.0 (2024-12-17)</a></li><li><a href="#v0120-2024-12-12" class="table-of-contents__link toc-highlight">v0.12.0 (2024-12-12)</a></li><li><a href="#v0110-2024-12-04" class="table-of-contents__link toc-highlight">v0.11.0 (2024-12-04)</a></li><li><a href="#v0100-2024-11-27" class="table-of-contents__link toc-highlight">v0.10.0 (2024-11-27)</a></li><li><a href="#v090-2024-11-12" class="table-of-contents__link toc-highlight">v0.9.0 (2024-11-12)</a></li><li><a href="#v080-2024-11-05" class="table-of-contents__link toc-highlight">v0.8.0 (2024-11-05)</a></li><li><a href="#v070-2024-10-30" class="table-of-contents__link toc-highlight">v0.7.0 (2024-10-30)</a></li><li><a href="#v060-2024-10-01" class="table-of-contents__link toc-highlight">v0.6.0 (2024-10-01)</a></li><li><a href="#v050-2024-09-26" class="table-of-contents__link toc-highlight">v0.5.0 (2024-09-26)</a></li><li><a href="#v040-2024-09-17" class="table-of-contents__link toc-highlight">v0.4.0 (2024-09-17)</a></li><li><a href="#v030-2024-08-20" class="table-of-contents__link toc-highlight">v0.3.0 (2024-08-20)</a></li><li><a href="#v020-2024-08-13" class="table-of-contents__link toc-highlight">v0.2.0 (2024-08-13)</a></li><li><a href="#v010-2024-08-02" class="table-of-contents__link toc-highlight">v0.1.0 (2024-08-02)</a></li></ul></li></ul></div></div></div></div></main></div></div></div><img id="ske-scarf-pixel" style="height:1px;width:1px" referrerpolicy="no-referrer-when-downgrade" src="https://static.scarf.sh/a.png?x-pxid=f09f95ff-0179-40f1-a33c-826b0e29c3de"><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Docs</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/">Getting Started</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">More</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://kratix.io" target="_blank" rel="noopener noreferrer" class="footer__link-item">Kratix<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://github.com/syntasso/kratix" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://syntasso.io" target="_blank" rel="noopener noreferrer" class="footer__link-item">Syntasso<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://app.termly.io/policy-viewer/policy.html?policyUUID=904a9e3b-575b-4156-8377-ed6ec8829d77" target="_blank" rel="noopener noreferrer" class="footer__link-item">Privacy Policy<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Syntasso Limited. Built with Docusaurus.</div></div></div></footer></div>
+</ul></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href="https://github.com/syntasso/kratix-docs/tree/main/docs/ske/08-releases-and-support/02-ske.mdx" target="_blank" rel="noopener noreferrer" class="theme-edit-this-page"><svg fill="currentColor" height="20" width="20" viewBox="0 0 40 40" class="iconEdit_Z9Sw" aria-hidden="true"><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"></path></g></svg>Edit this page</a></div><div class="col lastUpdated_JAkA"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="/ske/releases/compatibility"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">Supported versions and compatibility</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/category/platform"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">Platform components</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#overview" class="table-of-contents__link toc-highlight">Overview</a></li><li><a href="#release-notes" class="table-of-contents__link toc-highlight">Release Notes</a><ul><li><a href="#v0700-2026-12-24" class="table-of-contents__link toc-highlight">v0.70.0 (2026-12-24)</a></li><li><a href="#v0690-2026-12-14" class="table-of-contents__link toc-highlight">v0.69.0 (2026-12-14)</a></li><li><a href="#v0680-2026-12-14" class="table-of-contents__link toc-highlight">v0.68.0 (2026-12-14)</a></li><li><a href="#v0670-2026-12-07" class="table-of-contents__link toc-highlight">v0.67.0 (2026-12-07)</a></li><li><a href="#v0660-2026-12-02" class="table-of-contents__link toc-highlight">v0.66.0 (2026-12-02)</a></li><li><a href="#v0650-2026-11-25" class="table-of-contents__link toc-highlight">v0.65.0 (2026-11-25)</a></li><li><a href="#v0640-2026-11-16" class="table-of-contents__link toc-highlight">v0.64.0 (2026-11-16)</a></li><li><a href="#v0630-2026-10-29" class="table-of-contents__link toc-highlight">v0.63.0 (2026-10-29)</a></li><li><a href="#v0620-2026-10-16" class="table-of-contents__link toc-highlight">v0.62.0 (2026-10-16)</a></li><li><a href="#v0610-2026-10-09" class="table-of-contents__link toc-highlight">v0.61.0 (2026-10-09)</a></li><li><a href="#v0600-2026-09-29" class="table-of-contents__link toc-highlight">v0.60.0 (2026-09-29)</a></li><li><a href="#v0590-2026-09-21" class="table-of-contents__link toc-highlight">v0.59.0 (2026-09-21)</a></li><li><a href="#v0580-2026-09-02" class="table-of-contents__link toc-highlight">v0.58.0 (2026-09-02)</a></li><li><a href="#v0570-2026-08-27" class="table-of-contents__link toc-highlight">v0.57.0 (2026-08-27)</a></li><li><a href="#v0560-2026-08-19" class="table-of-contents__link toc-highlight">v0.56.0 (2026-08-19)</a></li><li><a href="#v0550-2026-08-12" class="table-of-contents__link toc-highlight">v0.55.0 (2026-08-12)</a></li><li><a href="#v0540-2026-08-04" class="table-of-contents__link toc-highlight">v0.54.0 (2026-08-04)</a></li><li><a href="#v0530-2026-07-22" class="table-of-contents__link toc-highlight">v0.53.0 (2026-07-22)</a></li><li><a href="#v0520-2026-07-13" class="table-of-contents__link toc-highlight">v0.52.0 (2026-07-13)</a></li><li><a href="#v0510-2026-07-07" class="table-of-contents__link toc-highlight">v0.51.0 (2026-07-07)</a></li><li><a href="#v0500-2026-06-24" class="table-of-contents__link toc-highlight">v0.50.0 (2026-06-24)</a></li><li><a href="#v0490-2026-06-05" class="table-of-contents__link toc-highlight">v0.49.0 (2026-06-05)</a></li><li><a href="#v0480-2026-06-03" class="table-of-contents__link toc-highlight">v0.48.0 (2026-06-03)</a></li><li><a href="#v0470-2026-05-18" class="table-of-contents__link toc-highlight">v0.47.0 (2026-05-18)</a></li><li><a href="#v0460-2026-04-28" class="table-of-contents__link toc-highlight">v0.46.0 (2026-04-28)</a></li><li><a href="#v0450-2026-04-17" class="table-of-contents__link toc-highlight">v0.45.0 (2026-04-17)</a></li><li><a href="#v0440-2026-03-26" class="table-of-contents__link toc-highlight">v0.44.0 (2026-03-26)</a></li><li><a href="#maintenance-25" class="table-of-contents__link toc-highlight">Maintenance</a></li><li><a href="#v0430-2026-03-04" class="table-of-contents__link toc-highlight">v0.43.0 (2026-03-04)</a></li><li><a href="#v0420-2026-02-13" class="table-of-contents__link toc-highlight">v0.42.0 (2026-02-13)</a></li><li><a href="#v0410-2025-12-24" class="table-of-contents__link toc-highlight">v0.41.0 (2025-12-24)</a></li><li><a href="#v0400-2025-12-09" class="table-of-contents__link toc-highlight">v0.40.0 (2025-12-09)</a></li><li><a href="#v0390-2025-11-05" class="table-of-contents__link toc-highlight">v0.39.0 (2025-11-05)</a></li><li><a href="#v0380-2025-10-21" class="table-of-contents__link toc-highlight">v0.38.0 (2025-10-21)</a></li><li><a href="#v0370-2025-10-07" class="table-of-contents__link toc-highlight">v0.37.0 (2025-10-07)</a></li><li><a href="#v0360-2025-10-01" class="table-of-contents__link toc-highlight">v0.36.0 (2025-10-01)</a></li><li><a href="#v0350-2025-09-16" class="table-of-contents__link toc-highlight">v0.35.0 (2025-09-16)</a></li><li><a href="#v0340-2025-08-28" class="table-of-contents__link toc-highlight">v0.34.0 (2025-08-28)</a></li><li><a href="#v0330-2025-08-11" class="table-of-contents__link toc-highlight">v0.33.0 (2025-08-11)</a></li><li><a href="#v0320-2025-07-30" class="table-of-contents__link toc-highlight">v0.32.0 (2025-07-30)</a></li><li><a href="#v0310-2025-07-15" class="table-of-contents__link toc-highlight">v0.31.0 (2025-07-15)</a></li><li><a href="#v0300-2025-07-10" class="table-of-contents__link toc-highlight">v0.30.0 (2025-07-10)</a></li><li><a href="#v0290-2025-06-27" class="table-of-contents__link toc-highlight">v0.29.0 (2025-06-27)</a></li><li><a href="#v0280-2025-06-16" class="table-of-contents__link toc-highlight">v0.28.0 (2025-06-16)</a></li><li><a href="#v0270-2025-05-06" class="table-of-contents__link toc-highlight">v0.27.0 (2025-05-06)</a></li><li><a href="#v0260-2025-04-29" class="table-of-contents__link toc-highlight">v0.26.0 (2025-04-29)</a></li><li><a href="#v0250-2025-04-25" class="table-of-contents__link toc-highlight">v0.25.0 (2025-04-25)</a></li><li><a href="#v0240-2025-04-15" class="table-of-contents__link toc-highlight">v0.24.0 (2025-04-15)</a></li><li><a href="#v0230-2025-04-03" class="table-of-contents__link toc-highlight">v0.23.0 (2025-04-03)</a></li><li><a href="#v0220-2025-03-25" class="table-of-contents__link toc-highlight">v0.22.0 (2025-03-25)</a></li><li><a href="#v0210-2025-03-18" class="table-of-contents__link toc-highlight">v0.21.0 (2025-03-18)</a></li><li><a href="#v0200-2025-03-11" class="table-of-contents__link toc-highlight">v0.20.0 (2025-03-11)</a></li><li><a href="#v0190-2025-03-04" class="table-of-contents__link toc-highlight">v0.19.0 (2025-03-04)</a></li><li><a href="#v0180-2025-02-26" class="table-of-contents__link toc-highlight">v0.18.0 (2025-02-26)</a></li><li><a href="#v0170-2025-01-29" class="table-of-contents__link toc-highlight">v0.17.0 (2025-01-29)</a></li><li><a href="#v0160-2024-01-14" class="table-of-contents__link toc-highlight">v0.16.0 (2024-01-14)</a></li><li><a href="#v0150-2024-01-08" class="table-of-contents__link toc-highlight">v0.15.0 (2024-01-08)</a></li><li><a href="#v0140-2024-12-27" class="table-of-contents__link toc-highlight">v0.14.0 (2024-12-27)</a></li><li><a href="#v0130-2024-12-17" class="table-of-contents__link toc-highlight">v0.13.0 (2024-12-17)</a></li><li><a href="#v0120-2024-12-12" class="table-of-contents__link toc-highlight">v0.12.0 (2024-12-12)</a></li><li><a href="#v0110-2024-12-04" class="table-of-contents__link toc-highlight">v0.11.0 (2024-12-04)</a></li><li><a href="#v0100-2024-11-27" class="table-of-contents__link toc-highlight">v0.10.0 (2024-11-27)</a></li><li><a href="#v090-2024-11-12" class="table-of-contents__link toc-highlight">v0.9.0 (2024-11-12)</a></li><li><a href="#v080-2024-11-05" class="table-of-contents__link toc-highlight">v0.8.0 (2024-11-05)</a></li><li><a href="#v070-2024-10-30" class="table-of-contents__link toc-highlight">v0.7.0 (2024-10-30)</a></li><li><a href="#v060-2024-10-01" class="table-of-contents__link toc-highlight">v0.6.0 (2024-10-01)</a></li><li><a href="#v050-2024-09-26" class="table-of-contents__link toc-highlight">v0.5.0 (2024-09-26)</a></li><li><a href="#v040-2024-09-17" class="table-of-contents__link toc-highlight">v0.4.0 (2024-09-17)</a></li><li><a href="#v030-2024-08-20" class="table-of-contents__link toc-highlight">v0.3.0 (2024-08-20)</a></li><li><a href="#v020-2024-08-13" class="table-of-contents__link toc-highlight">v0.2.0 (2024-08-13)</a></li><li><a href="#v010-2024-08-02" class="table-of-contents__link toc-highlight">v0.1.0 (2024-08-02)</a></li></ul></li></ul></div></div></div></div></main></div></div></div><img id="ske-scarf-pixel" style="height:1px;width:1px" referrerpolicy="no-referrer-when-downgrade" src="https://static.scarf.sh/a.png?x-pxid=f09f95ff-0179-40f1-a33c-826b0e29c3de"><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Docs</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/">Getting Started</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">More</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://kratix.io" target="_blank" rel="noopener noreferrer" class="footer__link-item">Kratix<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://github.com/syntasso/kratix" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://syntasso.io" target="_blank" rel="noopener noreferrer" class="footer__link-item">Syntasso<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://app.termly.io/policy-viewer/policy.html?policyUUID=904a9e3b-575b-4156-8377-ed6ec8829d77" target="_blank" rel="noopener noreferrer" class="footer__link-item">Privacy Policy<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Syntasso Limited. Built with Docusaurus.</div></div></div></footer></div>
 </body>
 </html>
