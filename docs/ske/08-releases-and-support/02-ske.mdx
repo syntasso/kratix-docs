@@ -26,6 +26,16 @@ Want to get updated each time there is a SKE release? Sign up to our [release em
 
 ## Release Notes
 
+### Pending release
+
+#### Breaking changes
+
+- [Dry runs](/main/reference/dry-run) now accept request labels and annotations
+  under `spec.resource.metadata`. Move the proposed spec from `spec.resource`
+  to `spec.resource.spec`. Before upgrading, keep Dry Run enabled and delete
+  only the old `DryRun` objects, not the live Resource Requests. Wait for
+  cleanup to finish, then upgrade and recreate the `DryRun` objects.
+
 ### [v0.70.0-rc3](http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.70.0-rc3/) — release candidate (pre-release) (2026-12-18)
 
 Kratix changes: [f6f7b93...0c4361a](https://github.com/syntasso/kratix/compare/f6f7b93c97f05a9061090fe9ff76b6828dff6e78...0c4361a1b77b91501ac61df186f6bf20870b7480)

@@ -29,8 +29,8 @@ or [open a GitHub Issue](https://github.com/syntasso/kratix/issues/new).
 
 A `DryRun` previews what a Resource Request would produce, without applying
 anything to a real Destination. Kratix runs the Promise's Resource Workflows
-against a proposed spec, compares the output against what the live Resource
-Request currently produces, and writes a summary of the difference.
+against a proposed spec, labels and annotations, compares the output with what
+the live Resource Request currently produces, and writes a summary of the difference.
 
 Dry Run covers Resource Workflows only. It does not preview Promise Workflows.
 
@@ -182,7 +182,8 @@ spec:
     name: my-redis
     namespace: default
   resource:
-    size: large
+    spec:
+      size: large
 ```
 
 | Field | Required | Description |
@@ -191,9 +192,13 @@ spec:
 | `spec.promiseRef.version` | No | The Promise version to run. Defaults to `latest`. See [Choosing a Promise version](#choosing-a-promise-version). |
 | `spec.resourceRequestRef.name` | Yes | The live Resource Request to diff against. It does not have to exist; see [Previewing a Resource Request that does not exist yet](#previewing-a-resource-request-that-does-not-exist-yet). |
 | `spec.resourceRequestRef.namespace` | No | Namespace of the live Resource Request. Defaults to the `DryRun`'s own namespace. |
-| `spec.resource` | Yes | The proposed spec, in the shape expected by the Promise's Resource API. This is the `spec` of the Resource Request, not the whole object. |
+| `spec.resource.spec` | Yes | The complete proposed spec, in the shape expected by the Promise's Resource API. |
+| `spec.resource.metadata` | No | Proposed `labels` and `annotations` only. Kratix does not copy metadata from the `DryRun` itself. |
 
-`spec.promiseRef` cannot be changed after the `DryRun` is created.
+`spec.promiseRef` and `spec.resource.metadata` cannot be changed after the `DryRun` is created.
+
+A dry run can preview a metadata-only change, but changing labels or annotations
+alone does not automatically trigger the live configure workflow. Only a spec change does.
 
 ## Behaviour
 
@@ -202,16 +207,17 @@ When you create a `DryRun`, Kratix:
 1. Picks the Promise version to run and records it in `status.promiseVersion`.
 2. Creates a Resource Binding that pins the dry run's Resource Request to that
 version, then creates an ephemeral Resource Request named
-`kratix-dry-run-<dry-run-name>-<hash>`, carrying `spec.resource` as its spec and
-labelled `kratix.io/dry-run: "true"` and `kratix.io/dry-run-owner: <dry-run-name>`.
-Both are created in the
+`kratix-dry-run-<dry-run-name>-<hash>` with the proposed spec, labels and annotations.
+Kratix's own labels, including `kratix.io/dry-run: "true"` and
+`kratix.io/dry-run-owner: <dry-run-name>`, take precedence.
+Kratix creates the binding and request in the
 [dry-run pipeline namespace](#choose-where-dry-run-pipelines-run-optional). The
 request appears in `kubectl get` output alongside real requests for that Promise.
 3. Runs the Promise's Resource Workflows for that request in the dry-run pipeline
-namespace, with `KRATIX_DRY_RUN=true` set in every pipeline container. Pipelines see the live
-Resource Request's name, namespace and labels, combined with the proposed spec,
-so output that derives from request metadata matches what a real run would
-produce.
+namespace, with `KRATIX_DRY_RUN=true` set in every pipeline container. Pipelines
+see the name and namespace from `spec.resourceRequestRef` and the proposed spec.
+For an existing request, proposed labels and annotations override matching live
+keys and leave the rest unchanged.
 4. Labels the resulting Work `kratix.io/dry-run: "true"` and schedules it to the
 dry-run Destination.
 5. Compares the dry-run output against the live Resource Request's current Work,
@@ -349,8 +355,8 @@ pipeline crash-loops never reports a condition at all.
 
 ### Previewing a change to an existing Resource Request
 
-`spec.resource` is the spec you are proposing. The diff is against whatever the
-real request currently produces:
+This `DryRun` previews resizing `my-redis` from `small` to `large` and passes
+the pull request number and commit to the pipelines:
 
 ```yaml
 apiVersion: platform.kratix.io/v1alpha1
@@ -365,7 +371,13 @@ spec:
     name: my-redis
     namespace: default
   resource:
-    size: large # currently small
+    metadata:
+      labels:
+        ci.example.com/pull-request: "42"
+      annotations:
+        ci.example.com/commit: "a1b2c3d"
+    spec:
+      size: large
 ```
 
 ### Previewing a Resource Request that does not exist yet
@@ -386,7 +398,8 @@ spec:
     name: not-created-yet
     namespace: default
   resource:
-    size: small
+    spec:
+      size: small
 ```
 
 Naming the intended request matters even though it does not exist. Pipelines that
