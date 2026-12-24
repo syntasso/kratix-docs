@@ -48,6 +48,7 @@ resource is managed by the SKE Operator.
     version: vX.Y.Z # The desired version of SKE; set to "latest" to always use the latest
     featureFlags:
       dryRun: false # preview feature, see Kratix Config for details
+      # experimentalPromiseV1: Served # EXPERIMENTAL and dangerous, see "Experimental: the v1 Promise API"
     attribution:
       enabled: true # Set to false to turn auditing off
       userInfoField: username # What kratix.io/last-changed-by records: username, uid, or extra.<KEY>
@@ -162,6 +163,60 @@ definition in the distribution manifest.
 | `attribution.userInfoField` | What `kratix.io/last-changed-by` records for a request made directly: `username` (the default), `uid`, or `extra.<KEY>`. See [Who is recorded](/ske/operations/audit/requester#user-info-field). |
 | `attribution.skipUsernamePrefixes` | Username prefixes whose changes are not annotated. `system:` is always skipped. See [Who is skipped](/ske/operations/audit/requester#skip-username-prefixes). |
 | `attribution.requireAnnotationsFrom.serviceAccounts` | ServiceAccounts, by `namespace` and `name`, whose creates and updates of resource requests must set `kratix.io/last-changed-by`. Off when empty. See [Requiring the annotation from a GitOps tool](/ske/operations/audit/requester#require-last-changed-by). |
+
+### Experimental: the v1 Promise API {#experimental-promise-v1}
+
+:::danger
+
+The v1 Promise API is **experimental**. It is not ready for production, and it can change in
+ways that break your Promises. Do not turn it on in a production cluster.
+
+:::
+
+Kratix ships a `v1` version of the Promise API, but it is turned off. `v1alpha1` is the version
+that is served and stored. `spec.featureFlags.experimentalPromiseV1` lets you turn `v1` on, so you
+can try it in a test cluster.
+
+It needs SKE Operator `v0.43.0` or later and SKE `v0.71.0-rc1` or later. The SKE Operator
+rejects the flag for an earlier `spec.version`.
+
+| Value | `v1` | `v1alpha1` | Promises are stored as |
+|---|---|---|---|
+| Not set (the default) | Not served | Served | `v1alpha1` |
+| `Served` | Served | Served | `v1alpha1` |
+| `ServedAndStored` | Served | Served | `v1` |
+
+For example, to serve `v1` next to `v1alpha1`:
+
+```yaml
+apiVersion: platform.syntasso.io/v1alpha1
+kind: Kratix
+metadata:
+  name: my-kratix
+spec:
+  version: v0.71.0
+  featureFlags:
+    experimentalPromiseV1: Served
+```
+
+When the flag is set, `kubectl apply` shows a warning that the feature is experimental.
+
+#### Turning it off
+
+Remove `experimentalPromiseV1`, or remove `featureFlags`. The SKE Operator then applies the
+Promise CRD as the SKE distribution ships it. `v1` is no longer served, and each Promise is stored
+as `v1alpha1` again the next time it is written.
+
+:::warning
+
+`ServedAndStored` cannot be fully undone. After the API server writes a Promise as `v1`, `v1`
+stays in the Promise CRD's `status.storedVersions`. Turning the flag off does not change this.
+
+This means the cluster cannot move to an SKE version that has no `v1` Promise API, such as a
+version before `v0.71.0-rc1`. Use `Served` unless you need to test how Kratix stores `v1`
+Promises.
+
+:::
 
 ## The SKEIntegration CRD {#skeintegration-crd}
 
