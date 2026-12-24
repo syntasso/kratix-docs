@@ -18,7 +18,7 @@
 
 
 <script src="https://app.termly.io/resource-blocker/6f1bb777-b1e3-40d9-a340-e80f132710f0?autoBlock=on"></script><link rel="stylesheet" href="/assets/css/styles.3828f343.css">
-<script src="/assets/js/runtime~main.d81fc608.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.f55752d9.js" defer="defer"></script>
 <script src="/assets/js/main.a82d347f.js" defer="defer"></script>
 </head>
 <body>
@@ -53,7 +53,6 @@
 <h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="known-issues">Known issues<a href="#known-issues" class="hash-link" aria-label="Direct link to Known issues" title="Direct link to Known issues" translate="no">​</a></h4>
 <ul>
 <li class="">When resource workflows run in a configured pipeline namespace, requests for the same Promise that have the same name in different namespaces share a directory at Destinations that use the <code>nestedByMetadata</code> file path mode (the default). They can overwrite each other&#x27;s files, and deleting one can remove the other&#x27;s. Until this is fixed, give each request for a Promise a name that is unique across namespaces before you configure a pipeline namespace. See <a href="https://github.com/syntasso/kratix/issues/1089" target="_blank" rel="noopener noreferrer" class="">kratix#1089</a>.</li>
-<li class=""><a class="" href="/main/reference/dry-run">Dry run</a> summaries can be empty or incorrect when resource workflows run in a configured pipeline namespace. See <a href="https://github.com/syntasso/kratix/issues/1067" target="_blank" rel="noopener noreferrer" class="">kratix#1067</a>.</li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="v0690-2026-12-14"><a href="http://syntasso-enterprise-releases.s3-website.eu-west-2.amazonaws.com/#ske/v0.69.0/" target="_blank" rel="noopener noreferrer" class="">v0.69.0</a> (2026-12-14)<a href="#v0690-2026-12-14" class="hash-link" aria-label="Direct link to v0690-2026-12-14" title="Direct link to v0690-2026-12-14" translate="no">​</a></h3>
 <p>Kratix changes: <a href="https://github.com/syntasso/kratix/compare/cac6d36f8304530ebec870830c876e632a6cd8f2...f6f7b93c97f05a9061090fe9ff76b6828dff6e78" target="_blank" rel="noopener noreferrer" class="">cac6d36...f6f7b93</a></p>
