@@ -1,19 +1,151 @@
 ---
 title: Customise Cortex entities and workflows
-description: Apply Portal Patch to generated Cortex workflows and resource entities
-keywords: [portal, customization, cortex, workflow, ske]
+description: Change generated Cortex entities and workflows with x-portal-cortex, and go further with a PortalCustomization
+keywords: [portal, customization, cortex, x-portal-cortex, workflow, groups, owners, ske]
 slug: "/ske/integrations/portal-controller/cortex/cortex-examples"
 sidebar_label: "Customise entities and workflows"
 sidebar_position: 5
 ---
 
-Use a `PortalCustomization` to edit generated Cortex documents between the generate and writer stages. This guide changes a Create workflow's name and completion message, and adds a group to resource entities using [Portal Patch](/ske/integrations/portal-controller/portal-patch/recipe-reference).
+The Portal Controller generates Cortex entities and workflows from your Promise's API. You can change
+them in three ways. Start with the first one that does what you need:
 
-## Example Promise
+| To change | Use |
+| --- | --- |
+| The fields of the forms, their defaults and validation | [Your Promise's API](/ske/integrations/portal-controller/cortex/design-your-promise-api) |
+| Workflow names and messages, groups, owners and field labels | [`x-portal-cortex`](#x-portal-cortex) in the Promise |
+| The steps of a workflow, the order of its fields, or many Promises at once | [A `PortalCustomization`](#portal-customization) |
+
+## Settings you write under `x-portal-cortex` {#x-portal-cortex}
+
+Write Cortex settings in the Promise itself, in Cortex's own format. This needs Portal Controller
+`v0.19.0` or later.
+
+Settings about the whole Promise go directly under `spec.api`. Settings about one field go on that
+field, in the API schema.
+
+```yaml
+apiVersion: platform.kratix.io/v1alpha1
+kind: Promise
+metadata:
+  name: kafka
+  labels:
+    kratix.io/portal-cortex: "true"
+spec:
+  api:
+    # highlight-start
+    x-portal-cortex:
+      promise:
+        info:
+          x-cortex-groups: [messaging]
+      workflows:
+        create:
+          name: Create Production Kafka Cluster
+          runResponseTemplate: Request committed to Git. Waiting for platform reconciliation.
+        nameField:
+          name: Cluster name
+        namespaceField:
+          name: Team namespace
+      request:
+        info:
+          x-cortex-groups: [kratix-resources, production]
+          x-cortex-owners:
+            - type: group
+              name: streaming
+              provider: CORTEX
+    # highlight-end
+    apiVersion: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    metadata:
+      name: kafkas.marketplace.kratix.io
+    spec:
+      group: marketplace.kratix.io
+      names:
+        kind: Kafka
+        plural: kafkas
+        singular: kafka
+      scope: Namespaced
+      versions:
+        - name: v1alpha1
+          served: true
+          storage: true
+          schema:
+            openAPIV3Schema:
+              type: object
+              properties:
+                spec:
+                  type: object
+                  properties:
+                    size:
+                      type: string
+                      enum: [small, large]
+                      # highlight-start
+                      x-portal-cortex:
+                        name: Cluster size
+                      # highlight-end
+```
+
+| Key under `spec.api.x-portal-cortex` | Changes | Format |
+| --- | --- | --- |
+| `promise` | The Promise's entity | [Cortex entity](https://docs.cortex.io/ingesting-data-into-cortex/entities) |
+| `workflows.create`, `workflows.update`, `workflows.delete` | That workflow | [Cortex workflow](https://docs.cortex.io/streamline/workflows) |
+| `workflows.nameField`, `workflows.namespaceField` | The Name and Namespace fields of the Create and Update forms | A workflow input field |
+| `request` | The entity of every resource request | Cortex entity |
+
+On a field, `x-portal-cortex` takes the keys of a Cortex workflow input field, such as `name`,
+`description` or `placeholder`. Settings on the `items` of a list of plain values are not applied.
+
+### How settings are applied
+
+- **Maps are merged.** Keys you do not write keep their generated value.
+- **Lists and single values are replaced.** `x-cortex-groups: [production]` removes the generated
+  `kratix-resources` group; list it again to keep it.
+- **On a form field, each key you write replaces the generated one.**
+- **The person who last changed a request stays its first owner.** Owners you list under `request`
+  come after them.
+
+If an existing request does not pick up a change to `request`, add the
+[manual reconciliation label](/ske/integrations/portal-controller/reference/portal-configuration#manual-reconciliation)
+to it. `request` does not change the entity of a request that is still pending.
+
+Settings on a field are read from the first version in `spec.api.spec.versions`.
+
+:::warning Generated tags can be overwritten
+You can replace any generated value, including the tags SKE uses to find an entity or workflow.
+Changing those can break requests that already exist.
+:::
+
+### When a setting is wrong {#when-a-setting-is-wrong}
+
+A misspelt section, or a value of the wrong type, fails the Promise's sync. The sync Job retries for
+several minutes before `CortexPortalSynced` becomes `False`. Read the reason in its log while it is
+retrying, because Kubernetes deletes the pod and its log after the last retry:
+
+```bash
+kubectl logs --namespace kratix-platform-system --container generate --tail 20 \
+  --selector kratix.io/promise-name=kafka
+```
+
+```text
+x-portal-cortex: workflows has an unknown key "creat"; the known ones are create, update, delete, nameField, namespaceField
+```
+
+If Cortex itself refused the document, for example because a group owner has no `provider`, the reason
+is in the `writer` container instead. If the log has gone, add the manual reconciliation label to the
+Promise to run the sync again.
+
+Cortex ignores workflow keys it does not know. A misspelt key inside `workflows.create`,
+`workflows.update` or `workflows.delete` has no effect and is not reported.
+
+## Edit documents with a `PortalCustomization` {#portal-customization}
+
+A `PortalCustomization` edits generated Cortex documents between the generate and writer stages. This example changes a Create workflow's name and completion message, and adds a group to resource entities using [Portal Patch](/ske/integrations/portal-controller/portal-patch/recipe-reference).
+
+### Example Promise
 
 Start with an installed Promise named `kafka`, published through the `prod` Cortex portal using [Generate entities](/ske/integrations/portal-controller/cortex/generate-entities). The examples do not install Kafka or change its API. To use another Promise, replace `kafka` in the binding command and choose an appropriate workflow name.
 
-## Define the customisation {#1-define-the-customisation}
+### Define the customisation {#1-define-the-customisation}
 
 Save the following as `kafka-cortex-customization.yaml`:
 
@@ -61,7 +193,7 @@ The promise configure lane edits the workflows once per Promise sync. The resour
 
 Portal Patch is versioned separately from the Portal Controller. Pin its image version in each container.
 
-## Apply and bind the customisation {#2-apply-and-bind-the-customisation}
+### Apply and bind the customisation {#2-apply-and-bind-the-customisation}
 
 ```bash
 kubectl apply -f kafka-cortex-customization.yaml
@@ -70,7 +202,7 @@ kubectl label promise kafka kratix.io/portal-customization.prod=kafka-cortex --o
 
 The `.prod` suffix selects the Cortex portal named `prod`. The customisation binding opts the Promise into that portal type. Use one customisation per Promise and combine its changes in that resource. See [Binding a Promise](/ske/integrations/portal-controller/customization#binding-a-promise-to-a-portalcustomization).
 
-## Verify the result {#3-verify-the-result}
+### Verify the result {#3-verify-the-result}
 
 ```bash
 kubectl get portalcustomization kafka-cortex -o yaml
@@ -82,25 +214,17 @@ Check the customisation's `Accepted` condition, the Promise's `PortalBindingRead
 
 After a Kafka resource request is reconciled, inspect its entity and confirm both `kratix-resources` and `production` groups are present. `Accepted: True` validates the customisation's structure; the sync Job confirms whether its recipes succeeded.
 
-## Change the name of a workflow
-
-The generated defaults are `Create kafka request`, `Update kafka request` and `Delete kafka request`. Target the corresponding `workflow-create.yaml`, `workflow-update.yaml` or `workflow-delete.yaml` file and patch its `name`, as in the complete example above.
-
-## Reorder fields in a Cortex workflow
+### Reorder fields in a Cortex workflow
 
 Input fields live inside the `user-input` action's `schema.inputs` list. Portal Patch can select nested list items by key and insert new items beside an anchor. A plain array patch replaces the entire array; it does not reorder the existing items automatically.
 
 For arbitrary reordering, use a configure container that reads the generated workflow and sorts its inputs. Preserve the identity input keys `objname` and `objnamespace`, and all generated field definitions. See the [adapter file contract](/ske/integrations/portal-controller/reference/adapter#generated-documents) and [custom configure containers](/ske/integrations/portal-controller/customization#worked-example-setting-owner-and-tags-without-portal-patch).
 
-## Show request details before deletion
+### Show request details before deletion
 
 The generated Delete workflow deletes the Git file and then either removes a pending entity or marks an applied request as deleting. To add a confirmation form, use a custom configure container to edit `workflow-delete.yaml` according to Cortex's [Workflow blocks documentation](https://docs.cortex.io/streamline/workflows/blocks).
 
 Preserve the generated Git actions and the pending/applied branch when changing the workflow. Test the confirmation form and both deletion paths in your Cortex workspace before exposing the workflow to developers.
-
-## Change the message shown after a workflow runs
-
-Patch `runResponseTemplate` on the workflow file, as in the complete example above. A workflow completes after the Git operation; describe that result separately from platform provisioning. The Delete workflow's generated completion message is `Request deleted`.
 
 ## Troubleshooting
 

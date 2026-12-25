@@ -23,13 +23,14 @@ request's `metadata.name` and `metadata.namespace`, so on submit the form checks
 The rule is shown under both fields. On the Update workflow both are filled in from the entity
 and cannot be changed.
 
-To change their labels and descriptions, or to fix the namespace and hide its field, see the
-[Cortex overview](/ske/integrations/portal-controller/cortex/intro#fixing-the-namespace).
+To change their labels and descriptions, use [`x-portal-cortex`](/ske/integrations/portal-controller/cortex/cortex-examples#x-portal-cortex).
+To fix the namespace and hide its field, see the [Cortex overview](/ske/integrations/portal-controller/cortex/intro#fixing-the-namespace).
 
 ## Fields
 
 Each property in `spec` becomes one form field, labelled with the property name. Its
-`description` is shown under the field.
+`description` is shown under the field. To give a field another label, use
+[`x-portal-cortex`](/ske/integrations/portal-controller/cortex/cortex-examples#x-portal-cortex).
 
 | CRD type | Form field |
 | --- | --- |

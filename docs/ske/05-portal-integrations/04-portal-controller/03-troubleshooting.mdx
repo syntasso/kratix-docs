@@ -106,7 +106,8 @@ kubectl logs <SYNC_POD> --namespace <JOB_NAMESPACE> --container <FAILED_CONTAINE
 
 Use init-container statuses to identify the failed stage:
 
-- **Generate:** check the Promise API and [adapter arguments](/ske/integrations/portal-controller/reference/adapter#portal-wide-generate-flags).
+- **Generate:** check the Promise API, the [Backstage](/ske/integrations/portal-controller/backstage/customising-the-request-template#when-a-setting-is-wrong) or
+  [Cortex](/ske/integrations/portal-controller/cortex/cortex-examples#when-a-setting-is-wrong) settings written in it, and [adapter arguments](/ske/integrations/portal-controller/reference/adapter#portal-wide-generate-flags).
 - **Configure:** check [PortalCustomization](/ske/integrations/portal-controller/customization) and recipe selectors. Portal Patch
   stops the batch if a selector is missing or ambiguous; the writer does not run afterwards.
 - **Writer:** check Destination/StateStore access for Backstage, or Cortex API access.
