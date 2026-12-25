@@ -121,13 +121,16 @@ To let the team see and do more, add these permissions to the team's roles:
 
 | Permission | Lets people |
 | --- | --- |
-| `get` on `works` in the request's namespace | See the files the request writes to Destinations |
+| `get` on `works` in the namespace the workflow runs in | See the files the request writes to Destinations |
 | `get` on `pods/log` in the namespace the workflow runs in | Read the workflow's logs |
 | `create` on `upgraderuns` across the cluster | Use the **Upgrades** page |
 | `patch` on a Promise's request kind in a namespace | Reconcile and pause those requests |
 | `patch` on `promises` | Reconcile and pause those Promises |
 | `create` and `patch` on `upgradeplans` across the cluster | Create upgrade plans (`patch` alone lets people edit them) |
 | `patch` on `upgraderuns` | Suspend and resume upgrade runs |
+
+A request's workflow runs in its own namespace unless its Promise or the Kratix Config names another. See
+[Workflows namespace](/main/reference/workflows#workflows-namespace) for which one Kratix uses.
 
 ## What people see
 
