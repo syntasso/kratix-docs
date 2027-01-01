@@ -9948,7 +9948,7 @@ __metadata:
     react-gif-player: "npm:^0.4.2"
     react-player: "npm:^2.16.0"
     sass: "npm:^1.100.0"
-    tar: "npm:^7.4.3"
+    tar: "npm:^8.2.2"
     turndown: "npm:^7.2.5"
     turndown-plugin-gfm: "npm:^1.0.2"
     typescript: "npm:^4.7.4"
@@ -14727,6 +14727,13 @@ __metadata:
     minizlib: "npm:^3.1.0"
     yallist: "npm:^5.0.0"
   checksum: 10c0/1311f6be85a8157ac4c9147bae43e13923d2a1aae15e4aa1bd5239e4e03d2cf53cfe103dde7f35832fbb4c938b042856bc8e9a0afd29abd05e2d1608788c4fea
+  languageName: node
+  linkType: hard
+
+"tar@npm:^8.2.2":
+  version: 8.2.2
+  resolution: "tar@npm:8.2.2"
+  checksum: 10c0/9a1e16ef4807cdb84dba9629dd55a23fa96fb1031cc2f6a51df464b58fe70a330c5d7cf9dd52fdd64948a2c996ca1dd7f4373247906637462b1e70f6572a29ba
   languageName: node
   linkType: hard
 
