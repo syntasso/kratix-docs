@@ -50,6 +50,17 @@ const config = {
                     // remarkPlugins: [abbr],
                     routeBasePath: '/',
                 },
+                pages: {
+                    // The defaults, plus src/pages/roadmap/types.ts, which
+                    // holds only types and is not a page.
+                    exclude: [
+                        "**/_*.{js,jsx,ts,tsx,md,mdx}",
+                        "**/_*/**",
+                        "**/*.test.{js,jsx,ts,tsx}",
+                        "**/__tests__/**",
+                        "**/types.ts",
+                    ],
+                },
                 // uncomment to add the blog section to the website
                 blog: {
                     blogSidebarTitle: 'All posts',
@@ -71,6 +82,7 @@ const config = {
 
     plugins: [
         "docusaurus-plugin-sass",
+        require.resolve("./plugins/roadmap-data.cjs"),
         require.resolve("docusaurus-plugin-image-zoom"),
         [
             "@docusaurus/plugin-client-redirects",
@@ -248,6 +260,13 @@ const config = {
                         label: "Enterprise",
                         position: "left",
                     },
+                    // Roadmap link hidden until the roadmap is approved for
+                    // launch. The page is still built at /roadmap.
+                    // {
+                    //     to: "roadmap",
+                    //     label: "Roadmap",
+                    //     position: "left",
+                    // },
                     {
                         href: "https://github.com/syntasso/kratix",
                         position: "right",
