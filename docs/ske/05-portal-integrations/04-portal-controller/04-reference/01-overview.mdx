@@ -11,6 +11,9 @@ sidebar_position: 5
 its Resource requests publish. Use it for owners, tags, forms and workflows that the Promise
 API alone does not express. It does not change the Promise API or the Backstage plugins' UI.
 
+To change one Promise, you can often write the settings in the Promise instead, under
+[`x-portal-backstage`](/ske/integrations/portal-controller/backstage/customising-the-request-template#x-portal-backstage) or [`x-portal-cortex`](/ske/integrations/portal-controller/cortex/cortex-examples#x-portal-cortex).
+
 A `PortalCustomization` declares containers that run between `generate` and `writer` and edit the
 generated documents in place:
 

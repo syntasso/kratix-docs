@@ -1,7 +1,7 @@
 ---
-title: Customising the request template
-description: How a Promise's API shapes the Backstage request template, and how to change it further with a PortalCustomization
-keywords: [portal, customization, backstage, template, form, schema, ske]
+title: Customise Backstage entities and request templates
+description: Shape the Backstage request form from your Promise's API, change it with x-portal-backstage, and go further with a PortalCustomization
+keywords: [portal, customization, backstage, x-portal-backstage, template, form, schema, owner, tags, ske]
 slug: "/ske/integrations/portal-controller/backstage/customising-the-request-template"
 sidebar_label: "Customise entities and request templates"
 sidebar_position: 5
@@ -24,15 +24,19 @@ import FormWidget from "/img/docs/ske/backstage/request-template-widget.png"
 ```
 
 The Portal Controller turns a Promise's API into a Backstage `Template`, the request template a
-developer fills in to ask for a resource. Most of what you want that template to do, you write
-into the CRD in `spec.api`.
+developer fills in to ask for a resource. It also creates a catalogue entry for the Promise and one
+for each request.
 
-Where the API cannot express it, bind the Promise to a
-[`PortalCustomization`](/ske/integrations/portal-controller/customization) and patch the request template after the Portal
-Controller's generator has built it.
+You can change them in three ways. Start with the first one that does what you need:
 
-The examples on this page are fragments of one `postgresql` Promise. Each one is a property of
-`spec`, which is the block highlighted below:
+| To change | Use |
+| --- | --- |
+| The fields of the form, their labels, defaults and validation | [Your Promise's API](#behaviour-that-comes-from-your-api) |
+| Titles, owners, tags, field order, widgets and help text | [`x-portal-backstage`](#x-portal-backstage) in the Promise |
+| Which parts of the form exist, or many Promises at once | [A `PortalCustomization`](#behaviour-you-add-with-a-portalcustomization) |
+
+The examples on this page are fragments of one `postgresql` Promise. Unless it says otherwise, each
+one is a property of `spec`, which is the block highlighted below:
 
 ```yaml title="postgresql Promise"
 apiVersion: platform.kratix.io/v1alpha1
@@ -71,7 +75,7 @@ spec:
                   # highlight-end
 ```
 
-## Behaviour that comes from your API
+## Behaviour that comes from your API {#behaviour-that-comes-from-your-api}
 
 Edit the schema in your Promise file, apply it with `kubectl apply -f postgresql-promise.yaml`,
 then inspect the regenerated Template in Backstage. Browser validation improves the form;
@@ -317,11 +321,198 @@ maintenance:
 | `oneOf` with `required` per option | Radio buttons showing only the selected option's fields |
 | `x-kubernetes-validations` with `self == oldSelf` | Read-only on the Manage tab, editable on create |
 
-## Behaviour you add with a `PortalCustomization`
+## Settings you write under `x-portal-backstage` {#x-portal-backstage}
+
+Write Backstage settings in the Promise itself, in Backstage's own format. This needs Portal
+Controller `v0.19.0` or later.
+
+Settings about the whole Promise go directly under `spec.api`. Settings about one field go on that
+field, in the API schema.
+
+### Settings for the whole Promise
+
+```yaml
+apiVersion: platform.kratix.io/v1alpha1
+kind: Promise
+metadata:
+  name: postgresql
+spec:
+  api:
+    # highlight-start
+    x-portal-backstage:
+      promise:
+        metadata:
+          tags: [kratix, database]
+        spec:
+          owner: group:default/dba
+      template:
+        metadata:
+          title: New database
+          description: A managed PostgreSQL database, backed up nightly.
+        nameField:
+          title: Database name
+        namespaceField:
+          title: Team namespace
+      request:
+        kind: Resource
+        spec:
+          type: database
+          system: payments
+    # highlight-end
+    apiVersion: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    # the rest of your CRD is unchanged
+```
+
+| Key | Changes | Format |
+| --- | --- | --- |
+| `promise` | The Promise's catalogue entry | [Backstage entity](https://backstage.io/docs/features/software-catalog/descriptor-format) |
+| `template` | The request template | [Backstage Template](https://backstage.io/docs/features/software-templates/writing-templates) |
+| `template.nameField`, `template.namespaceField` | The Name and Namespace fields of the form | A form field, including its `ui:` keys |
+| `request` | The catalogue entry of every request | Backstage entity |
+
+If `request` sets a `kind` other than `Component`, the fields that only a Component has are left
+out: `lifecycle`, `subcomponentOf`, `providesApis` and `consumesApis`. To show the SKE tabs on those
+entries, add them to your app's page for that kind. See the
+[frontend plugin](/ske/integrations/portal-controller/backstage/frontend-plugin).
+
+### Change how a field is rendered
+
+On a field, `x-portal-backstage` takes any key Backstage accepts on a form field. `ui:widget` picks a
+different widget for the same data, so an enum of two values can be radio buttons rather than a
+dropdown:
+
+```yaml
+region:
+  type: string
+  title: Region
+  enum: [eu-west-1, us-east-1]
+  # highlight-start
+  x-portal-backstage:
+    ui:widget: radio
+  # highlight-end
+```
+
+<figure className="diagram">
+  <img
+    className="fullwidth"
+    src={FormWidget}
+    alt="The Region field rendered as two radio buttons, eu-west-1 and us-east-1, instead of a dropdown"
+  />
+  <figcaption>The same <code>enum</code> as radio buttons rather than a dropdown</figcaption>
+</figure>
+
+Backstage's
+[ui:options examples](https://backstage.io/docs/features/software-templates/ui-options-examples/)
+list the widgets available. A widget that does not suit the property's type renders nothing at
+all rather than reporting an error.
+
+To narrow one dropdown by what was chosen in another, the SKE frontend ships a
+[`ScopedEntityPicker`](/ske/integrations/portal-controller/backstage/frontend-plugin#scopedentitypicker) that you select the same way, with
+`ui:field`.
+
+### Better validation messages
+
+`errorMessage` replaces what Backstage says when a keyword fails, keyed by the keyword that
+failed. Pair it with `ui:help` to tell the developer what you want before they get it wrong, and
+set the description again so the raw pattern is no longer in it:
+
+```yaml
+teamEmail:
+  type: string
+  title: Team email
+  pattern: '^[^@]+@example\.com$'
+  # highlight-start
+  x-portal-backstage:
+    description: Who to page when this database misbehaves.
+    ui:help: Use a team alias, not a personal address.
+    errorMessage:
+      pattern: must be an @example.com address
+  # highlight-end
+```
+
+<figure className="diagram">
+  <img
+    className="fullwidth"
+    src={FormValidationMessage}
+    alt="The Team email field holding an invalid address, showing the message must be an @example.com address and the help text below it"
+  />
+  <figcaption>The custom message replaces the regular expression error, with <code>ui:help</code> underneath it</figcaption>
+</figure>
+
+### Field order
+
+Write `ui:order` on `spec` itself, next to its `properties`:
+
+```yaml
+spec:
+  type: object
+  # highlight-start
+  x-portal-backstage:
+    ui:order: [size, storageGB, region, replicas, "*"]
+  # highlight-end
+  properties:
+    # your fields
+```
+
+This needs the default single-page form. It has no effect with
+[`--single-spec-page=false`](/ske/integrations/portal-controller/reference/adapter#portal-wide-generate-flags).
+
+:::warning
+`ui:order` has to account for every property on the page. Miss one and Backstage replaces the
+form with `uiSchema order list does not contain properties '<name>'` and a dump of the raw schema.
+The `"*"` above catches everything not named before it; without it, every property has to appear
+in the list.
+:::
+
+<figure className="diagram">
+  <img
+    className="fullwidth"
+    src={FormFieldOrder}
+    alt="Instance size, Storage (GB), Region and Replicas appearing in that order on the form"
+  />
+  <figcaption>The four named fields, in the order <code>ui:order</code> names them. Everything else follows under <code>"*"</code></figcaption>
+</figure>
+
+### How settings are applied
+
+- **Maps are merged.** Keys you do not write keep their generated value.
+- **Lists and single values are replaced.** `tags: [database]` removes the generated `kratix` tag;
+  list it again to keep it.
+- **On a form field, each key you write replaces the generated one**, even when its value is a map.
+
+If an existing request does not pick up a change to `request`, add the
+[manual reconciliation label](/ske/integrations/portal-controller/reference/portal-configuration#manual-reconciliation)
+to it. `request` does not change the entry shown while a pull request is still open.
+
+Settings on a field are read from the first version in `spec.api.spec.versions`.
+
+:::warning Generated names can be overwritten
+You can replace any generated value, including the names and annotations SKE uses to find an entry.
+Changing those can break requests that already exist.
+:::
+
+### When a setting is wrong {#when-a-setting-is-wrong}
+
+A misspelt section, or a value of the wrong type, fails the Promise's sync. The sync Job retries for
+several minutes before `BackstagePortalSynced` becomes `False`. Read the reason in its log while it is
+retrying, because Kubernetes deletes the pod and its log after the last retry:
+
+```bash
+kubectl logs --namespace kratix-platform-system --container generate --tail 20 \
+  --selector kratix.io/promise-name=postgresql
+```
+
+```text
+x-portal-backstage has an unknown key "templates"; the known ones are request, promise, template
+```
+
+If the log has gone, add the manual reconciliation label to the Promise to run the sync again.
+
+## Behaviour you add with a `PortalCustomization` {#behaviour-you-add-with-a-portalcustomization}
 
 A `PortalCustomization` runs after the request template is generated and patches it in place. Use
-one when what you want belongs to the template rather than to your API, such as layout and
-wording, or when Backstage can do something your CRD has no way to ask for.
+one to add or remove parts of the form, or to make the same change to many Promises.
 
 Each example below is a complete `PortalCustomization`. The change itself is a
 [Portal Patch](/ske/integrations/portal-controller/portal-patch/intro) recipe, one entry under `args`, applied to the documents
@@ -455,54 +646,6 @@ CRD's kind. Substitute your own, or the selector matches nothing and the sync fa
   <figcaption>The description renders as Markdown above the page's fields</figcaption>
 </figure>
 
-### Field order
-
-Every `spec` field shares one page, titled "Specification", unless the portal turns that off with
-[`--single-spec-page=false`](/ske/integrations/portal-controller/reference/adapter#portal-wide-generate-flags). `ui:order` sets the
-order the fields appear in on it:
-
-```yaml
-apiVersion: platform.syntasso.io/v1alpha1
-kind: PortalCustomization
-metadata:
-  name: postgresql-request-template
-spec:
-  portalType: backstage
-  promise:
-    configure:
-      containers:
-        - name: portal-patch
-          image: ghcr.io/syntasso/portal-patch:v0.8.2
-          args:
-            - |
-              target:
-                kind: Template
-                list:
-                  path: spec.parameters
-                  key: title
-                  value: Specification
-              patch:
-                properties:
-                  spec:
-                    ui:order: [size, storageGB, region, replicas, "*"]
-```
-
-:::warning
-`ui:order` has to account for every property on the page. Miss one and Backstage replaces the
-form with `uiSchema order list does not contain properties '<name>'` and a dump of the raw schema.
-The `"*"` above catches everything not named before it; without it, every property has to appear
-in the list.
-:::
-
-<figure className="diagram">
-  <img
-    className="fullwidth"
-    src={FormFieldOrder}
-    alt="Instance size, Storage (GB), Region and Replicas appearing in that order on the form"
-  />
-  <figcaption>The four named fields, in the order <code>ui:order</code> names them. Everything else follows under <code>"*"</code></figcaption>
-</figure>
-
 ### Show a field only for certain choices
 
 Storage size is only worth asking about on a large instance. To hide `storageGB` until the
@@ -600,103 +743,6 @@ spec:
       message: storageGB may only be set when size is large
 ```
 :::
-
-### Better validation messages
-
-`errorMessage` replaces what Backstage says when a keyword fails, keyed by the keyword that
-failed. Pair it with `ui:help` to tell the developer what you want before they get it wrong, and
-trim the description so the raw pattern is no longer in it:
-
-```yaml
-apiVersion: platform.syntasso.io/v1alpha1
-kind: PortalCustomization
-metadata:
-  name: postgresql-request-template
-spec:
-  portalType: backstage
-  promise:
-    configure:
-      containers:
-        - name: portal-patch
-          image: ghcr.io/syntasso/portal-patch:v0.8.2
-          args:
-            - |
-              target:
-                kind: Template
-                list:
-                  path: spec.parameters
-                  key: title
-                  value: Specification
-              patch:
-                properties:
-                  spec:
-                    properties:
-                      teamEmail:
-                        description: Who to page when this database misbehaves.
-                        ui:help: Use a team alias, not a personal address.
-                        errorMessage:
-                          pattern: must be an @example.com address
-```
-
-<figure className="diagram">
-  <img
-    className="fullwidth"
-    src={FormValidationMessage}
-    alt="The Team email field holding an invalid address, showing the message must be an @example.com address and the help text below it"
-  />
-  <figcaption>The custom message replaces the regular expression error, with <code>ui:help</code> underneath it</figcaption>
-</figure>
-
-### Change how a field is rendered
-
-Any `ui:` key Backstage understands can be patched onto a property. `ui:widget` picks a different
-widget for the same data, so an enum of two values can be radio buttons rather than a dropdown:
-
-```yaml
-apiVersion: platform.syntasso.io/v1alpha1
-kind: PortalCustomization
-metadata:
-  name: postgresql-request-template
-spec:
-  portalType: backstage
-  promise:
-    configure:
-      containers:
-        - name: portal-patch
-          image: ghcr.io/syntasso/portal-patch:v0.8.2
-          args:
-            - |
-              target:
-                kind: Template
-                list:
-                  path: spec.parameters
-                  key: title
-                  value: Specification
-              patch:
-                properties:
-                  spec:
-                    properties:
-                      region:
-                        ui:widget: radio
-```
-
-<figure className="diagram">
-  <img
-    className="fullwidth"
-    src={FormWidget}
-    alt="The Region field rendered as two radio buttons, eu-west-1 and us-east-1, instead of a dropdown"
-  />
-  <figcaption>The same <code>enum</code> as radio buttons rather than a dropdown</figcaption>
-</figure>
-
-Backstage's
-[ui:options examples](https://backstage.io/docs/features/software-templates/ui-options-examples/)
-list the widgets available. A widget that does not suit the property's type renders nothing at
-all rather than reporting an error.
-
-To narrow one dropdown by what was chosen in another, the SKE frontend ships a
-[`ScopedEntityPicker`](/ske/integrations/portal-controller/backstage/frontend-plugin#scopedentitypicker) that you select the same way, with
-`ui:field`.
 
 <span id="delivery-mode-and-namespace-recipes" />
 
