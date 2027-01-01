@@ -51,7 +51,7 @@
     "@mixmark-io/domino": "^2.2.0",
     "@tsconfig/docusaurus": "^1.0.5",
     "ajv": "^8.9.0",
-    "js-yaml": "^4.1.0",
+    "js-yaml": "^4.3.3",
     "tar": "^7.4.3",
     "turndown": "^7.2.5",
     "turndown-plugin-gfm": "^1.0.2",
